@@ -212,7 +212,7 @@ export function FeedbackWidget({ toolId, initialRequest }: FeedbackWidgetProps) 
       {open ? (
         <div className="w-80 rounded-2xl border border-slate-200/90 dark:border-slate-800/80 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl p-5 shadow-2xl animate-in fade-in slide-in-from-bottom-5 duration-200">
           <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800/80 pb-3">
-            <h3 className="font-extrabold text-slate-900 dark:text-white text-sm">Send Feedback</h3>
+            <h3 className="font-semibold text-slate-900 dark:text-white text-sm">Send Feedback</h3>
             <button
               onClick={() => setOpen(false)}
               className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-600 dark:hover:text-slate-200 transition cursor-pointer"
@@ -293,7 +293,7 @@ export function FeedbackWidget({ toolId, initialRequest }: FeedbackWidgetProps) 
                     <button
                       type="button"
                       onClick={handleRemoveAttachment}
-                      className="text-xs text-rose-500 hover:text-rose-700 font-bold p-1 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded cursor-pointer"
+                      className="text-xs text-rose-500 hover:text-rose-700 font-bold p-1 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded cursor-pointer dark:hover:text-rose-300"
                     >
                       Remove
                     </button>
@@ -324,7 +324,7 @@ export function FeedbackWidget({ toolId, initialRequest }: FeedbackWidgetProps) 
       ) : (
         <button
           onClick={() => setOpen(true)}
-          className="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-xl shadow-indigo-500/35 hover:scale-108 active:scale-95 transition-all cursor-pointer"
+          className="flex h-12 w-12 items-center justify-center rounded-full bg-indigo-600 text-white shadow-xl shadow-indigo-500/35 transition-all cursor-pointer"
           aria-label="Submit Feedback"
         >
           <MessageSquare className="h-5 w-5" />

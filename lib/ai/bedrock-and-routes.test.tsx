@@ -1,6 +1,5 @@
 import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render } from '@testing-library/react';
-import React from 'react';
 import { BedrockProvider, isBedrockConfigured, resetBedrockModelCooldownsForTests } from './providers/bedrock-provider';
 import { ALLOWED_AI_TOOLS, getAiTaskSpec, isKnownAiTool } from './task-specs';
 import { splitTextIntoFormattingChunks } from './ocr-formatter';
@@ -136,13 +135,14 @@ describe('Amazon Bedrock Integration & Security Audit Verification', () => {
   });
 
   test('Task spec registry covers every production AI tool and excludes retired tools', () => {
-    expect(ALLOWED_AI_TOOLS.length).toBe(23);
+    expect(ALLOWED_AI_TOOLS.length).toBe(19);
     expect(isKnownAiTool('sql-query-generator')).toBe(true);
     expect(isKnownAiTool('requirement-parser')).toBe(true);
     expect(isKnownAiTool('case-converter')).toBe(true);
     expect(isKnownAiTool('biodata-maker')).toBe(false);
     expect(isKnownAiTool('resume-builder')).toBe(false);
     expect(isKnownAiTool('video-editor')).toBe(false);
+    for (const id of ['ai-sop-generator', 'commit-message-generator', 'user-story-generator', 'ai-documentation-generator']) expect(isKnownAiTool(id)).toBe(false);
 
     const sqlSpec = getAiTaskSpec('sql-query-generator');
     expect(sqlSpec.buildSystemPrompt({ sqlDialect: 'MySQL' })).toContain('MySQL');

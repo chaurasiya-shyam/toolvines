@@ -236,8 +236,6 @@ vi.mock('@/hooks/useToolAnalytics', () => ({
   }),
 }));
 
-// Mock @react-three/fiber — the reconciler crashes at module load time in jsdom
-// because react-reconciler cannot find ReactCurrentOwner on the server-side React bundle.
 const originalConsoleError = console.error;
 console.error = (...args: any[]) => {
   if (
@@ -249,29 +247,6 @@ console.error = (...args: any[]) => {
   }
   originalConsoleError(...args);
 };
-
-vi.mock('@react-three/fiber', () => ({
-  Canvas: ({ children }: { children?: React.ReactNode }) => React.createElement('div', { 'data-testid': 'r3f-canvas' }, children),
-  useThree: () => ({
-    camera: { position: { lerp: vi.fn(), set: vi.fn() }, lookAt: vi.fn() },
-    gl: { setSize: vi.fn(), render: vi.fn() },
-    scene: {},
-    size: { width: 800, height: 600 },
-  }),
-  useFrame: vi.fn(),
-  extend: vi.fn(),
-}));
-
-// Mock @react-three/drei — depends on @react-three/fiber internals
-vi.mock('@react-three/drei', () => ({
-  OrbitControls: () => null,
-  Stars: () => null,
-  Html: ({ children }: { children: React.ReactNode }) => React.createElement('div', null, children),
-  Text: ({ children }: { children: React.ReactNode }) => React.createElement('span', null, children),
-  useGLTF: vi.fn(() => ({ scene: {}, nodes: {}, materials: {} })),
-  useTexture: vi.fn(() => ({})),
-  PerspectiveCamera: () => null,
-}));
 
 // Mock react-konva to prevent JSDOM loading node-canvas binary
 vi.mock('react-konva', () => {
@@ -345,45 +320,6 @@ global.fetch = vi.fn().mockImplementation((input: RequestInfo | URL, init?: Requ
     return Promise.resolve(createMockResponse(''));
   }
 
-  if (url.includes('/api/countries')) {
-    const mockCountries = [
-      {
-        names: { common: 'India' },
-        name: { common: 'India' },
-        population: 1441719800,
-        area: 3287263,
-        cca2: 'IN',
-        cca3: 'IND',
-        flag: { png: 'https://flagcdn.com/w320/in.png' }
-      },
-      {
-        names: { common: 'China' },
-        name: { common: 'China' },
-        population: 1409670000,
-        area: 9596961,
-        cca2: 'CN',
-        cca3: 'CHN',
-        flag: { png: 'https://flagcdn.com/w320/cn.png' }
-      },
-      {
-        names: { common: 'United States' },
-        name: { common: 'United States' },
-        population: 341814000,
-        area: 9833517,
-        cca2: 'US',
-        cca3: 'USA',
-        flag: { png: 'https://flagcdn.com/w320/us.png' }
-      }
-    ];
-    return Promise.resolve(createMockResponse(JSON.stringify({
-      data: {
-        objects: mockCountries
-      }
-    }), {
-      headers: { 'Content-Type': 'application/json' }
-    }));
-  }
-
   if (url.includes('api.worldbank.org') || url.includes('/api/worldbank')) {
     return Promise.resolve(createMockResponse(JSON.stringify([
       { page: 1, pages: 1, per_page: 50, total: 1 },
@@ -406,29 +342,6 @@ global.fetch = vi.fn().mockImplementation((input: RequestInfo | URL, init?: Requ
 
   if (url.includes('/api/feedback')) {
     return Promise.resolve(createMockResponse(JSON.stringify({ success: true }), {
-      headers: { 'Content-Type': 'application/json' }
-    }));
-  }
-
-  if (url.includes('api.nasa.gov') || url.includes('/api/space-apod')) {
-    return Promise.resolve(createMockResponse(JSON.stringify({
-      title: 'Mock Astronomy Picture of the Day',
-      url: 'https://images.unsplash.com/photo-1543722530-d2c3201371e7?w=800&auto=format&fit=crop&q=80',
-      explanation: 'This is a mock explanation for testing.',
-      media_type: 'image'
-    }), {
-      headers: { 'Content-Type': 'application/json' }
-    }));
-  }
-
-  if (url.includes('api.wheretheiss.at')) {
-    return Promise.resolve(createMockResponse(JSON.stringify({
-      latitude: 0,
-      longitude: 0,
-      altitude: 400,
-      velocity: 28000,
-      timestamp: Date.now() / 1000
-    }), {
       headers: { 'Content-Type': 'application/json' }
     }));
   }

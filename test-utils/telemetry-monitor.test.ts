@@ -27,7 +27,7 @@ describe('TelemetryMonitor client API scoping', () => {
     expect(isMonitoredApiUrl('/api/worldbank?cca2=IN&indicator=SP.DYN.LE00.IN')).toBe(true);
     expect(isMonitoredApiUrl('/api/ai/stream')).toBe(true);
     expect(isMonitoredApiUrl('https://open.er-api.com/v6/latest/USD')).toBe(true);
-    expect(isMonitoredApiUrl('https://api.wheretheiss.at/v1/satellites/25544')).toBe(true);
+    expect(isMonitoredApiUrl('https://api.frankfurter.dev/v1/latest?from=USD')).toBe(true);
 
     // Must ignore HTML pages, subdomain cross-origin links, telemetry/feedback endpoints, analytics, and user-tested URLs
     expect(isMonitoredApiUrl('https://toolvines.com/categories/pdf-tools')).toBe(false);

@@ -23,7 +23,7 @@ export const filesCodeTimeGuides: ToolGuideMap = {
     ["Why does my header look cropped?", "The profile picture covers part of the lower left, and the edges change with screen size. Keep the main subject in the middle."],
     ["What is the largest file I can post?", "5 MB for photos from a phone and up to 15 MB on the web."]] },
   "image-compressor": { how: "Lowering JPG quality removes small details the eye hardly notices. Between 75% and 85% most photos look the same but take a third of the space. Compare the two versions before you save.", faq: [
-    ["Why is my PNG still large?", "PNG keeps every pixel exactly. For photos, save as JPG or WebP. Keep PNG for logos, screenshots and transparent pictures."],
+    ["Which format should I choose?", "JPG or WebP for photos. PNG for logos, screenshots and see-through pictures; it is made smaller by keeping up to 256 colours, which is hard to notice in drawings."],
     ["Can I compress a picture again and again?", "Each save loses a little more detail. Go back to the original instead."]] },
   "image-cropper": { how: "Drag the corners of the box over your picture, or lock a shape such as 1:1, 4:3 or 16:9. Only the part inside the box is saved, at its full original detail.", faq: [
     ["Does cropping lower quality?", "No. The remaining pixels stay the same, but there are fewer of them, so a tight crop may look soft when printed large."],
@@ -31,6 +31,9 @@ export const filesCodeTimeGuides: ToolGuideMap = {
   "image-rotator": { how: "Turn a picture by 90 degrees or mirror it left to right or top to bottom, then save the new copy.", faq: [
     ["Why does my photo look right on my phone but sideways elsewhere?", "Phones save a note saying which way is up instead of turning the pixels, and some programs ignore it. Saving a rotated copy fixes it for good."],
     ["What is mirroring good for?", "It fixes selfies in which text reads backwards."]] },
+  "annotate-image": { how: "Marks sit above your picture until you save, so you can move or remove them. When you download, they are painted into the picture. Blur swaps an area for large squares, and Hide replaces it with one flat colour.", faq: [
+    ["Why is Hide safer than Blur?", "Blur keeps a rough average of the colours, which can hint at short numbers. A solid block keeps nothing."],
+    ["Can I mark up a long phone screenshot?", "Yes. Press the zoom button and scroll inside the picture area to reach small text."]] },
   "image-watermark-tool": { how: "Add text or a logo on top of your photo and choose its size, place and transparency. About 30% to 50% transparency can be seen without spoiling the picture.", faq: [
     ["Where should a watermark go?", "A corner looks clean but is easy to crop off. Across the main subject is harder to remove."],
     ["Does a watermark give me copyright?", "In most countries you own the copyright as soon as you take the photo. The mark tells people whose it is."]] },
@@ -56,9 +59,6 @@ export const filesCodeTimeGuides: ToolGuideMap = {
   "barcode-generator": { how: "Choose a type and enter the number. EAN-13 and UPC-A end with a check digit worked out from the others, so scanners can spot mistakes. Code 128 also takes letters. The label is saved as a sharp SVG.", faq: [
     ["Can I use these barcodes on products in shops?", "You can print them, but the number must be yours. Shops and marketplaces need a number issued by GS1."],
     ["Which type should I choose?", "EAN-13 for retail in India and Europe, UPC-A in the US and Canada, and Code 128 for stock, parcels and tickets."]] },
-  "screenshot-mockup-suite": { how: "Drop in a screenshot, put it inside a phone, laptop or browser frame, choose a background and save a clean picture for an app store, a slide or a post.", faq: [
-    ["How do I keep the result sharp?", "Take the screenshot at full size on the device and export at 2x. Enlarging a small screenshot makes the text soft."],
-    ["What should I hide first?", "Names, emails, phone numbers, account numbers and open tabs. Blur or remove them before you share."]] },
   "image-diff-viewer": { how: "Two pictures are placed on top of each other and compared pixel by pixel. Changed areas are highlighted and a match percentage is shown. You can also slide or fade between the two.", faq: [
     ["Why are there differences when both look the same?", "JPG compression changes pixels slightly. Compare PNG files, or raise the tolerance."],
     ["Must both pictures be the same size?", "For a useful result, yes. A shift of even one pixel makes every edge look changed."]] },
@@ -74,9 +74,9 @@ export const filesCodeTimeGuides: ToolGuideMap = {
   "pdf-to-images": { how: "Each page is drawn at the resolution you choose and saved as a picture. 150 DPI suits screens and 300 DPI suits printing. Many pages can be downloaded together as a ZIP.", faq: [
     ["JPG or PNG?", "JPG is smaller and good for scanned pages. PNG keeps small text and lines cleaner."],
     ["Can I still select the text?", "No. The page becomes a picture. To get the words, use PDF to Word or the OCR tool."]] },
-  "pdf-compressor": { how: "Most of a large PDF is pictures. The tool lowers their resolution and saves them again. A scanned file can shrink a lot, while a PDF made only of text is already small and will hardly change.", faq: [
+  "pdf-compressor": { how: "Most of a large PDF is pictures. The tool saves only the pictures again, at a size that still looks good, and leaves text, links and forms as they are. A scanned file can shrink a lot, while a PDF made only of text is already small and will hardly change.", faq: [
     ["Will the text get blurry?", "Real text stays sharp. In a scan the text is part of a picture, so check small print after compressing."],
-    ["How do I get under a limit such as 200 KB?", "Try the strongest setting. If it is still too big, remove pages you do not need or scan again in black and white."]] },
+    ["How do I get under a limit such as 200 KB?", "Choose Under a size I choose and type the limit. If the pictures alone cannot get there, the pages are saved as pictures and we tell you. You can also remove pages you do not need."]] },
   "pdf-splitter": { how: "Cut a PDF into single pages or into ranges such as 1-3, 4-10. Each part is saved as its own PDF, and several parts come in one ZIP file.", faq: [
     ["Does splitting lower the quality?", "No. Pages are copied exactly."],
     ["Why are the parts together larger than the original?", "Fonts and logos shared by all pages are copied into every part."]] },
@@ -107,12 +107,21 @@ export const filesCodeTimeGuides: ToolGuideMap = {
   "pdf-signer": { how: "Draw your signature with a finger or mouse, type it, or upload a photo of it. Then drag it into place and save the signed PDF.", faq: [
     ["Is this signature legal?", "It is a picture of your signature, which many everyday agreements accept. Government filings and some contracts need a certificate-based signature, such as a DSC or Aadhaar eSign."],
     ["How do I get a clean signature picture?", "Sign with a dark pen on white paper, photograph it in even light and crop closely."]] },
-  "word-to-pdf": { how: "The page reads the text, headings and alignment in your DOCX file and lays them out again as a PDF. It works best for letters, essays and simple reports.", faq: [
-    ["Will it look exactly like my Word file?", "Simple documents come close. Complex tables, columns, special fonts, headers and footers may shift. For an exact copy, use Save as PDF in Word."],
+  "word-to-pdf": { how: "Your Word file is laid out as pages first, so you see the result before you save. Each line, picture and table border is then written into the PDF at the same place.", faq: [
+    ["Will it look exactly like my Word file?", "Very close. If your device does not have the font you used, a similar one takes its place, so a line may break at a different word. Check the pages before you download."],
+    ["Does Hindi work?", "Yes, Hindi looks right in the PDF, but it is saved as a sharp picture, so it cannot be selected or searched. English text can."],
     ["Can I convert an old .doc file?", "Not directly. Open it in Word or Google Docs and save it as .docx first."]] },
-  "pdf-to-word": { how: "The tool reads the text of your PDF, puts lines back into paragraphs and saves an editable DOCX. It guesses headings from the size of the letters.", faq: [
-    ["Why did my tables or pictures not come across?", "A PDF stores where each letter sits, not that it belongs to a table. This tool rebuilds text only, so tables and images need to be added again."],
-    ["Can it convert a scanned PDF?", "No, because a scan has no text inside. Use the PDF OCR tool first, then paste the text into Word."]] },
+  "pdf-to-word": { how: "A PDF only stores where each letter sits. This tool works out which lines form a paragraph, which are headings and lists, and which sit in the columns of a table, then writes a normal Word file with the pictures in place.", faq: [
+    ["Will it look exactly like the PDF?", "Letters, reports and invoices come close. Posters, forms with many boxes and drawings made of lines will need some fixing by hand."],
+    ["Can it convert a scanned PDF?", "Yes. Choose the language of the page and press Read the text. Check names and numbers afterwards, because faint print can be misread."],
+    ["Why is the text of my Hindi PDF wrong?", "Some old Hindi PDFs use fonts that store English letters underneath. The page looks right but its text is not real Hindi. Use the PDF text reader (OCR) for these."]] },
+  "word-document-viewer": { how: "A Word file is a small package of text, styles and pictures. The page opens that package on your device and draws the pages the way Word lays them out.", faq: [
+    ["Why does a line break at a different place than in Word?", "The font in the file may not be on your device, so a similar one is used."],
+    ["Can I open an old .doc file?", "No, only .docx. Open the old file in Google Docs and download it as .docx."],
+    ["Can I edit the file here?", "No, this page is for reading, copying and saving as PDF. Your file is never changed."]] },
+  "pdf-viewer": { how: "Pages are drawn only when you come near them, so a book of 500 pages opens as fast as a letter. The text lies over the page, so you can select, copy and find it.", faq: [
+    ["Why can I not select or find any text?", "The PDF is a scan, so each page is only a picture. Use the PDF text reader (OCR) to get the words."],
+    ["Is my file sent anywhere?", "No. It is opened by your browser and stays on your device."]] },
   "json-formatter": { how: "The text is read as JSON and written again with one item per line and steady indentation. The values never change, only the spaces around them.", faq: [
     ["Why does it say my JSON is not valid?", "The usual causes are a comma after the last item, single quotes instead of double, missing quotes around a key, or comments. JSON allows none of these."],
     ["Why did a very long number change?", "JavaScript keeps only about 16 digits exactly. Send long IDs as text in quotes."]] },
@@ -128,12 +137,6 @@ export const filesCodeTimeGuides: ToolGuideMap = {
   "json-merge": { how: "A deep merge joins objects at every level. A shallow merge looks only at the top level, so a whole branch is replaced. When both files have the same key, the second one wins.", faq: [
     ["What happens to lists?", "You choose: join them, or let the second list replace the first."],
     ["When is this useful?", "To place local settings over default settings, or to combine two API replies about the same item."]] },
-  "json-patch-generator": { how: "The tool compares the old and new versions and writes the steps between them as add, remove and replace operations. The format is RFC 6902.", faq: [
-    ["What does a path like /users/0/name mean?", "In users, take the first item, then its name. A slash inside a key is written ~1 and a tilde ~0."],
-    ["How do I send it to an API?", "As an HTTP PATCH request with the content type application/json-patch+json."]] },
-  "json-search": { how: "Every key and value is checked at any depth. Each match is shown with its full path, so you can go straight to it in your code.", faq: [
-    ["Can I use patterns?", "Yes. A regular expression such as ^err finds keys or values that start with \"err\"."],
-    ["What do I do with the path?", "In JavaScript, data.items[3].id can be used exactly as it is shown."]] },
   "json-flatten": { how: "Each value gets one long key made of all the keys above it. {\"user\": {\"name\": \"Asha\"}} becomes {\"user.name\": \"Asha\"}. List items use their position as a number.", faq: [
     ["Why flatten JSON?", "Spreadsheets, databases and translation files work with rows and columns, not nested data."],
     ["What if a key already has a dot in it?", "It will look like an extra level when you unflatten. Choose another separator in that case."]] },
@@ -146,12 +149,6 @@ export const filesCodeTimeGuides: ToolGuideMap = {
   "json-unescape": { how: "The opposite of escaping: \\\" becomes a plain quote, \\n becomes a new line, and codes such as \\u0905 become the letter they stand for.", faq: [
     ["Why does the result still have backslashes?", "It was escaped twice, which is common in logs. Run it through again."],
     ["What are \\u codes?", "Letters written as Unicode numbers, used so that text in any language can pass through old systems."]] },
-  "json-key-extractor": { how: "The tool walks through your whole document and lists every key with its path and how many different ones there are.", faq: [
-    ["What is this good for?", "Learning an API you have not used before, writing documentation, or checking that two systems use the same names."],
-    ["Are keys in repeated items listed once?", "Different keys are counted once, so a list of 500 similar records still gives a short answer."]] },
-  "json-array-tool": { how: "Paste a list and apply common clean-up steps, such as removing duplicates, sorting, or keeping only some fields of each item.", faq: [
-    ["When are two items duplicates?", "When their contents are equal. Two records that differ only in an ID are not duplicates unless you remove that field first."],
-    ["My JSON is an object, not a list. What now?", "Copy only the part between the square brackets and paste that."]] },
   "json-schema-generator": { how: "The tool looks at your sample and writes a schema with the type of every field. Fields in your sample are marked as required. The output follows draft 2020-12.", faq: [
     ["Is the schema ready to use?", "It is a first draft. One sample cannot show which fields are optional, so check the required list and add limits such as a minimum or a format."],
     ["What do I do with it?", "Check API requests, get hints in your editor, or create documentation."]] },
@@ -248,7 +245,7 @@ export const filesCodeTimeGuides: ToolGuideMap = {
   "decimal-time-converter": { how: "Multiply the part after the point by 60 to get minutes: 7.75 hours is 7 hours 45 minutes. To go back, divide the minutes by 60.", faq: [
     ["Is 7.30 the same as 7 hours 30 minutes?", "No. 7.30 is 7 hours 18 minutes. Seven and a half hours is 7.50. This mix-up is a common cause of wrong pay."],
     ["Why do payroll systems use decimals?", "They can be multiplied by an hourly rate directly."]] },
-  "satellite-tracker": { how: "Each satellite's path is described by a short set of numbers called a TLE. The SGP4 formula uses it to work out where the satellite is at any moment and draws it on the globe.", faq: [
+  "satellite-tracker": { how: "The path of each spacecraft is published as a short set of numbers. Your browser uses them to work out where it is each second and when it rises above your horizon.", faq: [
     ["When can I see the Space Station?", "Just after sunset or before sunrise, when your sky is dark but the station is still in sunlight. It looks like a bright steady light that crosses the sky in about five minutes."],
     ["How exact are the positions?", "Within a few kilometres when the orbit data is fresh. The error grows each day as thin air slows the satellite."]] },
 };

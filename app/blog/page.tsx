@@ -1,21 +1,28 @@
 import type { Metadata } from 'next';
 import { blogPosts } from '@/lib/blog-posts';
+import { displayDate } from '@/lib/blog/dates';
 import type { BlogPostSummary } from '@/lib/blog/types';
 import { DynamicBlogIndex } from '@/components/blog/DynamicBlogIndex';
 
 export const metadata: Metadata = {
-  title: 'ToolVines Blog — Technology, Guides & NeelStack Books',
+  title: 'ToolVines Blog: PDF, Photo and Privacy Guides',
   description:
-    'Technology deep dives, cloud AI tutorials, free browser tool guides, and books published by NeelStack.',
+    'Short, practical guides for PDFs, photos, privacy and code, with free tools to do each job.',
   alternates: {
     canonical: '/blog',
   },
   openGraph: {
-    title: 'ToolVines Blog — Technology, Guides & NeelStack Books',
+    title: 'ToolVines Blog: PDF, Photo and Privacy Guides',
     description:
-      'Technology deep dives, cloud AI tutorials, free browser tool guides, and books published by NeelStack.',
+      'Short, practical guides for PDFs, photos, privacy and code, with free tools to do each job.',
     url: '/blog',
     type: 'website',
+    images: ['/og-image.png'],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'ToolVines Blog: PDF, Photo and Privacy Guides',
+    images: ['/og-image.png'],
   },
 };
 
@@ -27,9 +34,9 @@ export default function BlogPage() {
       slug: post.slug,
       title: post.title,
       excerpt: post.excerpt,
-      date: post.date,
+      date: displayDate(post.date),
       publishedIso: iso,
-      updatedAt: iso,
+      updatedAt: post.updated ? new Date(post.updated).toISOString() : iso,
       author: post.author,
       readTime: post.readTime,
       category: post.category,
@@ -47,7 +54,7 @@ export default function BlogPage() {
     '@type': 'Blog',
     name: 'ToolVines Blog',
     url: 'https://toolvines.com/blog',
-    description: 'Technology deep dives, browser tool guides, and NeelStack books.',
+    description: 'Short, practical guides for PDFs, photos, privacy and code.',
     publisher: {
       '@type': 'Organization',
       name: 'ToolVines',
@@ -63,6 +70,7 @@ export default function BlogPage() {
       description: post.excerpt,
       url: `https://toolvines.com/blog/${post.slug}`,
       datePublished: new Date(post.date).toISOString(),
+      dateModified: new Date(post.updated ?? post.date).toISOString(),
       author: {
         '@type': 'Person',
         name: post.author,
@@ -77,15 +85,10 @@ export default function BlogPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(blogJsonLd) }}
       />
       <div className="mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8 space-y-10">
-        <header className="text-center max-w-2xl mx-auto space-y-3">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-indigo-600 dark:text-indigo-400">
-            Technology, Guides &amp; NeelStack Books
-          </p>
-          <h1 className="text-4xl font-black text-slate-900 dark:text-slate-100 tracking-tight sm:text-5xl">
-            ToolVines Blog
-          </h1>
-          <p className="text-base text-slate-500 dark:text-slate-400 leading-relaxed">
-            Deep dives into software engineering, cloud AI, productivity workflows, and books published by NeelStack.
+        <header className="max-w-2xl space-y-3">
+          <h1 className="text-3xl font-bold text-slate-900 dark:text-slate-100 tracking-tight sm:text-4xl">Blog</h1>
+          <p className="text-base text-slate-600 dark:text-slate-400 leading-relaxed">
+            Short, practical guides for PDFs, photos, privacy and code.
           </p>
         </header>
 

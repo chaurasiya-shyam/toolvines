@@ -50,6 +50,6 @@ HTMLCanvasElement.prototype.getContext = vi.fn().mockReturnValue({
 describe('SocialMediaResizer Custom Tests', () => {
   it('renders the DropZone initially when no image is uploaded', () => {
     render(<SocialMediaResizer tool={mockTool} />);
-    expect(screen.getByText(/Drop an image to resize/i)).toBeInTheDocument();
+    expect(screen.getByText(/Choose photo/i)).toBeInTheDocument();
   });
 });

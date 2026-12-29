@@ -3,8 +3,20 @@
 import React, { useEffect, useRef, useTransition } from 'react';
 import { toast } from '@/lib/toast';
 import {
-  Upload, Save, FileJson, Sun, Moon, HelpCircle, X, Check, Save as SaveIcon, Image as ImageIcon,
-  MousePointer, Square, Circle as LucideCircle, Triangle, Slash, Hexagon, Brush, ArrowUpRight, CircleDot
+  Save,
+  HelpCircle,
+  X,
+  Check,
+  Image as ImageIcon,
+  MousePointer,
+  Square,
+  Circle as LucideCircle,
+  Triangle,
+  Slash,
+  Hexagon,
+  Brush,
+  ArrowUpRight,
+  CircleDot,
 } from 'lucide-react';
 import { JsonEditor } from '@/components/tools/json/JsonEditor';
 
@@ -13,10 +25,7 @@ import { useAnnotationKeyboard } from './hooks/useAnnotationKeyboard';
 import { AnnotationHeader } from './components/AnnotationHeader';
 import { AnnotationSidebar } from './components/AnnotationSidebar';
 import { AnnotationCanvas } from './components/AnnotationCanvas';
-import {
-  Shape, Category, CustomFieldSchema, DEFAULT_BACKDROP,
-  saveSessionImages, loadSessionImages, loadPdfJs
-} from './utils/annotationTypes';
+import { Shape, Category, DEFAULT_BACKDROP, loadSessionImages, loadPdfJs } from './utils/annotationTypes';
 import { copyText } from '@/lib/clipboard';
 
 export default function UniversalAnnotationTool({ tool }: { tool: any }) {
@@ -656,25 +665,25 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
       <div 
         onDragOver={handleDragOver}
         onDrop={handleDrop}
-        className="flex flex-col items-center justify-center min-h-150 h-[calc(100vh-140px)] border border-slate-200 bg-slate-50 rounded-2xl overflow-hidden shadow-lg font-sans text-slate-800"
+        className="flex flex-col items-center justify-center min-h-150 h-[calc(100vh-140px)] border border-slate-200 bg-slate-50 rounded-2xl overflow-hidden shadow-lg font-sans text-slate-800 dark:border-slate-800 dark:bg-slate-950/40 dark:text-slate-200"
       >
         <input ref={jsonFileInputRef} type="file" accept=".json" onChange={handleJsonUpload} className="hidden" />
 
         {/* Recovery Banner */}
         {state.showRecoveryBanner && state.recoverableSession && (
           <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-full max-w-lg px-4">
-            <div className="bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-2xl shadow-2xl px-5 py-4 flex flex-col gap-3 border border-indigo-500/50">
+            <div className="bg-indigo-600 text-white rounded-2xl shadow-2xl px-5 py-4 flex flex-col gap-3 border border-indigo-500/50">
               <div className="flex items-start gap-3">
                 <Save className="h-5 w-5 mt-0.5 shrink-0 text-indigo-200" />
                 <div className="flex-1">
-                  <p className="font-black text-sm">Resume Previous Session?</p>
+                  <p className="font-bold text-sm">Resume Previous Session?</p>
                   <p className="text-xs text-indigo-200 mt-0.5">
                     Found {(state.recoverableSession.categories || []).length} classes &amp; {Object.values(state.recoverableSession.pageShapes || {}).flat().length} annotations
                   </p>
                 </div>
               </div>
               <div className="flex gap-2">
-                <button onClick={restoreSession} className="flex-1 py-2 bg-white text-indigo-700 rounded-xl text-xs font-black hover:bg-indigo-50 transition cursor-pointer">
+                <button onClick={restoreSession} className="flex-1 py-2 bg-white text-indigo-700 rounded-xl text-xs font-bold hover:bg-indigo-50 transition cursor-pointer dark:bg-slate-900 dark:text-indigo-300 dark:hover:bg-indigo-950/40">
                   ↩ Resume Session
                 </button>
                 <button onClick={() => { state.setShowRecoveryBanner(false); localStorage.removeItem('annotation_session_v2'); }} className="px-4 py-2 bg-indigo-800/50 text-white rounded-xl text-xs font-bold hover:bg-indigo-800 transition cursor-pointer">
@@ -687,8 +696,8 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
 
         <div className="max-w-md w-full px-8 space-y-5">
           <div className="text-center space-y-1.5 select-none">
-            <h2 className="text-2xl font-black text-slate-900">Annotation Studio</h2>
-            <p className="text-sm text-slate-500 font-medium">
+            <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-100">Annotation Studio</h2>
+            <p className="text-sm text-slate-500 font-medium dark:text-slate-400">
               Upload or drag-and-drop an image or PDF to begin
             </p>
           </div>
@@ -696,26 +705,26 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
           {/* Upload Drop Zone */}
           <div
             onClick={() => fileInputRef.current?.click()}
-            className="p-10 border-2 border-dashed border-slate-200 hover:border-indigo-450 bg-white hover:bg-indigo-50/20 rounded-2xl flex flex-col items-center justify-center text-center cursor-pointer transition shadow-sm hover:shadow-md group"
+            className="p-10 border-2 border-dashed border-slate-200 hover:border-indigo-450 bg-white hover:bg-indigo-50/20 rounded-2xl flex flex-col items-center justify-center text-center cursor-pointer transition shadow-sm hover:shadow-md group dark:border-slate-800 dark:bg-slate-900 dark:hover:bg-indigo-950/40"
           >
-            <div className="h-14 w-14 rounded-2xl bg-indigo-50 group-hover:bg-indigo-100 flex items-center justify-center mb-4 transition">
+            <div className="h-14 w-14 rounded-2xl bg-indigo-50 group-hover:bg-indigo-100 flex items-center justify-center mb-4 transition dark:bg-indigo-950/40">
               <ImageIcon className="h-7 w-7 text-indigo-500 group-hover:text-indigo-600" />
             </div>
-            <span className="text-sm font-bold text-slate-800 group-hover:text-indigo-705">Click or drag files here</span>
+            <span className="text-sm font-bold text-slate-800 group-hover:text-indigo-705 dark:text-slate-200">Click or drag files here</span>
             <span className="text-[11px] text-slate-400 mt-1.5 font-medium">PNG · JPG · WEBP · PDF (multi-page)</span>
             <input ref={fileInputRef} type="file" accept="image/*,application/pdf" onChange={handleImageUpload} className="hidden" />
           </div>
 
           {/* Shortcut guide tip */}
-          <div className="flex items-center gap-2.5 bg-amber-50 border border-amber-250/30 px-4 py-3 rounded-xl cursor-pointer hover:bg-amber-100/80 transition" onClick={() => state.setShowShortcutModal(true)}>
-            <HelpCircle className="h-4 w-4 text-amber-600 shrink-0" />
+          <div className="flex items-center gap-2.5 bg-amber-50 border border-amber-250/30 px-4 py-3 rounded-xl cursor-pointer hover:bg-amber-100/80 transition dark:bg-amber-950/40 dark:hover:bg-amber-950/60" onClick={() => state.setShowShortcutModal(true)}>
+            <HelpCircle className="h-4 w-4 text-amber-600 shrink-0 dark:text-amber-400" />
             <div className="flex-1 select-none">
-              <span className="text-xs font-bold text-amber-800">View Keyboard Shortcuts & Guide</span>
+              <span className="text-xs font-bold text-amber-800 dark:text-amber-200">View Keyboard Shortcuts & Guide</span>
             </div>
             <span className="text-amber-500 text-xs">→</span>
           </div>
 
-          <div className="flex items-center gap-2 text-[10px] text-emerald-700 font-medium justify-center select-none">
+          <div className="flex items-center gap-2 text-[10px] text-emerald-700 font-medium justify-center select-none dark:text-emerald-300">
             <span>🔒</span>
             <span>100% local · no server uploads · stays private</span>
           </div>
@@ -724,28 +733,28 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
         {/* Shortcuts guide modal */}
         {state.showShortcutModal && (
           <div className="fixed inset-0 z-200 flex items-center justify-center bg-slate-900/70 backdrop-blur-xs" onClick={() => state.setShowShortcutModal(false)}>
-            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl mx-4 overflow-hidden" onClick={e => e.stopPropagation()}>
-              <div className="flex items-center justify-between px-6 pt-5 pb-4 border-b border-slate-100">
-                <h2 className="text-base font-black text-slate-900">Annotation Shortcuts</h2>
-                <button onClick={() => state.setShowShortcutModal(false)} className="p-1 hover:bg-slate-100 rounded text-slate-400"><X className="h-4 w-4" /></button>
+            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl mx-4 overflow-hidden dark:bg-slate-900" onClick={e => e.stopPropagation()}>
+              <div className="flex items-center justify-between px-6 pt-5 pb-4 border-b border-slate-100 dark:border-slate-800">
+                <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">Annotation Shortcuts</h2>
+                <button onClick={() => state.setShowShortcutModal(false)} className="p-1 hover:bg-slate-100 rounded text-slate-400 dark:hover:bg-slate-800"><X className="h-4 w-4" /></button>
               </div>
               <div className="p-6 space-y-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <h4 className="text-xs font-black uppercase text-slate-400 mb-2">Tools</h4>
-                    <ul className="space-y-1 text-xs text-slate-600">
-                      <li><kbd className="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-bold mr-1.5">V</kbd> Select & Pan Mode</li>
-                      <li><kbd className="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-bold mr-1.5">R</kbd> Rectangle Bounding Box</li>
-                      <li><kbd className="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-bold mr-1.5">C</kbd> Circle</li>
-                      <li><kbd className="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-bold mr-1.5">P</kbd> Polygon Path</li>
+                    <h4 className="text-xs font-bold uppercase text-slate-400 mb-2">Tools</h4>
+                    <ul className="space-y-1 text-xs text-slate-600 dark:text-slate-400">
+                      <li><kbd className="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-bold mr-1.5 dark:bg-slate-800">V</kbd> Select & Pan Mode</li>
+                      <li><kbd className="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-bold mr-1.5 dark:bg-slate-800">R</kbd> Rectangle Bounding Box</li>
+                      <li><kbd className="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-bold mr-1.5 dark:bg-slate-800">C</kbd> Circle</li>
+                      <li><kbd className="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-bold mr-1.5 dark:bg-slate-800">P</kbd> Polygon Path</li>
                     </ul>
                   </div>
                   <div>
-                    <h4 className="text-xs font-black uppercase text-slate-400 mb-2">Actions</h4>
-                    <ul className="space-y-1 text-xs text-slate-600">
-                      <li><kbd className="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-bold mr-1.5">Ctrl+Z</kbd> Undo</li>
-                      <li><kbd className="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-bold mr-1.5">Ctrl+Y</kbd> Redo</li>
-                      <li><kbd className="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-bold mr-1.5">Delete</kbd> Delete Selected Shape</li>
+                    <h4 className="text-xs font-bold uppercase text-slate-400 mb-2">Actions</h4>
+                    <ul className="space-y-1 text-xs text-slate-600 dark:text-slate-400">
+                      <li><kbd className="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-bold mr-1.5 dark:bg-slate-800">Ctrl+Z</kbd> Undo</li>
+                      <li><kbd className="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-bold mr-1.5 dark:bg-slate-800">Ctrl+Y</kbd> Redo</li>
+                      <li><kbd className="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-bold mr-1.5 dark:bg-slate-800">Delete</kbd> Delete Selected Shape</li>
                     </ul>
                   </div>
                 </div>
@@ -761,7 +770,7 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
     <div
       id="annotation-tool-outer-shell"
       ref={outerContainerRef}
-      className={`flex flex-col min-h-150 border border-slate-200 bg-slate-50 rounded-2xl overflow-hidden shadow-lg font-sans text-slate-800 ${state.isFullscreen ? 'fixed inset-0 z-150 w-screen h-dvh p-3' : 'relative h-[calc(100vh-140px)]'}`}
+      className={`flex flex-col min-h-150 border border-slate-200 bg-slate-50 rounded-2xl overflow-hidden shadow-lg font-sans text-slate-800 dark:border-slate-800 dark:bg-slate-950/40 dark:text-slate-200 ${state.isFullscreen ? 'fixed inset-0 z-150 w-screen h-dvh p-3' : 'relative h-[calc(100vh-140px)]'}`}
     >
       <input ref={jsonFileInputRef} type="file" accept=".json" onChange={handleJsonUpload} className="hidden" />
 
@@ -808,15 +817,15 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
       <div className="flex-1 flex flex-row overflow-hidden relative">
         {/* Collapsible Left JSON Drawer */}
         {state.isLeftDrawerOpen && (
-          <aside className="w-80 lg:w-96 border-r border-slate-200 bg-white flex flex-col justify-between overflow-hidden shrink-0 shadow-sm z-20">
+          <aside className="w-80 lg:w-96 border-r border-slate-200 bg-white flex flex-col justify-between overflow-hidden shrink-0 shadow-sm z-20 dark:border-slate-800 dark:bg-slate-900">
             <div className="p-4 flex flex-col h-full justify-between space-y-4 overflow-hidden">
               <div className="space-y-4 flex-1 flex flex-col overflow-hidden">
-                <div className="flex justify-between items-center border-b border-slate-100 pb-2">
-                  <span className="text-xs font-black uppercase text-slate-700 tracking-wider">JSON Editor Sync</span>
-                  <button onClick={() => state.setIsLeftDrawerOpen(false)} className="p-1 hover:bg-slate-100 rounded text-slate-400"><X className="h-4 w-4" /></button>
+                <div className="flex justify-between items-center border-b border-slate-100 pb-2 dark:border-slate-800">
+                  <span className="text-xs font-bold uppercase text-slate-700 tracking-wider dark:text-slate-300">JSON Editor Sync</span>
+                  <button onClick={() => state.setIsLeftDrawerOpen(false)} className="p-1 hover:bg-slate-100 rounded text-slate-400 dark:hover:bg-slate-800"><X className="h-4 w-4" /></button>
                 </div>
-                <div className="p-3 bg-indigo-50/70 border border-indigo-100 rounded-xl text-[11px] leading-relaxed text-indigo-900 font-semibold select-none">
-                  💡 <strong>Dataset Overlay:</strong> Paste raw COCO/Custom shape coordinate JSON directly in the editor below, or upload a <code>.json</code> file to render shapes onto your canvas instantly.
+                <div className="p-3 bg-indigo-50/70 border border-indigo-100 rounded-xl text-[11px] leading-relaxed text-indigo-900 font-semibold select-none dark:bg-indigo-950/40 dark:border-indigo-900 dark:text-indigo-300">
+                  <strong>Dataset Overlay:</strong> Paste raw COCO/Custom shape coordinate JSON directly in the editor below, or upload a <code>.json</code> file to render shapes onto your canvas instantly.
                 </div>
                 <div className="flex-1 min-h-50 flex flex-col">
                   <JsonEditor
@@ -844,7 +853,7 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
         {/* Middle Canvas Workspace */}
         <section
           ref={canvasContainerRef}
-          className="flex-1 min-h-100 bg-slate-100/50 flex flex-col justify-between relative overflow-hidden"
+          className="flex-1 min-h-100 bg-slate-100/50 flex flex-col justify-between relative overflow-hidden dark:bg-slate-800"
         >
           <AnnotationCanvas
             canvasDimensions={state.canvasDimensions}
@@ -914,7 +923,7 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
                     style={{ backgroundColor: state.categories.find(c => c.id === state.activeCategoryId)?.color }}
                   />
                   <span className="text-[10px] font-semibold text-slate-400">
-                    Active: <span className="font-extrabold text-slate-200">{state.categories.find(c => c.id === state.activeCategoryId)?.name}</span>
+                    Active: <span className="font-semibold text-slate-200">{state.categories.find(c => c.id === state.activeCategoryId)?.name}</span>
                   </span>
                 </div>
               )}
@@ -1064,33 +1073,33 @@ export default function UniversalAnnotationTool({ tool }: { tool: any }) {
       {/* Guide Shortcut Modal */}
       {state.showShortcutModal && (
         <div className="fixed inset-0 z-200 flex items-center justify-center bg-slate-900/70 backdrop-blur-xs" onClick={() => state.setShowShortcutModal(false)}>
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl mx-4 overflow-hidden max-h-[90vh] flex flex-col" onClick={e => e.stopPropagation()}>
-            <div className="flex items-center justify-between px-6 pt-5 pb-4 border-b border-slate-100">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl mx-4 overflow-hidden max-h-[90vh] flex flex-col dark:bg-slate-900" onClick={e => e.stopPropagation()}>
+            <div className="flex items-center justify-between px-6 pt-5 pb-4 border-b border-slate-100 dark:border-slate-800">
               <div>
-                <h2 className="text-base font-black text-slate-900">Annotation Shortcuts</h2>
+                <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">Annotation Shortcuts</h2>
                 <p className="text-xs text-slate-400 mt-0.5 font-medium font-sans">Learn keyboard quickkeys</p>
               </div>
-              <button onClick={() => state.setShowShortcutModal(false)} className="p-1 hover:bg-slate-100 rounded text-slate-400"><X className="h-4 w-4" /></button>
+              <button onClick={() => state.setShowShortcutModal(false)} className="p-1 hover:bg-slate-100 rounded text-slate-400 dark:hover:bg-slate-800"><X className="h-4 w-4" /></button>
             </div>
-            <div className="overflow-y-auto flex-1 p-6 space-y-4 text-xs font-medium text-slate-655 font-sans">
+            <div className="overflow-y-auto flex-1 p-6 space-y-4 text-xs font-medium text-slate-655 font-sans dark:text-slate-400">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <h4 className="text-[10px] font-black uppercase text-slate-400 tracking-wider">Canvas Tools</h4>
-                  <p><kbd className="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-bold mr-1.5">V</kbd> Select Mode</p>
-                  <p><kbd className="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-bold mr-1.5">R</kbd> Rectangle BBox</p>
-                  <p><kbd className="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-bold mr-1.5">C</kbd> Circle</p>
-                  <p><kbd className="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-bold mr-1.5">P</kbd> Polygon Path</p>
-                  <p><kbd className="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-bold mr-1.5">F</kbd> Freehand lasso</p>
-                  <p><kbd className="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-bold mr-1.5">W</kbd> Arrow annotation</p>
+                  <h4 className="text-[10px] font-bold uppercase text-slate-400 tracking-wider">Canvas Tools</h4>
+                  <p><kbd className="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-bold mr-1.5 dark:bg-slate-800">V</kbd> Select Mode</p>
+                  <p><kbd className="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-bold mr-1.5 dark:bg-slate-800">R</kbd> Rectangle BBox</p>
+                  <p><kbd className="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-bold mr-1.5 dark:bg-slate-800">C</kbd> Circle</p>
+                  <p><kbd className="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-bold mr-1.5 dark:bg-slate-800">P</kbd> Polygon Path</p>
+                  <p><kbd className="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-bold mr-1.5 dark:bg-slate-800">F</kbd> Freehand lasso</p>
+                  <p><kbd className="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-bold mr-1.5 dark:bg-slate-800">W</kbd> Arrow annotation</p>
                 </div>
                 <div className="space-y-2">
-                  <h4 className="text-[10px] font-black uppercase text-slate-400 tracking-wider">Keyboard Actions</h4>
-                  <p><kbd className="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-bold mr-1.5">Ctrl+Z</kbd> Undo</p>
-                  <p><kbd className="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-bold mr-1.5">Ctrl+Y</kbd> Redo</p>
-                  <p><kbd className="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-bold mr-1.5">Del / Bksp</kbd> Delete Selection</p>
-                  <p><kbd className="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-bold mr-1.5">Arrows</kbd> Nudge shape position</p>
-                  <p><kbd className="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-bold mr-1.5">Shift + Resize</kbd> Aspect Ratio Lock</p>
-                  <p><kbd className="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-bold mr-1.5">Space + Drag</kbd> Viewport Pan</p>
+                  <h4 className="text-[10px] font-bold uppercase text-slate-400 tracking-wider">Keyboard Actions</h4>
+                  <p><kbd className="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-bold mr-1.5 dark:bg-slate-800">Ctrl+Z</kbd> Undo</p>
+                  <p><kbd className="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-bold mr-1.5 dark:bg-slate-800">Ctrl+Y</kbd> Redo</p>
+                  <p><kbd className="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-bold mr-1.5 dark:bg-slate-800">Del / Bksp</kbd> Delete Selection</p>
+                  <p><kbd className="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-bold mr-1.5 dark:bg-slate-800">Arrows</kbd> Nudge shape position</p>
+                  <p><kbd className="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-bold mr-1.5 dark:bg-slate-800">Shift + Resize</kbd> Aspect Ratio Lock</p>
+                  <p><kbd className="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-bold mr-1.5 dark:bg-slate-800">Space + Drag</kbd> Viewport Pan</p>
                 </div>
               </div>
             </div>

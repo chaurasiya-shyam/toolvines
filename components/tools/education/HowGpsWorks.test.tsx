@@ -1,7 +1,7 @@
 import { defineToolTests } from '@/test-utils/tool-test-factory';
-import HowGpsWorks from './HowGpsWorks';
+import HowItWorks from './HowItWorks';
 
 defineToolTests({
-  Component: HowGpsWorks,
+  Component: () => <HowItWorks id="how-gps-works" />,
   toolId: 'how-gps-works',
 });

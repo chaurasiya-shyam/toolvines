@@ -20,8 +20,7 @@
     "incremental": true,
     "tsBuildInfoFile": ".next/cache/tsconfig.tsbuildinfo",
     "types": [
-      "node",
-      "@react-three/fiber"
+      "node"
     ],
     "plugins": [
       {

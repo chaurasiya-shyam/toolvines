@@ -32,7 +32,7 @@ function HighlightedText({ text, query }: { text: string; query: string }) {
     <span>
       {parts.map((part, i) =>
         regex.test(part) ? (
-          <strong key={i} className="text-indigo-650 dark:text-indigo-400 font-extrabold bg-indigo-50 dark:bg-indigo-950/40 px-0.5 rounded">
+          <strong key={i} className="text-indigo-650 dark:text-indigo-400 font-semibold bg-indigo-50 dark:bg-indigo-950/40 px-0.5 rounded">
             {part}
           </strong>
         ) : (
@@ -207,12 +207,11 @@ export function HomepageSearch() {
   return (
     <div ref={containerRef} className="relative w-full max-w-2xl mx-auto z-40">
       
-      {/* Glassmorphic Search Input Box */}
-      <div 
-        className={`relative flex items-center rounded-2xl border backdrop-blur-xl bg-white/85 dark:bg-slate-900/80 transition-all duration-300 shadow-md ${
-          isOpen 
-            ? 'border-indigo-500 ring-4 ring-indigo-500/20 shadow-lg shadow-indigo-500/15 scale-[1.01]' 
-            : 'border-slate-200/90 dark:border-slate-800/80 hover:border-indigo-300 dark:hover:border-indigo-700/60 hover:shadow-indigo-500/10'
+      <div
+        className={`relative flex items-center rounded-xl border bg-white dark:bg-slate-900 transition-colors duration-150 ${
+          isOpen
+            ? 'border-indigo-500 ring-4 ring-indigo-500/15'
+            : 'border-slate-300 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-600'
         }`}
       >
         <Search className={`absolute left-4.5 h-5.5 w-5.5 transition-colors ${isOpen ? 'text-indigo-650 dark:text-indigo-400' : 'text-slate-400'}`} />
@@ -241,7 +240,7 @@ export function HomepageSearch() {
             }
           }}
           onKeyDown={handleKeyDown}
-          className="w-full h-13.5 pl-13.5 pr-22 bg-transparent text-base sm:text-sm font-semibold text-slate-800 dark:text-slate-100 placeholder-slate-500 outline-none rounded-2xl focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 dark:focus-visible:ring-indigo-400 dark:focus-visible:ring-offset-slate-950"
+          className="w-full h-14 pl-13.5 pr-22 bg-transparent text-base font-medium text-slate-900 dark:text-slate-100 placeholder-slate-500 outline-none rounded-xl focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 dark:focus-visible:ring-indigo-400 dark:focus-visible:ring-offset-slate-950"
         />
 
         {/* Keyboard shortcut hint */}
@@ -256,10 +255,10 @@ export function HomepageSearch() {
         <div
           id="home-search-results"
           role="listbox"
-          className="absolute left-0 right-0 mt-2 max-h-[50vh] sm:max-h-[60vh] md:max-h-120 overflow-y-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md shadow-2xl p-3 pb-6 sm:pb-7 animate-in fade-in-0 slide-in-from-top-3 duration-150 scroll-pb-6 z-50"
+          className="absolute left-0 right-0 mt-2 max-h-[50vh] sm:max-h-[60vh] md:max-h-120 overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xl p-3 pb-6 sm:pb-7 animate-in fade-in-0 slide-in-from-top-3 duration-150 scroll-pb-6 z-50"
         >
           <div className="space-y-1.5 pb-2">
-            <div className="px-3.5 py-1.5 text-[10px] font-extrabold uppercase tracking-widest text-slate-400">
+            <div className="px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-widest text-slate-400">
               Search Results ({searchResults.length})
             </div>
 
@@ -286,7 +285,7 @@ export function HomepageSearch() {
                         <ToolIcon toolId={item.id} categoryId={item.categoryId} size="sm" />
                       )}
                       <div className="min-w-0">
-                        <p className={`text-xs font-black leading-tight ${isSelected ? 'text-white' : 'text-slate-900 dark:text-slate-100'}`}>
+                        <p className={`text-xs font-bold leading-tight ${isSelected ? 'text-white' : 'text-slate-900 dark:text-slate-100'}`}>
                           <HighlightedText text={item.name} query={query} />
                         </p>
                         <p className={`text-[10px] mt-0.5 leading-snug truncate ${isSelected ? 'text-indigo-100' : 'text-slate-450 dark:text-slate-400'}`}>
@@ -319,7 +318,7 @@ export function HomepageSearch() {
                 <Link
                   href={`/tools?query=${encodeURIComponent(query)}`}
                   onClick={() => setIsOpen(false)}
-                  className="inline-flex items-center gap-1 text-[11px] font-black text-indigo-650 dark:text-indigo-400 hover:text-indigo-850 dark:hover:text-indigo-300 hover:underline"
+                  className="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-650 dark:text-indigo-400 hover:text-indigo-850 dark:hover:text-indigo-300 hover:underline"
                 >
                   View all matching tools <ArrowRight className="h-3 w-3" />
                 </Link>

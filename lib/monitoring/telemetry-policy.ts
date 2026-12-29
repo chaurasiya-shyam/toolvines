@@ -1,16 +1,10 @@
 // Finite endpoint labels only: never transmit a URL, route, request body, or error text.
 const internal = {
   '/api/ai/process': 'ai-process', '/api/ai/stream': 'ai-stream', '/api/ai/status': 'ai-status',
-  '/api/countries': 'countries', '/api/worldbank': 'worldbank',
-  '/api/geocoding/reverse': 'reverse-geocoding', '/api/network/geolocate': 'network-geolocate',
-  '/api/satellite-data': 'satellites', '/api/space/launches': 'space-launches',
-  '/api/blog/posts': 'blog-list',
+  '/api/worldbank': 'worldbank', '/api/satellite-data': 'satellites', '/api/blog/posts': 'blog-list',
 } as const;
 const external = {
   'open.er-api.com': 'exchange-rates', 'api.frankfurter.dev': 'frankfurter',
-  'api.wheretheiss.at': 'iss', 'll.thespacedevs.com': 'space-devs',
-  'fdo.rocketlaunch.live': 'rocket-launches', 'cloudflare-dns.com': 'cloudflare-dns',
-  'freeipapi.com': 'free-ip-api', 'ipwho.is': 'ipwhois',
 } as const;
 type Endpoint = (typeof internal)[keyof typeof internal] | (typeof external)[keyof typeof external];
 const endpoints = new Set<string>([...Object.values(internal), ...Object.values(external)]);

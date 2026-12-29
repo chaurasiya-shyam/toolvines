@@ -288,13 +288,6 @@ async function registerRenderer(config: FamilyConfig, input: CreateToolInput, co
   await writeText(filePath, source);
 }
 
-async function createChecklist(input: CreateToolInput, componentName: string) {
-  const checklistPath = getProjectPath('lib/catalog/manifests/checklists', `${input.id}.md`);
-  const content = `# ${input.name} Integration Checklist\n\n- [ ] Confirm metadata quality in lib/catalog/tools family module\n- [ ] Implement production logic in components/tools/.../${componentName}.tsx\n- [ ] Verify manifest tuning in lib/catalog/manifests/${input.id}.manifest.ts\n- [ ] Validate renderer behavior in components/tool-interface.tsx\n- [ ] Verify /tools/${input.id} route metadata and canonical tags\n- [ ] Run npm run validate-tools\n- [ ] Run npm run lint\n- [ ] Run npm run typecheck\n- [ ] Run npm run build\n`;
-
-  await writeNewFile(checklistPath, content);
-}
-
 async function createTest(config: FamilyConfig, input: CreateToolInput, componentName: string) {
   const componentPath = getProjectPath(config.componentDir, `${componentName}.test.tsx`);
   const content = `import { defineToolTests } from '@/test-utils/tool-test-factory';\nimport ${componentName} from './${componentName}';\n\ndefineToolTests({\n  Component: ${componentName},\n  toolId: '${input.id}',\n});\n`;
@@ -339,13 +332,11 @@ async function main() {
   const componentFilePath = getProjectPath(config.componentDir, `${componentName}.tsx`);
   const testFilePath = getProjectPath(config.componentDir, `${componentName}.test.tsx`);
   const manifestFilePath = getProjectPath('lib/catalog/manifests', `${input.id}.manifest.ts`);
-  const checklistFilePath = getProjectPath('lib/catalog/manifests/checklists', `${input.id}.md`);
 
   if (
     existsSync(componentFilePath) ||
     existsSync(testFilePath) ||
-    existsSync(manifestFilePath) ||
-    existsSync(checklistFilePath)
+    existsSync(manifestFilePath)
   ) {
     throw new Error('One or more target files already exist. Generator never overwrites files.');
   }
@@ -353,7 +344,6 @@ async function main() {
   await createComponent(config, input, componentName);
   await createTest(config, input, componentName);
   await createManifest(input, manifestVarName);
-  await createChecklist(input, componentName);
   await registerToolInCatalog(config, input);
   await registerManifest(input, manifestVarName);
   await registerRenderer(config, input, componentName);
@@ -365,7 +355,6 @@ async function main() {
   console.log(`- component: ${path.relative(process.cwd(), componentFilePath)}`);
   console.log(`- test: ${path.relative(process.cwd(), testFilePath)}`);
   console.log(`- manifest: ${path.relative(process.cwd(), manifestFilePath)}`);
-  console.log(`- checklist: ${path.relative(process.cwd(), checklistFilePath)}`);
 }
 
 main().catch((error) => {

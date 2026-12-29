@@ -1,13 +1,13 @@
 'use client';
 
+import { useRevealResult } from '@/lib/hooks/useRevealResult';
 import { useState, useCallback, useRef } from 'react';
-import Link from 'next/link';
-import { ZoomIn, Download, CheckCircle, AlertCircle, Loader2, ArrowRight } from 'lucide-react';
+import { ZoomIn, Download, AlertCircle, Loader2 } from 'lucide-react';
 import { DropZone } from '@/components/tools/shared/DropZone';
 import { PreviewPanel } from '@/components/tools/shared/PreviewPanel';
 import { ActionBtn } from '@/components/tools/shared/ActionBtn';
 import { useToast } from '@/lib/hooks/useToast';
-import { formatBytes } from '@/lib/tool-utils';
+import { triggerDownload, formatBytes } from '@/lib/tool-utils';
 import { trackUpload, trackDownload, trackSuccess, trackError } from '@/lib/analytics/tool-events';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
 
@@ -136,6 +136,8 @@ export default function ImageUpscaler({ tool }: ToolRendererProps) {
 
   const [isProcessing, setIsProcessing] = useState(false);
   const [previewSrc, setPreviewSrc] = useState('');
+  const outputRef = useRef<Blob | null>(null);
+  const resultRef = useRevealResult(previewSrc);
   const [outputSize, setOutputSize] = useState(0);
 
 
@@ -193,6 +195,7 @@ export default function ImageUpscaler({ tool }: ToolRendererProps) {
 
       const blob = await upscaleWithCanvas(img, targetW, targetH, format, quality, scalingMode, sharpenStrength);
       setOutputSize(blob.size);
+      outputRef.current = blob;
 
       const previewUrl = URL.createObjectURL(blob);
       setPreviewSrc(previewUrl);
@@ -230,8 +233,7 @@ export default function ImageUpscaler({ tool }: ToolRendererProps) {
           accept={['image/jpeg', 'image/png', 'image/webp']}
           multiple={false}
           onFiles={handleFiles}
-          label="Drop your image here or click to browse"
-          sublabel="JPG, PNG, WebP · Runs 100% in your browser"
+          sublabel="JPG, PNG or WebP"
           maxSize={30 * 1024 * 1024}
           icon={<ZoomIn className="h-5 w-5" />}
         />
@@ -249,7 +251,7 @@ export default function ImageUpscaler({ tool }: ToolRendererProps) {
             {/* ORIGINAL */}
             <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs">
               <div className="flex items-center justify-between px-3 py-2 border-b border-slate-100 dark:border-slate-800/60">
-                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Original</span>
+                <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Original</span>
                 <span className="text-xs font-bold text-slate-700 dark:text-slate-350 tabular-nums">{formatBytes(imageFile.size)}</span>
               </div>
               <PreviewPanel
@@ -287,7 +289,7 @@ export default function ImageUpscaler({ tool }: ToolRendererProps) {
               previewSrc ? 'border-emerald-250 dark:border-emerald-950 bg-emerald-50/5 dark:bg-emerald-950/5' : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900'
             }`}>
               <div className="flex items-center justify-between px-3 py-2 border-b border-slate-100 dark:border-slate-800/60">
-                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Upscaled</span>
+                <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Upscaled</span>
                 {previewSrc ? (
                   <span className="text-xs font-bold text-emerald-700 dark:text-emerald-450 tabular-nums">{formatBytes(outputSize)}</span>
                 ) : (
@@ -297,8 +299,8 @@ export default function ImageUpscaler({ tool }: ToolRendererProps) {
               {isProcessing ? (
                 <div className="flex items-center justify-center bg-slate-50 dark:bg-slate-950 p-4 h-64 border-b border-slate-100 dark:border-slate-800/60">
                   <div className="flex flex-col items-center justify-center gap-2">
-                    <Loader2 className="h-8 w-8 text-indigo-650 animate-spin" />
-                    <span className="text-xs text-slate-500">Upscaling...</span>
+                    <Loader2 className="h-8 w-8 text-indigo-650 animate-spin dark:text-indigo-400" />
+                    <span className="text-xs text-slate-500 dark:text-slate-400">Making it bigger…</span>
                   </div>
                 </div>
               ) : (
@@ -324,17 +326,14 @@ export default function ImageUpscaler({ tool }: ToolRendererProps) {
 
           {/* Download Action button */}
           {previewSrc && !isProcessing && (
-            <div className="rounded-2xl border border-indigo-100 dark:border-indigo-900 bg-white dark:bg-slate-900 p-4 space-y-3 shadow-xs">
-              <h3 className="text-xs font-black uppercase tracking-wider text-slate-550 dark:text-slate-400 font-semibold">Ready to save?</h3>
+            <div ref={resultRef} className="scroll-mt-24 rounded-2xl border border-indigo-100 dark:border-indigo-900 bg-white dark:bg-slate-900 p-4 space-y-3 shadow-xs">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-550 dark:text-slate-400 font-semibold">Your photo is ready</h3>
               <div className="flex flex-wrap items-center gap-2.5">
                 <ActionBtn
                   onClick={() => {
                     const ext = format === 'image/png' ? 'png' : format === 'image/webp' ? 'webp' : 'jpg';
                     const filename = (imageFile.name.replace(/\.[^.]+$/, '') ?? 'upscaled') + `_${scale}x.` + ext;
-                    const a = document.createElement('a');
-                    a.href = previewSrc;
-                    a.download = filename;
-                    a.click();
+                    if (outputRef.current) triggerDownload(outputRef.current, filename);
                     trackDownload(tool.id, filename, outputSize);
                   }}
                   variant="primary"
@@ -352,7 +351,7 @@ export default function ImageUpscaler({ tool }: ToolRendererProps) {
         <div className="min-w-0 space-y-4 order-1 lg:order-2">
           <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-4 shadow-xs">
             <div className="flex items-center justify-between pb-1 border-b border-slate-100 dark:border-slate-800/60">
-              <h2 className="text-sm font-bold text-slate-800 dark:text-white">Upscale Settings</h2>
+              <h2 className="text-sm font-bold text-slate-800 dark:text-white">Options</h2>
               <button
                 type="button"
                 onClick={reset}
@@ -362,9 +361,9 @@ export default function ImageUpscaler({ tool }: ToolRendererProps) {
               </button>
             </div>
 
-            {/* Scale Factor Preset pills */}
+            {/* How much bigger Preset pills */}
             <div className="space-y-1.5">
-              <label className="text-[10px] font-black uppercase tracking-wider text-slate-400">Scale Factor</label>
+              <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">How much bigger</label>
               <div className="grid grid-cols-3 gap-2">
                 {([2, 3, 4] as ScaleFactor[]).map((s) => (
                   <button
@@ -377,8 +376,8 @@ export default function ImageUpscaler({ tool }: ToolRendererProps) {
                         : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:border-indigo-300'
                     }`}
                   >
-                    <span className="block text-base font-black">{s}×</span>
-                    <span className="block text-[9px] text-slate-500 mt-0.5">{naturalW * s}px</span>
+                    <span className="block text-base font-bold">{s}×</span>
+                    <span className="block text-[9px] text-slate-500 mt-0.5 dark:text-slate-400">{naturalW * s}px</span>
                   </button>
                 ))}
               </div>
@@ -386,7 +385,7 @@ export default function ImageUpscaler({ tool }: ToolRendererProps) {
 
             {/* Output format pills */}
             <div className="space-y-1.5">
-              <label className="text-[10px] font-black uppercase tracking-wider text-slate-400">Format</label>
+              <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Format</label>
               <div className="grid grid-cols-3 gap-2">
                 {([
                   { value: 'image/png' as OutputFormat, label: 'PNG' },
@@ -409,9 +408,9 @@ export default function ImageUpscaler({ tool }: ToolRendererProps) {
               </div>
             </div>
 
-            {/* Resampling Mode */}
+            {/* Look */}
             <div className="space-y-1.5">
-              <label className="text-[10px] font-black uppercase tracking-wider text-slate-400">Resampling Mode</label>
+              <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Look</label>
               <div className="grid grid-cols-3 gap-2">
                 {[
                   { value: 'stepped', label: 'Stepped (Smooth)' },
@@ -434,14 +433,14 @@ export default function ImageUpscaler({ tool }: ToolRendererProps) {
               </div>
             </div>
 
-            {/* Sharpen Strength Slider */}
+            {/* Sharpen Slider */}
             {scalingMode !== 'nearest' && (
               <div className="space-y-1.5">
-                <div className="flex justify-between items-center text-[10px] font-black uppercase tracking-wider text-slate-400">
-                  <span>Sharpen Strength</span>
+                <div className="flex justify-between items-center text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  <span>Sharpen</span>
                   <span className="text-slate-600 dark:text-slate-350">{sharpenStrength}%</span>
                 </div>
-                <input aria-label="Sharpen Strength"
+                <input aria-label="Sharpen"
                   type="range" min={0} max={100} step={5}
                   value={sharpenStrength}
                   onChange={(e) => { setSharpenStrength(parseInt(e.target.value)); setPreviewSrc(''); }}
@@ -453,7 +452,7 @@ export default function ImageUpscaler({ tool }: ToolRendererProps) {
             {/* Quality Slider for JPEG / WebP */}
             {(format === 'image/jpeg' || format === 'image/webp') && (
               <div className="space-y-1.5">
-                <div className="flex justify-between items-center text-[10px] font-black uppercase tracking-wider text-slate-400">
+                <div className="flex justify-between items-center text-[10px] font-bold uppercase tracking-wider text-slate-400">
                   <span>Quality</span>
                   <span className="text-slate-600 dark:text-slate-350">{Math.round(quality * 100)}%</span>
                 </div>
@@ -483,7 +482,7 @@ export default function ImageUpscaler({ tool }: ToolRendererProps) {
               size="md"
               icon={<ZoomIn className="h-4 w-4" />}
             >
-              {isProcessing ? 'Upscaling...' : 'Upscale Image'}
+              {isProcessing ? 'Making it bigger…' : 'Upscale Image'}
             </ActionBtn>
           </div>
         </div>

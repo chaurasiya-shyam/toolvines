@@ -16,7 +16,6 @@ import { Download, RotateCcw } from 'lucide-react';
 type VehicleEnergyTab =
   | 'solar-panel-calculator'
   | 'battery-backup-calculator'
-  | 'ups-calculator'
   | 'inverter-calculator'
   | 'power-consumption-calculator'
   | 'ev-charging-cost-calculator'
@@ -143,18 +142,6 @@ export default function VehicleEnergyCalculators({ tool }: ToolRendererProps) {
           chemistry,
           inverterEffPct,
         });
-      case 'ups-calculator':
-        return calculateInverterAndBackup({
-          mode: 'ups',
-          loadWatts,
-          powerFactor,
-          batteryAh,
-          batteryCount,
-          systemVoltage: voltage,
-          targetBackupHours,
-          chemistry,
-          inverterEffPct,
-        });
       case 'inverter-calculator':
         return calculateInverterAndBackup({
           mode: 'inverter',
@@ -249,7 +236,7 @@ export default function VehicleEnergyCalculators({ tool }: ToolRendererProps) {
         {/* Left Inputs Panel */}
         <div className="lg:col-span-6 space-y-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
           <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100 uppercase tracking-wider border-b border-slate-100 dark:border-slate-800 pb-3">
-            Calculator Inputs
+            Your details
           </h3>
 
           <div className="space-y-4">
@@ -338,7 +325,7 @@ export default function VehicleEnergyCalculators({ tool }: ToolRendererProps) {
             )}
 
             {/* Power / Battery / UPS / Inverter / Power Use */}
-            {['battery-backup-calculator', 'ups-calculator', 'inverter-calculator', 'power-consumption-calculator'].includes(activeTab) && (
+            {['battery-backup-calculator', 'inverter-calculator', 'power-consumption-calculator'].includes(activeTab) && (
               <>
                 <RangeNumberField
                   id="load-watts-input"
@@ -355,7 +342,7 @@ export default function VehicleEnergyCalculators({ tool }: ToolRendererProps) {
                     { label: 'Gaming PC (750W)', value: 750 },
                   ]}
                 />
-                {['battery-backup-calculator', 'ups-calculator', 'inverter-calculator'].includes(activeTab) && (
+                {['battery-backup-calculator', 'inverter-calculator'].includes(activeTab) && (
                   <>
                     <div className="grid grid-cols-2 gap-3">
                       <RangeNumberField id="battery-ah-input" label="Battery Capacity (Ah)" value={batteryAh} onChange={setBatteryAh} min={5} sliderMax={400} step={5} suffix="Ah" />
@@ -380,7 +367,7 @@ export default function VehicleEnergyCalculators({ tool }: ToolRendererProps) {
                     </div>
                   </>
                 )}
-                {['ups-calculator', 'inverter-calculator'].includes(activeTab) && (
+                {['inverter-calculator'].includes(activeTab) && (
                   <div className="grid grid-cols-2 gap-3">
                     <RangeNumberField id="power-factor-input" label="Power Factor" value={powerFactor} onChange={setPowerFactor} min={0.5} max={1.0} sliderMax={1.0} step={0.05} />
                     <RangeNumberField id="inv-eff-input" label="Inverter Efficiency (%)" value={inverterEffPct} onChange={setInverterEffPct} min={60} max={98} sliderMax={98} step={1} suffix="%" />
@@ -473,10 +460,10 @@ export default function VehicleEnergyCalculators({ tool }: ToolRendererProps) {
 
         {/* Right Output Panel */}
         <div className="lg:col-span-6 space-y-4">
-          <div className="rounded-2xl border border-indigo-100 dark:border-indigo-900/60 bg-gradient-to-br from-indigo-50 to-violet-50 dark:from-slate-900 dark:to-indigo-950/30 p-6 shadow-xs h-full flex flex-col justify-between gap-4">
+          <div className="rounded-2xl border border-indigo-100 dark:border-indigo-900/60 bg-gradient-to-br from-indigo-50 to-indigo-50 dark:from-slate-900 dark:to-indigo-950/30 p-6 shadow-xs h-full flex flex-col justify-between gap-4">
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">Calculation Output</span>
+                <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest">Result</span>
                 {metricsList.length > 0 && (
                   <button
                     type="button"
@@ -533,7 +520,7 @@ export default function VehicleEnergyCalculators({ tool }: ToolRendererProps) {
                           <tr key={pt.year}>
                             <td className="py-1 font-mono">{pt.label}</td>
                             <td className="py-1 text-right font-bold">{currencySymbol}{pt.remainingValue.toLocaleString(numberLocale(currencySymbol))}</td>
-                            <td className="py-1 text-right text-rose-600">-{currencySymbol}{pt.annualLoss.toLocaleString(numberLocale(currencySymbol))}</td>
+                            <td className="py-1 text-right text-rose-600 dark:text-rose-400">-{currencySymbol}{pt.annualLoss.toLocaleString(numberLocale(currencySymbol))}</td>
                             <td className="py-1 text-right">{pt.retainedPct}%</td>
                           </tr>
                         ))}
@@ -550,7 +537,7 @@ export default function VehicleEnergyCalculators({ tool }: ToolRendererProps) {
                 return (
                   <div className="rounded-xl border border-indigo-100 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 space-y-2 text-[11px]">
                     <div className="flex justify-between font-bold text-slate-600 dark:text-slate-300">
-                      <span>Principal vs Interest Split</span>
+                      <span>Loan amount and interest</span>
                       <span>{((vLoanRes.principal / vLoanRes.totalPayment) * 100).toFixed(0)}% / {((vLoanRes.totalInterest / vLoanRes.totalPayment) * 100).toFixed(0)}%</span>
                     </div>
                     <div className="h-3.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden flex">
@@ -576,7 +563,7 @@ export default function VehicleEnergyCalculators({ tool }: ToolRendererProps) {
                   setEvTargetSoc(80);
                   setSolarBill(180);
                 }}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-indigo-600 cursor-pointer"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-indigo-600 cursor-pointer dark:text-slate-400 dark:hover:text-indigo-400"
               >
                 <RotateCcw className="h-3.5 w-3.5" /> Reset
               </button>

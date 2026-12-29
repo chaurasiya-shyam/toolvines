@@ -6,10 +6,9 @@ const TextCleaner = dynamic(() => import('@/components/tools/document/TextCleane
 const WordCounter = dynamic(() => import('@/components/tools/document/WordCounter'));
 const CaseConverter = dynamic(() => import('@/components/tools/document/CaseConverter'));
 const RegexTester = dynamic(() => import('@/components/tools/document/RegexTester'));
-const WordDocumentViewer = dynamic(() => import('@/components/tools/document/WordDocumentViewer'));
+const WordDocumentViewer = dynamic(() => import('@/components/tools/pdf/WordToPdf'));
 const DuplicateLineRemover = dynamic(() => import('@/components/tools/document/DuplicateLineRemover'));
 const TextSorter = dynamic(() => import('@/components/tools/document/TextSorter'));
-const TextReverser = dynamic(() => import('@/components/tools/document/TextReverser'));
 const SlugGenerator = dynamic(() => import('@/components/tools/document/SlugGenerator'));
 const TextDiffChecker = dynamic(() => import('@/components/tools/document/TextDiffChecker'));
 const FindReplaceTool = dynamic(() => import('@/components/tools/document/FindReplaceTool'));
@@ -24,7 +23,6 @@ export const documentToolRenderers: ToolRendererMap = {
   'case-converter': () => <CaseConverter />,
   'remove-duplicate-lines': () => <DuplicateLineRemover />,
   'text-sorter': () => <TextSorter />,
-  'text-reverser': () => <TextReverser />,
   'slug-generator': () => <SlugGenerator />,
   'character-counter': () => <WordCounter />,
   'text-diff-checker': () => <TextDiffChecker />,

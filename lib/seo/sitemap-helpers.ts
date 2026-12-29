@@ -2,9 +2,10 @@ import type { MetadataRoute } from 'next';
 import { tools, categories } from '@/lib/catalog';
 import { isToolAccessible } from '@/lib/catalog/availability';
 import { getSiteUrl } from '@/lib/site-url';
-import { getPopularIntentRoutes, getCanonicalToolRoutes, getCategoryRoutes, compressImageTargetKbs } from '@/lib/seo-routes';
+import { getPopularIntentRoutes, compressImageTargetKbs } from '@/lib/seo-routes';
 import type { ToolFamily } from '@/lib/catalog/types';
 import { programmaticSeoPages } from '@/lib/catalog/programmatic-seo';
+import retiredTools from '@/lib/catalog/retired-tools.json';
 
 type SitemapEntry = MetadataRoute.Sitemap[number];
 
@@ -114,6 +115,8 @@ export function buildEditorialSitemap(): SitemapEntry[] {
 /** Short addresses that redirect to the tool itself, such as /sip-calculator, do not belong in a sitemap. */
 function redirectsElsewhere(path: string): boolean {
   const slug = path.slice(1);
+  // Same rules as next.config.mjs and infra/edge/viewer-request.js.
+  if (Object.hasOwn(retiredTools, slug) || /^(?:compress-)?image-to-\d+kb$/.test(slug)) return true;
   return tools.some((tool) => tool.id === slug && isToolAccessible(tool));
 }
 

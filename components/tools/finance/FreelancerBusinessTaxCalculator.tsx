@@ -119,30 +119,30 @@ export default function FreelancerBusinessTaxCalculator({ tool }: ToolRendererPr
   return (
     <div className="space-y-6">
       {/* Tabs */}
-      <div className="flex flex-wrap rounded-xl bg-slate-100 p-1">
+      <div className="flex flex-wrap rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
         <button
           onClick={() => setActiveTab('presumptive')}
           className={`flex-1 min-w-[120px] rounded-lg py-2.5 text-center text-xs font-bold transition-all ${
-            activeTab === 'presumptive' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+            activeTab === 'presumptive' ? 'bg-white text-indigo-700 shadow-sm dark:bg-slate-900 dark:text-indigo-300' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
           }`}
         >
-          ⚖️ Presumptive Tax (ADA/AD)
+          Presumptive Tax (ADA/AD)
         </button>
         <button
           onClick={() => setActiveTab('gst-invoice')}
           className={`flex-1 min-w-[120px] rounded-lg py-2.5 text-center text-xs font-bold transition-all ${
-            activeTab === 'gst-invoice' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+            activeTab === 'gst-invoice' ? 'bg-white text-indigo-700 shadow-sm dark:bg-slate-900 dark:text-indigo-300' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
           }`}
         >
-          🧾 GST Invoice & Reverse GST
+          GST Invoice & Reverse GST
         </button>
         <button
           onClick={() => setActiveTab('tds-tcs')}
           className={`flex-1 min-w-[120px] rounded-lg py-2.5 text-center text-xs font-bold transition-all ${
-            activeTab === 'tds-tcs' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+            activeTab === 'tds-tcs' ? 'bg-white text-indigo-700 shadow-sm dark:bg-slate-900 dark:text-indigo-300' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
           }`}
         >
-          💸 TDS & TCS Payout splits
+          TDS & TCS Payout splits
         </button>
       </div>
 
@@ -150,10 +150,10 @@ export default function FreelancerBusinessTaxCalculator({ tool }: ToolRendererPr
       {activeTab === 'presumptive' && (
         <div className="grid gap-6 lg:grid-cols-12">
           {/* Inputs */}
-          <div className="lg:col-span-5 space-y-5 rounded-2xl border border-slate-200 bg-white p-5">
-            <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider">Business parameters</h3>
+          <div className="lg:col-span-5 space-y-5 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+            <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider dark:text-slate-200">Your business</h3>
             <div>
-              <label className="tv-label">Taxation Clause Scheme</label>
+              <label className="tv-label">Tax scheme</label>
               <select aria-label="Taxation Clause Scheme"
                 value={taxScheme}
                 onChange={(e) => setTaxScheme(e.target.value as '44ADA' | '44AD')}
@@ -165,9 +165,9 @@ export default function FreelancerBusinessTaxCalculator({ tool }: ToolRendererPr
             </div>
 
             <div>
-              <div className="flex justify-between text-xs font-semibold text-slate-600">
+              <div className="flex justify-between text-xs font-semibold text-slate-600 dark:text-slate-400">
                 <span>Annual Turnover / Gross Receipts</span>
-                <span className="text-indigo-600 font-bold">₹ {grossReceipts.toLocaleString('en-IN')}</span>
+                <span className="text-indigo-600 font-bold dark:text-indigo-400">₹ {grossReceipts.toLocaleString('en-IN')}</span>
               </div>
               <input aria-label="Annual Turnover / Gross Receipts"
                 type="range"
@@ -182,9 +182,9 @@ export default function FreelancerBusinessTaxCalculator({ tool }: ToolRendererPr
 
             {taxScheme === '44AD' && (
               <div>
-                <div className="flex justify-between text-xs font-semibold text-slate-600">
+                <div className="flex justify-between text-xs font-semibold text-slate-600 dark:text-slate-400">
                   <span>Digital Transactions (% of Turnover)</span>
-                  <span className="text-indigo-600 font-bold">{digitalTurnoverPct} %</span>
+                  <span className="text-indigo-600 font-bold dark:text-indigo-400">{digitalTurnoverPct} %</span>
                 </div>
                 <input aria-label="Digital Transactions (% of Turnover)"
                   type="range"
@@ -199,7 +199,7 @@ export default function FreelancerBusinessTaxCalculator({ tool }: ToolRendererPr
             )}
 
             <div>
-              <label className="tv-label" htmlFor="act-exp">Actual Business Expenses incurred</label>
+              <label className="tv-label" htmlFor="act-exp">Your real expenses</label>
               <input
                 id="act-exp"
                 type="number"
@@ -213,41 +213,41 @@ export default function FreelancerBusinessTaxCalculator({ tool }: ToolRendererPr
 
           {/* Outputs */}
           <div className="lg:col-span-7 space-y-6">
-            <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-sm">
-              <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">Recommended Scheme Selection</span>
-              <div className="mt-2 text-lg font-bold text-slate-800">
-                💡 We recommend using the <span className="text-indigo-700">{presumptiveResults.betterScheme}</span>.
+            <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-indigo-50 p-6 shadow-sm dark:border-indigo-900 dark:from-indigo-950/40 dark:to-indigo-950/40">
+              <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest">Best scheme for you</span>
+              <div className="mt-2 text-lg font-bold text-slate-800 dark:text-slate-200">
+                We recommend using the <span className="text-indigo-700 dark:text-indigo-300">{presumptiveResults.betterScheme}</span>.
               </div>
-              <div className="mt-3 text-xs text-slate-500">
-                This yields a tax saving of <span className="font-bold text-emerald-600">₹ {presumptiveResults.savings.toLocaleString('en-IN')}</span> compared to the alternative.
+              <div className="mt-3 text-xs text-slate-500 dark:text-slate-400">
+                This yields a tax saving of <span className="font-bold text-emerald-600 dark:text-emerald-400">₹ {presumptiveResults.savings.toLocaleString('en-IN')}</span> compared to the alternative.
               </div>
             </div>
 
             {/* Matrix comparison */}
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4">
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4 dark:border-slate-800 dark:bg-slate-900">
               <div className="flex justify-between items-center">
-                <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider">Regime Comparison Breakdown</h4>
+                <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider dark:text-slate-300">Compare</h4>
                 <CopyBtn value={presumptiveCopyText} />
               </div>
-              <div className="grid grid-cols-3 gap-2 text-xs font-mono border-b border-slate-100 pb-2 text-slate-500">
+              <div className="grid grid-cols-3 gap-2 text-xs font-mono border-b border-slate-100 pb-2 text-slate-500 dark:border-slate-800 dark:text-slate-400">
                 <span>Metric</span>
                 <span className="text-right">Presumptive (Sec {taxScheme})</span>
                 <span className="text-right">Actual books</span>
               </div>
-              <div className="space-y-2.5 font-mono text-[11px] text-slate-600">
+              <div className="space-y-2.5 font-mono text-[11px] text-slate-600 dark:text-slate-400">
                 <div className="grid grid-cols-3 gap-2">
-                  <span className="font-sans text-slate-700">Taxable Net Profit</span>
-                  <span className="text-right font-bold text-indigo-700">₹ {presumptiveResults.presumptiveIncome.toLocaleString('en-IN')}</span>
+                  <span className="font-sans text-slate-700 dark:text-slate-300">Taxable Net Profit</span>
+                  <span className="text-right font-bold text-indigo-700 dark:text-indigo-300">₹ {presumptiveResults.presumptiveIncome.toLocaleString('en-IN')}</span>
                   <span className="text-right">₹ {presumptiveResults.actualIncome.toLocaleString('en-IN')}</span>
                 </div>
                 <div className="grid grid-cols-3 gap-2">
-                  <span className="font-sans text-slate-700">Estimated Income Tax</span>
-                  <span className="text-right font-bold text-indigo-700">₹ {presumptiveResults.taxOnPresumptive.toLocaleString('en-IN')}</span>
+                  <span className="font-sans text-slate-700 dark:text-slate-300">Estimated Income Tax</span>
+                  <span className="text-right font-bold text-indigo-700 dark:text-indigo-300">₹ {presumptiveResults.taxOnPresumptive.toLocaleString('en-IN')}</span>
                   <span className="text-right">₹ {presumptiveResults.taxOnActuals.toLocaleString('en-IN')}</span>
                 </div>
                 <div className="grid grid-cols-3 gap-2">
-                  <span className="font-sans text-slate-700">Net Profit (Post-Tax)</span>
-                  <span className="text-right font-bold text-indigo-700">₹ {presumptiveResults.netIncomePresumptive.toLocaleString('en-IN')}</span>
+                  <span className="font-sans text-slate-700 dark:text-slate-300">Net Profit (Post-Tax)</span>
+                  <span className="text-right font-bold text-indigo-700 dark:text-indigo-300">₹ {presumptiveResults.netIncomePresumptive.toLocaleString('en-IN')}</span>
                   <span className="text-right">₹ {presumptiveResults.netIncomeActuals.toLocaleString('en-IN')}</span>
                 </div>
               </div>
@@ -260,15 +260,15 @@ export default function FreelancerBusinessTaxCalculator({ tool }: ToolRendererPr
       {activeTab === 'gst-invoice' && (
         <div className="grid gap-6 lg:grid-cols-12">
           {/* Inputs */}
-          <div className="lg:col-span-5 space-y-5 rounded-2xl border border-slate-200 bg-white p-5">
-            <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider">GST parameters</h3>
+          <div className="lg:col-span-5 space-y-5 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+            <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider dark:text-slate-200">GST</h3>
             <div>
-              <label className="tv-label">Invoice pricing Action</label>
-              <div className="flex rounded-lg bg-slate-100 p-1 mt-2">
+              <label className="tv-label">Add or remove GST</label>
+              <div className="flex rounded-lg bg-slate-100 p-1 mt-2 dark:bg-slate-800">
                 <button
                   onClick={() => setGstAction('add')}
                   className={`flex-1 rounded-md py-1.5 text-xs font-bold transition-all ${
-                    gstAction === 'add' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600'
+                    gstAction === 'add' ? 'bg-white text-indigo-700 shadow-sm dark:bg-slate-900 dark:text-indigo-300' : 'text-slate-600 dark:text-slate-400'
                   }`}
                 >
                   Add GST to Base Price
@@ -276,7 +276,7 @@ export default function FreelancerBusinessTaxCalculator({ tool }: ToolRendererPr
                 <button
                   onClick={() => setGstAction('remove')}
                   className={`flex-1 rounded-md py-1.5 text-xs font-bold transition-all ${
-                    gstAction === 'remove' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600'
+                    gstAction === 'remove' ? 'bg-white text-indigo-700 shadow-sm dark:bg-slate-900 dark:text-indigo-300' : 'text-slate-600 dark:text-slate-400'
                   }`}
                 >
                   Reverse GST (Extract)
@@ -285,7 +285,7 @@ export default function FreelancerBusinessTaxCalculator({ tool }: ToolRendererPr
             </div>
 
             <div>
-              <label className="tv-label" htmlFor="gst-val">Invoice base amount</label>
+              <label className="tv-label" htmlFor="gst-val">Invoice amount</label>
               <input
                 id="gst-val"
                 type="number" placeholder="0"
@@ -327,34 +327,34 @@ export default function FreelancerBusinessTaxCalculator({ tool }: ToolRendererPr
 
           {/* Outputs */}
           <div className="lg:col-span-7 space-y-6">
-            <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-sm">
-              <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">Total Invoice Value (Gross)</span>
+            <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-indigo-50 p-6 shadow-sm dark:border-indigo-900 dark:from-indigo-950/40 dark:to-indigo-950/40">
+              <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest">Total Invoice Value (Gross)</span>
               <div className="mt-1">
-                <span className="text-4xl font-black text-indigo-700">₹ {gstResults.gross.toLocaleString('en-IN')}</span>
+                <span className="text-4xl font-bold text-indigo-700 dark:text-indigo-300">₹ {gstResults.gross.toLocaleString('en-IN')}</span>
               </div>
 
-              <div className="mt-6 border-t border-indigo-150 pt-5 space-y-3 text-xs font-mono">
+              <div className="mt-6 border-t border-indigo-150 pt-5 space-y-3 text-xs font-mono dark:border-indigo-900">
                 <div className="flex justify-between">
-                  <span className="text-slate-500 font-sans">Base Taxable amount (Net):</span>
-                  <span className="font-bold text-slate-800">₹ {gstResults.net.toLocaleString('en-IN')}</span>
+                  <span className="text-slate-500 font-sans dark:text-slate-400">Base Taxable amount (Net):</span>
+                  <span className="font-bold text-slate-800 dark:text-slate-200">₹ {gstResults.net.toLocaleString('en-IN')}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-500 font-sans">Total GST Tax ({gstRate}%):</span>
-                  <span className="font-bold text-slate-800">₹ {gstResults.tax.toLocaleString('en-IN')}</span>
+                  <span className="text-slate-500 font-sans dark:text-slate-400">Total GST Tax ({gstRate}%):</span>
+                  <span className="font-bold text-slate-800 dark:text-slate-200">₹ {gstResults.tax.toLocaleString('en-IN')}</span>
                 </div>
                 {gstType === 'intra' ? (
                   <>
-                    <div className="flex justify-between pl-4 text-[11px] text-slate-500">
+                    <div className="flex justify-between pl-4 text-[11px] text-slate-500 dark:text-slate-400">
                       <span>Central GST (CGST - {gstRate/2}%):</span>
                       <span>₹ {gstResults.cgst.toLocaleString('en-IN')}</span>
                     </div>
-                    <div className="flex justify-between pl-4 text-[11px] text-slate-500">
+                    <div className="flex justify-between pl-4 text-[11px] text-slate-500 dark:text-slate-400">
                       <span>State GST (SGST - {gstRate/2}%):</span>
                       <span>₹ {gstResults.sgst.toLocaleString('en-IN')}</span>
                     </div>
                   </>
                 ) : (
-                  <div className="flex justify-between pl-4 text-[11px] text-slate-500">
+                  <div className="flex justify-between pl-4 text-[11px] text-slate-500 dark:text-slate-400">
                     <span>Integrated GST (IGST - {gstRate}%):</span>
                     <span>₹ {gstResults.igst.toLocaleString('en-IN')}</span>
                   </div>
@@ -373,8 +373,8 @@ export default function FreelancerBusinessTaxCalculator({ tool }: ToolRendererPr
       {activeTab === 'tds-tcs' && (
         <div className="grid gap-6 lg:grid-cols-12">
           {/* Inputs */}
-          <div className="lg:col-span-5 space-y-5 rounded-2xl border border-slate-200 bg-white p-5">
-            <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider">Withholding parameters</h3>
+          <div className="lg:col-span-5 space-y-5 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+            <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider dark:text-slate-200">TDS</h3>
             <div>
               <label className="tv-label" htmlFor="gross-inv">Gross Invoice amount (Bill amount)</label>
               <input
@@ -405,12 +405,12 @@ export default function FreelancerBusinessTaxCalculator({ tool }: ToolRendererPr
               </div>
 
               <div className="flex flex-col justify-end">
-                <label className="flex items-center gap-2 text-xs font-semibold text-slate-700 select-none h-9">
+                <label className="flex items-center gap-2 text-xs font-semibold text-slate-700 select-none h-9 dark:text-slate-300">
                   <input
                     type="checkbox"
                     checked={includeTcs}
                     onChange={(e) => setIncludeTcs(e.target.checked)}
-                    className="rounded text-indigo-600 focus:ring-indigo-500 h-4 w-4"
+                    className="rounded text-indigo-600 focus:ring-indigo-500 h-4 w-4 dark:text-indigo-400"
                   />
                   Collect TCS?
                 </label>
@@ -436,25 +436,25 @@ export default function FreelancerBusinessTaxCalculator({ tool }: ToolRendererPr
 
           {/* Outputs */}
           <div className="lg:col-span-7 space-y-6">
-            <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-sm">
-              <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">Net Cash payout due (Bank payout)</span>
+            <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-indigo-50 p-6 shadow-sm dark:border-indigo-900 dark:from-indigo-950/40 dark:to-indigo-950/40">
+              <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest">You receive in the bank</span>
               <div className="mt-1 flex items-baseline gap-2">
-                <span className="text-4xl font-black text-indigo-700">₹ {tdsTcsResults.netReceived.toLocaleString('en-IN')}</span>
+                <span className="text-4xl font-bold text-indigo-700 dark:text-indigo-300">₹ {tdsTcsResults.netReceived.toLocaleString('en-IN')}</span>
               </div>
 
-              <div className="mt-6 border-t border-indigo-150 pt-5 space-y-3 text-xs font-mono">
+              <div className="mt-6 border-t border-indigo-150 pt-5 space-y-3 text-xs font-mono dark:border-indigo-900">
                 <div className="flex justify-between">
-                  <span className="text-slate-500 font-sans">TDS Withheld (Claimable in ITR):</span>
-                  <span className="font-bold text-red-600">₹ -{tdsTcsResults.tds.toLocaleString('en-IN')}</span>
+                  <span className="text-slate-500 font-sans dark:text-slate-400">TDS Withheld (Claimable in ITR):</span>
+                  <span className="font-bold text-red-600 dark:text-red-400">₹ -{tdsTcsResults.tds.toLocaleString('en-IN')}</span>
                 </div>
                 {includeTcs && (
                   <div className="flex justify-between">
-                    <span className="text-slate-500 font-sans">TCS Collected:</span>
-                    <span className="font-bold text-emerald-600">₹ +{tdsTcsResults.tcs.toLocaleString('en-IN')}</span>
+                    <span className="text-slate-500 font-sans dark:text-slate-400">TCS Collected:</span>
+                    <span className="font-bold text-emerald-600 dark:text-emerald-400">₹ +{tdsTcsResults.tcs.toLocaleString('en-IN')}</span>
                   </div>
                 )}
-                <div className="flex justify-between text-slate-500 font-sans text-[11px] pt-1">
-                  💡 Deductions split according to standard Indian Income Tax provisions. Withheld TDS can be offset from self-assessment liabilities.
+                <div className="flex justify-between text-slate-500 font-sans text-[11px] pt-1 dark:text-slate-400">
+                  Deductions split according to standard Indian Income Tax provisions. Withheld TDS can be offset from self-assessment liabilities.
                 </div>
               </div>
 

@@ -10,6 +10,7 @@ import type { ToolAssistantSuggestion, ToolPreset, ToolResultSummary } from '@/l
 import { mergeWorkflowConfigs } from '@/lib/workflow-query';
 import { useToolAnalytics } from '@/hooks/useToolAnalytics';
 import { ToolPresetProvider } from '@/lib/tool-preset';
+import { NextStepBar } from '@/components/tool/NextStepBar';
 import { ErrorBoundary } from '@/components/tools/shared/ErrorBoundary';
 
 type ToolPageInteractiveProps = {
@@ -47,23 +48,15 @@ export function ToolPageInteractive({ tool, preset = '', initialWorkflowConfig, 
 
   const activeWorkflowConfig =
     workflowConfig ?? mergeWorkflowConfigs(initialWorkflowConfig, urlWorkflowConfig);
-  const allowedResizers = [
-    'image-resizer',
-    'social-media-resizer',
-    'instagram-resizer',
-    'facebook-resizer',
-    'youtube-resizer',
-    'linkedin-resizer',
-    'twitter-resizer'
-  ];
-  const isAllowedResizer = allowedResizers.includes(tool.id);
+  // Only here does typing a requirement save work; every other tool shows its choices directly.
+  const isAllowedResizer = tool.id === 'image-resizer';
 
   const showAssistant = isAllowedResizer && Boolean(assistantConfig);
   const showPresets = isAllowedResizer && toolPresets.length > 0;
   const showSidePanel = showAssistant || showPresets;
 
   return (
-    <div className={`grid min-w-0 gap-5 min-h-[480px] ${showSidePanel ? 'lg:grid-cols-[minmax(0,1.7fr)_minmax(280px,0.3fr)] lg:items-start' : 'grid-cols-1'}`}>
+    <div className="grid min-h-[320px] min-w-0 grid-cols-1 gap-5">
       <WorkflowQuerySync
         tool={tool}
         onUrlConfigChange={(nextUrlConfig) => {
@@ -84,10 +77,11 @@ export function ToolPageInteractive({ tool, preset = '', initialWorkflowConfig, 
             </ToolPresetProvider>
           </Suspense>
         </ErrorBoundary>
+        <NextStepBar toolId={tool.id} />
       </section>
 
       {showSidePanel ? (
-        <aside className="min-w-0 space-y-5 lg:sticky lg:top-24" aria-label="Tool guidance and presets">
+        <aside className="grid min-w-0 items-start gap-4 lg:grid-cols-2" aria-label="Tool guidance and presets">
           {showAssistant && assistantConfig ? (
             <AIRequirementAssistant
               toolId={tool.id}

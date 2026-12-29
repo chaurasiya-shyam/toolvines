@@ -375,7 +375,7 @@ export default function PropertyConstructionCalculators({ tool }: ToolRendererPr
         {/* Left Inputs Panel */}
         <div className="lg:col-span-6 space-y-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
           <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-            <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100 uppercase tracking-wider">Calculator Inputs</h3>
+            <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100 uppercase tracking-wider">Your details</h3>
             {!isFinancialTab && !isRemodelOrBuildTab && activeTab !== 'steel-weight-calculator' && (
               <div className="flex rounded-lg bg-slate-100 dark:bg-slate-800 p-0.5">
                 {(['imperial', 'metric'] as const).map((u) => (
@@ -384,7 +384,7 @@ export default function PropertyConstructionCalculators({ tool }: ToolRendererPr
                     type="button"
                     onClick={() => setUnitSystem(u)}
                     className={`px-2 py-1 rounded-md text-[10px] font-bold cursor-pointer ${
-                      unitSystem === u ? 'bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-300 shadow-xs' : 'text-slate-500'
+                      unitSystem === u ? 'bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-300 shadow-xs' : 'text-slate-500 dark:text-slate-400'
                     }`}
                   >
                     {u === 'imperial' ? 'ft / in' : 'm / cm'}
@@ -490,7 +490,7 @@ export default function PropertyConstructionCalculators({ tool }: ToolRendererPr
                 <RangeNumberField id="build-area-input" label="Floor / Built-Up Area (sq ft)" value={builtUpArea} onChange={setBuiltUpArea} min={50} sliderMax={15000} step={50} suffix="sq ft" />
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label htmlFor="quality-tier-select" className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Specification Tier</label>
+                    <label htmlFor="quality-tier-select" className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Quality of finish</label>
                     <select id="quality-tier-select" value={qualityTier} onChange={(e) => setQualityTier(e.target.value as ConstructionQuality)} className="w-full text-xs border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 rounded-lg p-2">
                       <option value="basic">Basic Economy (0.85×)</option>
                       <option value="standard">Standard Grade (1.0×)</option>
@@ -512,7 +512,7 @@ export default function PropertyConstructionCalculators({ tool }: ToolRendererPr
             {activeTab === 'steel-weight-calculator' && (
               <>
                 <div className="space-y-1.5">
-                  <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">Standard Bar Diameter (mm)</span>
+                  <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">Bar thickness (mm)</span>
                   <div className="flex flex-wrap gap-1.5">
                     {[6, 8, 10, 12, 16, 20, 25, 32].map((d) => (
                       <button
@@ -716,10 +716,10 @@ export default function PropertyConstructionCalculators({ tool }: ToolRendererPr
 
         {/* Right Output Panel */}
         <div className="lg:col-span-6 space-y-4">
-          <div className="rounded-2xl border border-indigo-100 dark:border-indigo-900/60 bg-gradient-to-br from-indigo-50 to-violet-50 dark:from-slate-900 dark:to-indigo-950/30 p-6 shadow-xs h-full flex flex-col justify-between gap-4">
+          <div className="rounded-2xl border border-indigo-100 dark:border-indigo-900/60 bg-gradient-to-br from-indigo-50 to-indigo-50 dark:from-slate-900 dark:to-indigo-950/30 p-6 shadow-xs h-full flex flex-col justify-between gap-4">
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">Calculated Metrics</span>
+                <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest">Result</span>
                 {metricsList.length > 0 && (
                   <button
                     type="button"
@@ -761,7 +761,7 @@ export default function PropertyConstructionCalculators({ tool }: ToolRendererPr
                 const buildRes = computed as ReturnType<typeof calculateBuildingRemodelInterior>;
                 return (
                   <div className="rounded-xl border border-indigo-100 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-2 text-[11px]">
-                    <span className="font-bold text-slate-700 dark:text-slate-200 block">Estimated Itemized Cost Split</span>
+                    <span className="font-bold text-slate-700 dark:text-slate-200 block">Where the money goes</span>
                     {buildRes.breakdown.map((b) => (
                       <div key={b.label} className="space-y-1">
                         <div className="flex justify-between text-slate-600 dark:text-slate-300">
@@ -796,7 +796,7 @@ export default function PropertyConstructionCalculators({ tool }: ToolRendererPr
                           <tr key={row.year}>
                             <td className="py-1 font-mono">Yr {row.year}</td>
                             <td className="py-1 text-right font-bold">{currencySymbol}{row.propertyValue.toLocaleString(numberLocale(currencySymbol))}</td>
-                            <td className="py-1 text-right text-emerald-600">+{currencySymbol}{row.equityGain.toLocaleString(numberLocale(currencySymbol))}</td>
+                            <td className="py-1 text-right text-emerald-600 dark:text-emerald-400">+{currencySymbol}{row.equityGain.toLocaleString(numberLocale(currencySymbol))}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -812,7 +812,7 @@ export default function PropertyConstructionCalculators({ tool }: ToolRendererPr
                 return (
                   <div className="rounded-xl border border-indigo-100 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-2 text-[11px]">
                     <div className="flex justify-between font-bold text-slate-600 dark:text-slate-300">
-                      <span>Principal vs Interest</span>
+                      <span>Loan amount and interest</span>
                       <span>{((loanRes.principal / loanRes.totalPayment) * 100).toFixed(0)}% / {((loanRes.totalInterest / loanRes.totalPayment) * 100).toFixed(0)}%</span>
                     </div>
                     <div className="h-3.5 w-full rounded-lg bg-slate-100 dark:bg-slate-800 overflow-hidden flex">
@@ -833,7 +833,7 @@ export default function PropertyConstructionCalculators({ tool }: ToolRendererPr
                   setWidth(12);
                   setDepthOrThickness(6);
                 }}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-indigo-600 cursor-pointer"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-indigo-600 cursor-pointer dark:text-slate-400 dark:hover:text-indigo-400"
               >
                 <RotateCcw className="h-3.5 w-3.5" /> Reset
               </button>

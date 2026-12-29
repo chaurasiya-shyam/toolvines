@@ -1,18 +1,18 @@
 'use client';
 
 import { useMemo, useState, useEffect, useRef } from 'react';
-import { FileText, Plus, Trash2, X, ZapIcon, Info, RotateCw, RotateCcw, Type, Eye, Shield, Key, Sparkles, Download, Maximize2, Minimize2, ChevronDown, ChevronUp, ZoomIn, ZoomOut, FileUp, PanelLeftClose, PanelLeftOpen, Upload } from 'lucide-react';
-import type { Tool } from '@/lib/catalog';
+import { FileText, ZapIcon, RotateCw, RotateCcw, Key, Sparkles, Download, Maximize2, Minimize2, ZoomIn, ZoomOut, PanelLeftClose, PanelLeftOpen, Upload } from 'lucide-react';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
 import { formatBytes, triggerDownload } from '@/lib/tool-utils';
 import { errorStatus, infoStatus, successStatus, type UiStatus } from '@/lib/ui-status';
 import { StatusBadge } from '@/components/tools/shared/StatusBadge';
 import { ActionBtn } from '@/components/tools/shared/ActionBtn';
+import { DropZone } from '@/components/tools/shared/DropZone';
 import { usePdfLib } from '@/lib/hooks/usePdfLib';
 import { LARGE_FILE_WARNING_BYTES, PDF_LIMITS, sanitizeDownloadFilename, validatePdfFile } from '@/lib/validation';
 import PdfPageGrid from './PdfPageGrid';
 import { extractPdfText, OCR_LANGUAGES } from './pdfOcr';
-import { encryptPDF, decryptPDF, isEncryptedSync } from './pdfEncryptHelper';
+import { encryptPDF, decryptPDF, isEncryptedSync, packPDF } from './pdfEncryptHelper';
 import PdfViewer from '@/components/tools/shared/PdfViewer';
 import { PasswordInput } from '@/components/ui/PasswordInput';
 
@@ -21,6 +21,8 @@ type PdfTab =
   | 'pdf-protector' | 'pdf-watermark-tool' | 'pdf-page-numbering' | 'pdf-metadata-viewer' | 'pdf-ocr-tool' | 'pdf-signer';
 
 import { loadPdfJs } from '@/lib/pdf/loader';
+import { RECOMMENDED, SMALLEST, TARGET_STEPS, shrinkPictures } from '@/lib/pdf/compress';
+import { pagesAsPictures, shrinkInBrowser } from '@/lib/pdf/compress-browser';
 import { copyText } from '@/lib/clipboard';
 
 function toRoman(num: number, uppercase = false): string {
@@ -585,14 +587,14 @@ function SinglePagePreview({
 
           if (isActivePage) {
             ctx.globalAlpha = 1.0;
-            ctx.fillStyle = 'rgba(99, 102, 241, 0.1)';
+            ctx.fillStyle = 'rgba(27, 138, 104, 0.1)';
             ctx.fillRect(-wWidth / 2, -wHeight / 2, wWidth, wHeight);
-            ctx.strokeStyle = '#6366f1';
+            ctx.strokeStyle = '#1b8a68';
             ctx.lineWidth = 1.5;
             ctx.setLineDash([4, 4]);
             ctx.strokeRect(-wWidth / 2, -wHeight / 2, wWidth, wHeight);
 
-            ctx.fillStyle = '#6366f1';
+            ctx.fillStyle = '#1b8a68';
             ctx.strokeStyle = '#FFFFFF';
             ctx.lineWidth = 2;
             ctx.setLineDash([]);
@@ -634,14 +636,14 @@ function SinglePagePreview({
 
         if (isActivePage) {
           ctx.globalAlpha = 1.0;
-          ctx.fillStyle = 'rgba(99, 102, 241, 0.1)';
+          ctx.fillStyle = 'rgba(27, 138, 104, 0.1)';
           ctx.fillRect(-wWidth / 2, -wHeight / 2, wWidth, wHeight);
-          ctx.strokeStyle = '#6366f1';
+          ctx.strokeStyle = '#1b8a68';
           ctx.lineWidth = 1.5;
           ctx.setLineDash([4, 4]);
           ctx.strokeRect(-wWidth / 2, -wHeight / 2, wWidth, wHeight);
 
-          ctx.fillStyle = '#6366f1';
+          ctx.fillStyle = '#1b8a68';
           ctx.strokeStyle = '#FFFFFF';
           ctx.lineWidth = 2;
           ctx.setLineDash([]);
@@ -700,15 +702,15 @@ function SinglePagePreview({
         ctx.rotate((signatureRotation * Math.PI) / 180);
         ctx.fillText(signatureText, -wWidth / 2, -wHeight / 2);
 
-        ctx.fillStyle = 'rgba(99, 102, 241, 0.1)';
+        ctx.fillStyle = 'rgba(27, 138, 104, 0.1)';
         ctx.fillRect(-wWidth / 2, -wHeight / 2, wWidth, wHeight);
 
-        ctx.strokeStyle = '#6366f1';
+        ctx.strokeStyle = '#1b8a68';
         ctx.lineWidth = 1.5;
         ctx.setLineDash([4, 4]);
         ctx.strokeRect(-wWidth / 2, -wHeight / 2, wWidth, wHeight);
 
-        ctx.fillStyle = '#6366f1';
+        ctx.fillStyle = '#1b8a68';
         ctx.strokeStyle = '#FFFFFF';
         ctx.lineWidth = 2;
         ctx.setLineDash([]);
@@ -742,15 +744,15 @@ function SinglePagePreview({
           ctx.rotate((signatureRotation * Math.PI) / 180);
           ctx.drawImage(img, -wWidth / 2, -wHeight / 2, wWidth, wHeight);
 
-          ctx.fillStyle = 'rgba(99, 102, 241, 0.1)';
+          ctx.fillStyle = 'rgba(27, 138, 104, 0.1)';
           ctx.fillRect(-wWidth / 2, -wHeight / 2, wWidth, wHeight);
 
-          ctx.strokeStyle = '#6366f1';
+          ctx.strokeStyle = '#1b8a68';
           ctx.lineWidth = 1.5;
           ctx.setLineDash([4, 4]);
           ctx.strokeRect(-wWidth / 2, -wHeight / 2, wWidth, wHeight);
 
-          ctx.fillStyle = '#6366f1';
+          ctx.fillStyle = '#1b8a68';
           ctx.strokeStyle = '#FFFFFF';
           ctx.lineWidth = 2;
           ctx.setLineDash([]);
@@ -802,7 +804,7 @@ function SinglePagePreview({
     >
       {isActivePage && (
         <div className="w-full flex items-center justify-between pb-2 mb-2 border-b border-indigo-100 dark:border-indigo-900/50">
-          <span className="text-[10px] font-black tracking-wider text-indigo-700 dark:text-indigo-300 bg-indigo-100 dark:bg-indigo-950/80 px-2.5 py-1 rounded-full uppercase shadow-2xs flex items-center gap-1.5">
+          <span className="text-[10px] font-bold tracking-wider text-indigo-700 dark:text-indigo-300 bg-indigo-100 dark:bg-indigo-950/80 px-2.5 py-1 rounded-full uppercase shadow-2xs flex items-center gap-1.5">
             <span className="w-1.5 h-1.5 rounded-full bg-indigo-600 animate-pulse" />
             {activeTab === 'pdf-signer' ? 'Active Signing Page' : 'Active Watermark Page'}
           </span>
@@ -817,7 +819,7 @@ function SinglePagePreview({
                     return next;
                   });
                 }}
-                className="text-[9px] font-bold text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-2 py-0.5 rounded-md transition"
+                className="text-[9px] font-bold text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-2 py-0.5 rounded-md transition dark:text-indigo-400 dark:bg-indigo-950/40 dark:hover:text-indigo-300 dark:hover:bg-indigo-950/60"
                 title="Reset custom drag position for this page"
               >
                 ↺ Reset Position
@@ -835,7 +837,7 @@ function SinglePagePreview({
           </div>
         </div>
       ) : (
-        <div className="relative shadow-xs rounded-lg overflow-hidden border border-slate-100 dark:border-slate-800 bg-white">
+        <div className="relative shadow-xs rounded-lg overflow-hidden border border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900">
           <canvas
             ref={canvasRef}
             onMouseDown={handleMouseDown}
@@ -861,7 +863,7 @@ function SinglePagePreview({
               }}
             >
               <div className="flex items-center justify-between border-b border-white/10 pb-1.5 gap-3">
-                <span className="text-[10px] font-black uppercase tracking-wider text-indigo-300">✍️ Signature Options</span>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-300">Signature Options</span>
                 <button
                   type="button"
                   onClick={() => setContextMenuPos(null)}
@@ -1080,7 +1082,7 @@ function LiveWatermarkPreview({
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center p-12 bg-white/50 border border-slate-200 rounded-xl aspect-3/4 w-full animate-pulse">
+      <div className="flex items-center justify-center p-12 bg-white/50 border border-slate-200 rounded-xl aspect-3/4 w-full animate-pulse dark:bg-slate-900 dark:border-slate-800">
         <div className="h-6 w-6 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin" />
       </div>
     );
@@ -1607,10 +1609,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
     }
   };
 
-  const handlePdfUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    // Clear the picker so choosing the same file again (after Start Over) still loads it.
-    e.target.value = '';
+  const openPdf = async (file: File | undefined) => {
     if (file) {
       const err = await validatePdfFile(file);
       if (err) {
@@ -1715,7 +1714,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
   const executeAction = async () => {
     if (!pdfFile) return;
     if (activeTab === 'pdf-protector' && !pdfPassword) {
-      setStatus(errorStatus('Please enter a password key to secure this PDF.'));
+      setStatus(errorStatus('Please type a password first.'));
       return;
     }
     if (activeTab === 'pdf-unlocker' && !pdfPassword) {
@@ -1758,7 +1757,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
         const blob = new Blob([encBytes as BlobPart], { type: 'application/pdf' });
         
         setProcessedBlob(blob);
-        setStatus(successStatus('PDF password-protected successfully! Click "Download Result" below.'));
+        setStatus(successStatus('PDF password-protected successfully! Press Download to save it.'));
         setRunning(false);
         return;
       }
@@ -1803,151 +1802,48 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
 
       let outputDoc = doc;
       let actionLabel = 'processed';
+      let compressedBytes: Uint8Array | null = null;
+      let resultNote = '';
 
       if (activeTab === 'pdf-compressor') {
         actionLabel = 'compressed';
-        if (compressLevel === 'low') {
-          outputDoc = await pdfLib.PDFDocument.create();
-          const copied = await outputDoc.copyPages(doc, doc.getPageIndices());
-          copied.forEach((p: any) => outputDoc.addPage(p));
-          outputDoc.setTitle('');
-          outputDoc.setAuthor('');
-          outputDoc.setSubject('');
-          outputDoc.setCreator('');
-          outputDoc.setProducer('');
-        } else if (compressLevel === 'target') {
-          const parsedTarget = Math.max(0.1, parseFloat(String(targetSizeVal)) || (targetSizeUnit === 'MB' ? 1 : 200));
-          const targetBytes = parsedTarget * (targetSizeUnit === 'MB' ? 1024 * 1024 : 1024);
+        const targetBytes = compressLevel === 'target'
+          ? Math.max(0.01, parseFloat(String(targetSizeVal)) || (targetSizeUnit === 'MB' ? 1 : 200)) * (targetSizeUnit === 'MB' ? 1024 * 1024 : 1024)
+          : null;
+        const steps =
+          compressLevel === 'medium' ? [RECOMMENDED]
+          : compressLevel === 'high' ? [SMALLEST]
+          : compressLevel === 'custom' ? [{ scale: compressScale, quality: compressQuality / 100 }]
+          : compressLevel === 'target' ? TARGET_STEPS
+          : [];
+        const smaller = (one: Uint8Array, two: Uint8Array) => (two.length < one.length ? two : one);
 
-          const runCompressionPass = async (s: number, q: number) => {
-            const tempDoc = await pdfLib.PDFDocument.create();
-            const pdfjs = await loadPdfJs();
-            const pdoc = await pdfjs.getDocument({ isEvalSupported: false, data: arrayBuffer.slice(0), password: pdfPassword }).promise;
-
-            for (let pageNum = 1; pageNum <= pdoc.numPages; pageNum++) {
-              setStatus(infoStatus(`Compressing page ${pageNum} of ${pdoc.numPages} (quality: ${Math.round(q * 100)}%)...`));
-              const page = await pdoc.getPage(pageNum);
-              const originalViewport = page.getViewport({ scale: 1.0 });
-              const viewport = page.getViewport({ scale: s });
-              const canvas = document.createElement('canvas');
-              canvas.width = Math.ceil(viewport.width);
-              canvas.height = Math.ceil(viewport.height);
-              const ctx = canvas.getContext('2d');
-              if (!ctx) throw new Error('Could not create canvas context for page rendering');
-
-              ctx.fillStyle = '#ffffff';
-              ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-              await page.render({ canvas: null, canvasContext: ctx, viewport }).promise;
-
-              const imgBlob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', q));
-              if (!imgBlob) throw new Error('Failed to generate page compressed image');
-
-              const imgBytes = await imgBlob.arrayBuffer();
-              const embeddedImg = await tempDoc.embedJpg(imgBytes);
-              const newPage = tempDoc.addPage([originalViewport.width, originalViewport.height]);
-              newPage.drawImage(embeddedImg, {
-                x: 0,
-                y: 0,
-                width: originalViewport.width,
-                height: originalViewport.height,
-              });
-
-              canvas.width = 0;
-              canvas.height = 0;
-            }
-            const bytes = await tempDoc.save({ useObjectStreams: true });
-            return new Blob([bytes as any], { type: 'application/pdf' });
-          };
-
-          const ratioNeeded = targetBytes / arrayBuffer.byteLength;
-          let scale = 1.5;
-          let quality = 0.75;
-
-          if (ratioNeeded >= 1.0) {
-            scale = 1.8;
-            quality = 0.85;
-          } else if (ratioNeeded >= 0.7) {
-            scale = 1.75;
-            quality = 0.8;
-          } else if (ratioNeeded >= 0.5) {
-            scale = 1.5;
-            quality = 0.75;
-          } else if (ratioNeeded >= 0.3) {
-            scale = 1.25;
-            quality = 0.65;
-          } else if (ratioNeeded >= 0.15) {
-            scale = 1.0;
-            quality = 0.5;
-          } else {
-            scale = 0.75;
-            quality = 0.4;
-          }
-
-          let compressedBlob = await runCompressionPass(scale, quality);
-
-          if (compressedBlob.size > targetBytes && (scale > 0.5 || quality > 0.2)) {
-            setStatus(infoStatus('Target size exceeded on first pass. Adjusting compression...'));
-            const exceedFactor = compressedBlob.size / targetBytes;
-            scale = Math.max(0.5, scale / Math.sqrt(exceedFactor));
-            quality = Math.max(0.2, quality / exceedFactor);
-            compressedBlob = await runCompressionPass(scale, quality);
-          }
-
-          outputDoc = await pdfLib.PDFDocument.load(await compressedBlob.arrayBuffer());
-        } else {
-          outputDoc = await pdfLib.PDFDocument.create();
-          const pdfjs = await loadPdfJs();
-          const pdoc = await pdfjs.getDocument({ isEvalSupported: false, data: arrayBuffer.slice(0), password: pdfPassword }).promise;
-          
-          for (let pageNum = 1; pageNum <= pdoc.numPages; pageNum++) {
-            setStatus(infoStatus(`Compressing page ${pageNum} of ${pdoc.numPages}...`));
-            const page = await pdoc.getPage(pageNum);
-            
-            let scale = 1.5;
-            let quality = 0.75;
-            if (compressLevel === 'high') {
-              scale = 1.25;
-              quality = 0.55;
-            } else if (compressLevel === 'medium') {
-              scale = 1.75;
-              quality = 0.75;
-            } else if (compressLevel === 'custom') {
-              quality = compressQuality / 100;
-              scale = compressScale;
-            }
-            
-            const originalViewport = page.getViewport({ scale: 1.0 });
-            const viewport = page.getViewport({ scale });
-            const canvas = document.createElement('canvas');
-            canvas.width = Math.ceil(viewport.width);
-            canvas.height = Math.ceil(viewport.height);
-            const ctx = canvas.getContext('2d');
-            if (!ctx) throw new Error('Could not create canvas context for page rendering');
-            
-            // Draw a white background to avoid transparent regions turning black in JPEG
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-            
-            await page.render({ canvas: null, canvasContext: ctx, viewport }).promise;
-            
-            const imgBlob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
-            if (!imgBlob) throw new Error('Failed to generate page compressed image');
-            
-            const imgBytes = await imgBlob.arrayBuffer();
-            const embeddedImg = await outputDoc.embedJpg(imgBytes);
-            const newPage = outputDoc.addPage([originalViewport.width, originalViewport.height]);
-            newPage.drawImage(embeddedImg, {
-              x: 0,
-              y: 0,
-              width: originalViewport.width,
-              height: originalViewport.height,
-            });
-            
-            canvas.width = 0;
-            canvas.height = 0;
-          }
+        setStatus(infoStatus('Packing the PDF…'));
+        // First pack it without changing anything. A damaged file may refuse this step; the next ones still work.
+        let best: Uint8Array = await packPDF(rawBytes).then((packed) => smaller(rawBytes, packed)).catch(() => rawBytes);
+        for (const step of steps) {
+          if (targetBytes !== null && best.length <= targetBytes) break;
+          // Always start from the original pictures, so quality is lost only once.
+          const copy = await pdfLib.PDFDocument.load(rawBytes, { ignoreEncryption: true, updateMetadata: false });
+          const changed = await shrinkPictures(pdfLib, copy, step, shrinkInBrowser, (done, total) => setStatus(infoStatus(`Making pictures smaller: ${done} of ${total}`)));
+          if (changed === 0) break;
+          const saved: Uint8Array = await copy.save({ useObjectStreams: true });
+          best = smaller(best, await packPDF(saved).catch(() => saved));
         }
+
+        if (targetBytes !== null && best.length > targetBytes) {
+          // Last resort: turn the pages into pictures. The text can no longer be selected, and the page says so.
+          for (const [scale, quality] of [[1.5, 0.6], [1.15, 0.45], [0.85, 0.35], [0.65, 0.25]]) {
+            const flat = await pagesAsPictures(pdfLib, rawBytes, scale, quality, (page, total) => setStatus(infoStatus(`Making pages smaller: ${page} of ${total}`)));
+            if (flat.length < best.length) {
+              best = flat;
+              resultNote = 'To reach this size, the pages were turned into pictures, so text can no longer be selected.';
+            }
+            if (best.length <= targetBytes) break;
+          }
+          if (best.length > targetBytes) resultNote = `This is the smallest we could make it while keeping it readable. It is still above ${targetSizeVal} ${targetSizeUnit}. Try removing pages you do not need.`;
+        }
+        compressedBytes = best;
       } else if (activeTab === 'pdf-splitter') {
         actionLabel = 'split';
         const indices = parseRanges(pageRange, pdfPagesCount);
@@ -2157,7 +2053,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
           fileSize: formatBytes(arrayBuffer.byteLength),
           isEncrypted: isEncryptedSync(new Uint8Array(arrayBuffer)),
         });
-        setStatus(successStatus('Metadata successfully extracted.'));
+        setStatus(successStatus('Here are the details of your PDF.'));
         setRunning(false);
         return;
       } else if (activeTab === 'pdf-ocr-tool') {
@@ -2373,7 +2269,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
         // The signature is an image on the page. Never write a /Sig object here without a real certificate.
         bytes = await doc.save({ useObjectStreams: false });
       } else {
-        bytes = await outputDoc.save({ useObjectStreams: compressLevel !== 'low' });
+        bytes = compressedBytes ?? await outputDoc.save({ useObjectStreams: true });
       }
 
       const blob = new Blob([bytes as any], { type: 'application/pdf' });
@@ -2384,7 +2280,8 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
         setCompressedSize(blob.size);
       }
 
-      setStatus(successStatus(`PDF ${actionLabel} successfully. Use the download button in the preview panel.`));
+      if (resultNote) setStatus(infoStatus(resultNote));
+      else setStatus(successStatus(`PDF ${actionLabel} successfully. Press Download to save it.${pdfPassword ? ' The new file has no password.' : ''}`));
     } catch (err: any) {
       const raw = String(err?.message || '');
       const damaged = /Cannot read propert|Invalid PDF|No PDF header|Failed to parse|undefined/i.test(raw);
@@ -2413,30 +2310,48 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
     triggerDownload(processedBlob, outputName);
   };
 
+  // Reading details changes nothing, so do not make the visitor press a second button for it.
+  const readyToInspect = activeTab === 'pdf-metadata-viewer' && Boolean(pdfFile) && pdfPagesCount > 0 && !pdfMetadata && !requiresPassword;
+  useEffect(() => {
+    if (!readyToInspect) return;
+    const timer = window.setTimeout(() => { void executeAction(); }, 0);
+    return () => window.clearTimeout(timer);
+  }, [readyToInspect]);
+
+  // On a phone the result is below the settings, so bring it up when it is ready.
+  const resultRef = useRef<HTMLDivElement>(null);
+  const hasResult = Boolean(processedBlob || ocrText || pdfMetadata);
+  useEffect(() => {
+    if (hasResult && window.matchMedia?.('(max-width: 1023px)').matches) {
+      resultRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+    }
+  }, [hasResult]);
+
   const actionButtonText = useMemo(() => {
     switch (activeTab) {
-      case 'pdf-compressor': return 'Compress PDF File';
-      case 'pdf-splitter': return 'Split PDF Pages';
-      case 'pdf-rotator': return 'Apply Rotation';
-      case 'pdf-page-remover': return 'Remove PDF Pages';
-      case 'pdf-unlocker': return 'Unlock Secure PDF';
-      case 'pdf-protector': return 'Password Protect PDF';
-      case 'pdf-watermark-tool': return 'Stamp PDF Watermark';
-      case 'pdf-signer': return 'Sign PDF Document';
-      case 'pdf-page-numbering': return 'Number PDF Pages';
-      case 'pdf-ocr-tool': return 'Extract Text via OCR';
-      default: return 'Process PDF';
+      case 'pdf-compressor': return 'Compress PDF';
+      case 'pdf-splitter': return 'Save chosen pages';
+      case 'pdf-rotator': return 'Rotate PDF';
+      case 'pdf-page-remover': return 'Remove pages';
+      case 'pdf-unlocker': return 'Unlock PDF';
+      case 'pdf-protector': return 'Lock PDF';
+      case 'pdf-watermark-tool': return 'Add watermark';
+      case 'pdf-signer': return 'Sign PDF';
+      case 'pdf-page-numbering': return 'Add page numbers';
+      case 'pdf-ocr-tool': return 'Get the text';
+      case 'pdf-metadata-viewer': return 'Read details again';
+      default: return 'Make PDF';
     }
   }, [activeTab]);
 
   return (
     <>
       <style dangerouslySetInnerHTML={{__html: `
-        @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&family=Dancing+Script:wght@400;700&family=Pacifico&family=Sacramento&family=Great+Vibes&family=Satisfy&family=Lobster&family=Allura&family=Pinyon+Script&display=swap');
+        ${activeTab === 'pdf-signer' ? `@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&family=Dancing+Script:wght@400;700&family=Pacifico&family=Sacramento&family=Great+Vibes&family=Satisfy&family=Lobster&family=Allura&family=Pinyon+Script&display=swap');` : ''}
         .scrollbar-thin::-webkit-scrollbar { width: 4px; }
         .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
-        .scrollbar-thin::-webkit-scrollbar-thumb { background: #c7d2fe; border-radius: 9999px; }
-        .scrollbar-thin::-webkit-scrollbar-thumb:hover { background: #818cf8; }
+        .scrollbar-thin::-webkit-scrollbar-thumb { background: #a7dcc6; border-radius: 9999px; }
+        .scrollbar-thin::-webkit-scrollbar-thumb:hover { background: #34b78a; }
       `}} />
 
       {/* Full-screen preview overlay */}
@@ -2446,11 +2361,11 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
           <div className="flex items-center justify-between px-6 py-3 border-b border-white/10 bg-slate-900/80 backdrop-blur">
             <div className="flex items-center gap-3">
               <div className="h-2 w-2 rounded-full bg-indigo-400 animate-pulse" />
-              <span className="text-xs font-black uppercase tracking-widest text-indigo-300 select-none">
-                {activeTab === 'pdf-signer' ? '✍️ Signature Placement' : '🏷️ Watermark Preview'} — Full Screen Mode
+              <span className="text-xs font-bold uppercase tracking-widest text-indigo-300 select-none">
+                {activeTab === 'pdf-signer' ? 'Signature Placement' : 'Watermark Preview'} — Full Screen Mode
               </span>
               {pdfFile && (
-                <span className="text-[10px] text-slate-500 font-mono truncate max-w-48 hidden md:block">{pdfFile.name}</span>
+                <span className="text-[10px] text-slate-500 font-mono truncate max-w-48 hidden md:block dark:text-slate-400">{pdfFile.name}</span>
               )}
             </div>
             <div className="flex items-center gap-2">
@@ -2461,7 +2376,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition border ${
                   isFullscreenSidebarOpen
                     ? 'bg-indigo-600/30 text-indigo-200 border-indigo-500/50 hover:bg-indigo-600/50'
-                    : 'bg-white/10 text-white border-white/20 hover:bg-white/20'
+                    : 'bg-white/10 text-white border-white/20 hover:bg-white/20 dark:hover:bg-slate-800'
                 }`}
                 title={isFullscreenSidebarOpen ? 'Hide controls sidebar' : 'Show controls sidebar'}
               >
@@ -2472,22 +2387,22 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
               {/* Zoom controls */}
               <div className="flex items-center gap-1 bg-white/5 rounded-xl border border-white/10 p-1">
                 <button type="button" onClick={() => setZoom(z => Math.max(0.5, z - 0.1))}
-                  className="w-7 h-7 flex items-center justify-center rounded-lg text-slate-300 hover:bg-white/10 hover:text-white transition text-sm font-bold">
+                  className="w-7 h-7 flex items-center justify-center rounded-lg text-slate-300 hover:bg-white/10 hover:text-white transition text-sm font-bold dark:hover:bg-slate-800">
                   <ZoomOut className="w-3.5 h-3.5" />
                 </button>
                 {[50, 75, 100, 150, 200].map(pct => (
                   <button key={pct} type="button" onClick={() => setZoom(pct / 100)}
-                    className={`px-2.5 h-7 rounded-lg text-[10px] font-black transition ${Math.round(zoom * 100) === pct ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:bg-white/10 hover:text-white'}`}>
+                    className={`px-2.5 h-7 rounded-lg text-[10px] font-bold transition ${Math.round(zoom * 100) === pct ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:bg-white/10 hover:text-white dark:hover:bg-slate-800'}`}>
                     {pct}%
                   </button>
                 ))}
                 <button type="button" onClick={() => setZoom(z => Math.min(2.0, z + 0.1))}
-                  className="w-7 h-7 flex items-center justify-center rounded-lg text-slate-300 hover:bg-white/10 hover:text-white transition text-sm font-bold">
+                  className="w-7 h-7 flex items-center justify-center rounded-lg text-slate-300 hover:bg-white/10 hover:text-white transition text-sm font-bold dark:hover:bg-slate-800">
                   <ZoomIn className="w-3.5 h-3.5" />
                 </button>
               </div>
               <button type="button" onClick={exitFullscreen}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition border border-white/20">
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition border border-white/20 dark:hover:bg-slate-800">
                 <Minimize2 className="w-3.5 h-3.5" />
                 Exit Full Screen
               </button>
@@ -2500,8 +2415,8 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
             {isFullscreenSidebarOpen && (
               <div className="w-[340px] shrink-0 border-r border-white/10 bg-slate-900 flex flex-col overflow-hidden md:flex">
                 <div className="flex items-center justify-between px-4 py-3 border-b border-white/10">
-                  <span className="text-xs font-black uppercase tracking-widest text-indigo-300">✍️ Signature Setup</span>
-                  <span className="text-[10px] text-slate-500 font-mono">{pdfFile?.name?.slice(0,20)}{pdfFile && pdfFile.name.length > 20 ? '…' : ''}</span>
+                  <span className="text-xs font-bold uppercase tracking-widest text-indigo-300">Signature Setup</span>
+                  <span className="text-[10px] text-slate-500 font-mono dark:text-slate-400">{pdfFile?.name?.slice(0,20)}{pdfFile && pdfFile.name.length > 20 ? '…' : ''}</span>
                 </div>
                 <div className="flex-1 overflow-y-auto p-4 space-y-4 scrollbar-thin text-slate-200 text-xs">
 
@@ -2565,8 +2480,8 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                     <div className="space-y-2">
                       <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Upload Signature Image</label>
                       <label className="flex flex-col items-center justify-center h-24 border-2 border-dashed border-slate-700 hover:border-indigo-500 rounded-xl cursor-pointer transition bg-slate-800/40">
-                        <Upload className="w-5 h-5 text-slate-500 mb-1" />
-                        <span className="text-[10px] text-slate-500">Click to upload PNG/JPG</span>
+                        <Upload className="w-5 h-5 text-slate-500 mb-1 dark:text-slate-400" />
+                        <span className="text-[10px] text-slate-500 dark:text-slate-400">Click to upload PNG/JPG</span>
                         <input type="file" accept="image/*" className="hidden" onChange={e => {
                           const f = e.target.files?.[0]; e.target.value = ''; if (!f) return;
                           const reader = new FileReader();
@@ -2646,7 +2561,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                 {/* Sign PDF Action Button */}
                 <div className="p-4 border-t border-white/10 bg-slate-900">
                   <button type="button" disabled={running || pdfLibLoading} onClick={executeAction}
-                    className="w-full py-3 px-6 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-black text-sm shadow-lg shadow-indigo-900/50 transition-all transform hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
+                    className="w-full py-3 px-6 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-lg shadow-indigo-900/50 transition-all transform hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
                     {running || pdfLibLoading ? (
                       <><div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" /> Processing…</>
                     ) : (
@@ -2713,8 +2628,8 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                 </div>
               </div>
             ) : (
-              <div className="flex-1 flex items-center justify-center text-slate-500 text-sm">
-                Upload a PDF to preview it here.
+              <div className="flex-1 flex items-center justify-center text-slate-500 text-sm dark:text-slate-400">
+                Choose a PDF to see it here.
               </div>
             )}
           </div>
@@ -2728,80 +2643,51 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
         </div>
       )}
 
-      <div className="space-y-4">
-
-      <div className={`grid gap-5 ${(activeTab === 'pdf-signer' || activeTab === 'pdf-watermark-tool') && pdfFile ? 'lg:grid-cols-12' : 'lg:grid-cols-12'}`}>
+      {!pdfFile ? (
+        <DropZone
+          accept="application/pdf"
+          inputLabel="PDF file upload"
+          maxSize={PDF_LIMITS.maxFileBytes}
+          onFiles={(files) => { void openPdf(files[0]); }}
+        />
+      ) : (
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-12">
         {/* Left Inputs Panel */}
-        <div className={`space-y-4 rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden ${(activeTab === 'pdf-signer' || activeTab === 'pdf-watermark-tool') && pdfFile ? 'lg:col-span-5' : 'lg:col-span-6'}`}>
-          {/* Panel header */}
-          <div className="px-5 py-4 border-b border-slate-100 bg-slate-50/50 flex items-center gap-3">
-            <FileText className="h-4 w-4 text-indigo-600 shrink-0" />
-            <h3 className="text-xs font-black text-slate-700 uppercase tracking-widest">Source PDF File</h3>
-          </div>
-
-          <div className="px-5 pb-5 space-y-4">
-            {/* Premium drag and drop zone */}
-            <div
-              onDragOver={(e) => { e.preventDefault(); setIsDragOver(true); }}
-              onDragLeave={() => setIsDragOver(false)}
-              onDrop={(e) => {
-                e.preventDefault();
-                setIsDragOver(false);
-                const f = e.dataTransfer.files?.[0];
-                if (f && f.type === 'application/pdf') {
-                  const fakeEv = { target: { files: [f] } } as any;
-                  handlePdfUpload(fakeEv);
-                }
-              }}
-              className={`relative rounded-2xl border-2 border-dashed transition-all duration-300 cursor-pointer ${
-                isDragOver
-                  ? 'border-indigo-500 bg-indigo-50/80 dark:bg-indigo-950/30 shadow-lg shadow-indigo-200/50 scale-[1.01]'
-                  : pdfFile
-                  ? 'border-emerald-300 bg-emerald-50/50 dark:bg-emerald-950/20'
-                  : 'border-slate-200 bg-slate-50/50 hover:border-indigo-300 hover:bg-indigo-50/30'
-              }`}
-            >
-              <input
-                aria-label="PDF file upload"
-                type="file"
-                accept="application/pdf"
-                onChange={handlePdfUpload}
-                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-              />
-              <div className="p-5 text-center space-y-2">
-                {pdfFile ? (
-                  <>
-                    <div className="flex items-center justify-center w-10 h-10 mx-auto rounded-xl bg-emerald-100 text-emerald-600">
-                      <FileText className="h-5 w-5" />
-                    </div>
-                    <p className="text-xs font-bold text-slate-700 truncate max-w-full">{pdfFile.name}</p>
-                    <p className="text-[10px] text-slate-400 font-mono">
-                      {(pdfFile.size / 1024).toFixed(1)} KB · {pdfPagesCount > 0 ? `${pdfPagesCount} page${pdfPagesCount !== 1 ? 's' : ''}` : 'Loading…'}
-                    </p>
-                    <p className="text-[10px] text-indigo-500 font-semibold hover:underline">Click to replace file</p>
-                  </>
-                ) : (
-                  <>
-                    <div className="flex items-center justify-center w-10 h-10 mx-auto rounded-xl bg-indigo-100 text-indigo-600">
-                      <FileUp className="h-5 w-5" />
-                    </div>
-                    <p className="text-xs font-bold text-slate-700">
-                      {isDragOver ? 'Drop your PDF here' : 'Drag & drop PDF here'}
-                    </p>
-                    <p className="text-[10px] text-slate-400">or click to browse files · Max {Math.round(PDF_LIMITS.maxFileBytes / 1024 / 1024)}MB</p>
-                  </>
-                )}
+        <div className={`min-w-0 self-start rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 ${(activeTab === 'pdf-signer' || activeTab === 'pdf-watermark-tool') && pdfFile ? 'lg:col-span-5' : 'lg:col-span-6'}`}>
+          <div className="space-y-4 p-4 sm:p-5">
+            <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-950">
+              <FileText aria-hidden className="h-5 w-5 shrink-0 text-indigo-700 dark:text-indigo-400" />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">{pdfFile.name}</p>
+                <p className="text-[13px] text-slate-600 dark:text-slate-400">
+                  {formatBytes(pdfFile.size)}{pdfPagesCount > 0 ? ` · ${pdfPagesCount} page${pdfPagesCount !== 1 ? 's' : ''}` : ''}
+                </p>
               </div>
+              <label className="relative inline-flex min-h-10 shrink-0 cursor-pointer items-center rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-800 focus-within:ring-2 focus-within:ring-indigo-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+                Change
+                <input
+                  aria-label="PDF file upload"
+                  type="file"
+                  accept="application/pdf"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    // Clear the picker so choosing the same file again still loads it.
+                    e.target.value = '';
+                    void openPdf(file);
+                  }}
+                  className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                />
+              </label>
             </div>
 
             {/* Password input when PDF is encrypted */}
             {requiresPassword && activeTab !== 'pdf-unlocker' && (
-              <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-3 animate-fade-in">
-                <div className="flex items-center gap-2 text-amber-800 text-xs font-bold uppercase tracking-wider">
-                  <Key className="h-4 w-4 text-amber-600 shrink-0" />
+              <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-3 animate-fade-in dark:bg-amber-950/40 dark:border-amber-900">
+                <div className="flex items-center gap-2 text-amber-800 text-xs font-bold uppercase tracking-wider dark:text-amber-200">
+                  <Key className="h-4 w-4 text-amber-600 shrink-0 dark:text-amber-400" />
                   <span>Password Required</span>
                 </div>
-                <p className="text-xs text-amber-700 leading-relaxed">
+                <p className="text-xs text-amber-700 leading-relaxed dark:text-amber-300">
                   This PDF is password-protected. Enter the password to load and preview it.
                 </p>
                 <div className="flex gap-2 items-center">
@@ -2859,17 +2745,17 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
             {/* Compressor options */}
             {activeTab === 'pdf-compressor' && pdfFile && (() => {
               const compressionOptions = [
-                { id: 'low', name: 'Low Compression', desc: 'Lossless quality, clears metadata', icon: '💎' },
-                { id: 'medium', name: 'Recommended Compression', desc: 'Optimal balance of size & quality', icon: '⚖️' },
-                { id: 'high', name: 'High Compression', desc: 'Maximum compression, lower quality', icon: '📦' },
-                { id: 'target', name: 'Target File Size', desc: 'Specify maximum limit (e.g. 1MB)', icon: '🎯' },
-                { id: 'custom', name: 'Custom Quality', desc: 'Manual quality & scale adjustment', icon: '⚙️' },
+                { id: 'low', name: 'Best quality', desc: 'Nothing changes on the page. Usually only a little smaller.' },
+                { id: 'medium', name: 'Recommended', desc: 'Text stays sharp. Pictures still look good.' },
+                { id: 'high', name: 'Smallest file', desc: 'Text stays sharp. Pictures lose some detail.' },
+                { id: 'target', name: 'Under a size I choose', desc: 'For forms that ask for 200 KB, 1 MB and so on.' },
+                { id: 'custom', name: 'Set it myself', desc: 'Choose the quality and sharpness.' },
               ] as const;
               
               return (
                 <div className="space-y-4">
                   <div className="space-y-2">
-                    <label className="text-[11px] font-black uppercase tracking-wider text-slate-500">Compression Method</label>
+                    <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">How small should it be?</p>
                     <div className="grid grid-cols-1 gap-2">
                       {compressionOptions.map((opt) => {
                         const isActive = compressLevel === opt.id;
@@ -2880,14 +2766,13 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                             onClick={() => setCompressLevel(opt.id)}
                             className={`flex items-start gap-3 p-3 rounded-xl border text-left transition-all ${
                               isActive
-                                ? 'bg-indigo-50 border-indigo-200 ring-2 ring-indigo-500/20'
-                                : 'bg-white border-slate-200 hover:border-slate-350 hover:bg-slate-50/50'
+                                ? 'bg-indigo-50 border-indigo-200 ring-2 ring-indigo-500/20 dark:bg-indigo-950/40 dark:border-indigo-800'
+                                : 'bg-white border-slate-200 hover:border-slate-350 hover:bg-slate-50/50 dark:bg-slate-900 dark:border-slate-800 dark:hover:bg-slate-800'
                             }`}
                           >
-                            <span className="text-xl shrink-0 mt-0.5">{opt.icon}</span>
                             <div>
-                              <p className={`text-xs font-bold ${isActive ? 'text-indigo-650' : 'text-slate-700'}`}>{opt.name}</p>
-                              <p className="text-[10px] text-slate-400 mt-0.5 leading-relaxed">{opt.desc}</p>
+                              <p className={`text-sm font-semibold ${isActive ? 'text-indigo-800 dark:text-indigo-300' : 'text-slate-800 dark:text-slate-200'}`}>{opt.name}</p>
+                              <p className="text-[13px] leading-5 text-slate-600 dark:text-slate-400">{opt.desc}</p>
                             </div>
                           </button>
                         );
@@ -2896,9 +2781,9 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                   </div>
 
                   {compressLevel === 'target' && (
-                    <div className="space-y-4 bg-slate-50 p-3.5 rounded-xl border border-slate-200 animate-fade-in text-slate-800">
+                    <div className="space-y-4 bg-slate-50 p-3.5 rounded-xl border border-slate-200 animate-fade-in text-slate-800 dark:bg-slate-950/40 dark:border-slate-800 dark:text-slate-200">
                       <div className="space-y-2.5">
-                        <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Target Size Limit</label>
+                        <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wide dark:text-slate-400">Largest size allowed</label>
                         <div className="grid grid-cols-3 gap-1.5">
                           {[
                             { label: '100 KB', val: '100', unit: 'KB' as const },
@@ -2920,7 +2805,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                                 className={`rounded-lg border py-1.5 px-2 text-[11px] font-bold transition-all ${
                                   isSelected
                                     ? 'border-indigo-600 bg-indigo-600 text-white shadow-sm'
-                                    : 'border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:bg-indigo-50/50'
+                                    : 'border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:bg-indigo-50/50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-indigo-950/40'
                                 }`}
                               >
                                 {preset.label}
@@ -2960,21 +2845,21 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                             <option value="MB">MB</option>
                           </select>
                         </div>
-                        <p className="text-[10px] text-slate-500 leading-relaxed">
-                          Pick a quick preset or type any custom size. The compressor automatically tunes quality &amp; resolution to fit under your limit.
+                        <p className="text-[10px] text-slate-500 leading-relaxed dark:text-slate-400">
+                          Pick a size or type your own.
                         </p>
                       </div>
                     </div>
                   )}
 
                   {compressLevel === 'custom' && (
-                    <div className="space-y-4 bg-slate-50 p-3.5 rounded-xl border border-slate-200 animate-fade-in">
+                    <div className="space-y-4 bg-slate-50 p-3.5 rounded-xl border border-slate-200 animate-fade-in dark:bg-slate-950/40 dark:border-slate-800">
                       <div className="space-y-2">
                         <div className="flex justify-between items-center">
-                          <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Compression Quality (JPEG)</span>
-                          <span className="text-xs font-black text-indigo-650 bg-indigo-50 px-2.5 py-0.5 rounded-lg">{compressQuality}%</span>
+                          <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wide dark:text-slate-400">Picture quality</span>
+                          <span className="text-xs font-bold text-indigo-650 bg-indigo-50 px-2.5 py-0.5 rounded-lg dark:bg-indigo-950/40 dark:text-indigo-400">{compressQuality}%</span>
                         </div>
-                        <input aria-label="Compression Quality (JPEG)"
+                        <input aria-label="Picture quality"
                           type="range"
                           min={5}
                           max={100}
@@ -2988,12 +2873,12 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                         </div>
                       </div>
 
-                      <div className="space-y-2 border-t border-slate-200/60 pt-3">
+                      <div className="space-y-2 border-t border-slate-200/60 pt-3 dark:border-slate-800">
                         <div className="flex justify-between items-center">
-                          <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Resolution Scale</span>
-                          <span className="text-xs font-black text-indigo-650 bg-indigo-50 px-2.5 py-0.5 rounded-lg">{compressScale.toFixed(1)}x</span>
+                          <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wide dark:text-slate-400">Sharpness</span>
+                          <span className="text-xs font-bold text-indigo-650 bg-indigo-50 px-2.5 py-0.5 rounded-lg dark:bg-indigo-950/40 dark:text-indigo-400">{compressScale.toFixed(1)}x</span>
                         </div>
-                        <input aria-label="Resolution Scale"
+                        <input aria-label="Sharpness"
                           type="range"
                           min={0.5}
                           max={3.0}
@@ -3003,8 +2888,8 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                           className="w-full accent-indigo-600 cursor-pointer"
                         />
                         <div className="flex justify-between text-[9px] font-semibold text-slate-400 uppercase tracking-wider">
-                          <span>Lower Res (Smaller Size)</span>
-                          <span>Higher Res (Crisper Text)</span>
+                          <span>Smaller file</span>
+                          <span>Sharper pictures</span>
                         </div>
                       </div>
                     </div>
@@ -3016,7 +2901,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
             {/* Page Ranges options */}
             {['pdf-splitter', 'pdf-page-remover'].includes(activeTab) && pdfFile && (
               <div>
-                <label className="tv-label" htmlFor="page-range-input">Page Range (e.g. 1-3, 5)</label>
+                <label className="tv-label" htmlFor="page-range-input">Pages (for example 1-3, 5)</label>
                 <input
                   id="page-range-input"
                   type="text"
@@ -3029,8 +2914,8 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
 
             {/* Unlocked status notice for pdf-unlocker */}
             {activeTab === 'pdf-unlocker' && !requiresPassword && pdfFile && (
-              <p className="text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2">
-                🔓 This PDF has no password protection. You can download the copy or proceed to other operations.
+              <p className="text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 dark:text-emerald-300 dark:bg-emerald-950/40 dark:border-emerald-900">
+                This PDF has no password, so there is nothing to unlock.
               </p>
             )}
 
@@ -3039,13 +2924,13 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
               <div className="space-y-2">
                 {/* Encrypted-PDF notice for unlocker */}
                 {activeTab === 'pdf-unlocker' && requiresPassword && (
-                  <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
-                    🔒 This PDF is password-protected. Enter the password below, then click <strong>Unlock Secure PDF</strong>.
+                  <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 dark:text-amber-300 dark:bg-amber-950/40 dark:border-amber-900">
+                    This PDF has a password. Enter the password below, then press <strong>Unlock PDF</strong>.
                   </p>
                 )}
                 <form onSubmit={(e) => { e.preventDefault(); }} autoComplete="off">
                   <div>
-                    <label className="tv-label" htmlFor="pdf-password-input">Password Key</label>
+                    <label className="tv-label" htmlFor="pdf-password-input">Password</label>
                     <PasswordInput
                       id="pdf-password-input"
                       value={pdfPassword}
@@ -3055,7 +2940,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                       autoComplete="new-password"
                     />
                     {activeTab === 'pdf-protector' && (
-                      <p className="text-[10px] text-slate-400 mt-1">This key will be required to open and decrypt the output document.</p>
+                      <p className="text-[10px] text-slate-400 mt-1">Anyone who opens the PDF will need this password. We cannot recover it, so keep it safe.</p>
                     )}
                     {activeTab === 'pdf-unlocker' && (
                       <p className="text-[10px] text-slate-400 mt-1">Enter the existing password to remove protection from this PDF.</p>
@@ -3070,24 +2955,24 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
               <div className="space-y-4">
                 <div>
                   <label className="tv-label">Watermark Type</label>
-                  <div className="flex rounded-xl bg-slate-100 p-0.5 gap-0.5">
+                  <div className="flex rounded-xl bg-slate-100 p-0.5 gap-0.5 dark:bg-slate-800">
                     <button
                       type="button"
                       onClick={() => setWatermarkType('text')}
                       className={`flex-1 py-1.5 text-xs font-bold rounded-[10px] transition-all ${
-                        watermarkType === 'text' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-500 hover:text-slate-700'
+                        watermarkType === 'text' ? 'bg-white text-indigo-700 shadow-sm dark:bg-slate-900 dark:text-indigo-300' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
                       }`}
                     >
-                      Text Stamp
+                      Text
                     </button>
                     <button
                       type="button"
                       onClick={() => setWatermarkType('image')}
                       className={`flex-1 py-1.5 text-xs font-bold rounded-[10px] transition-all ${
-                        watermarkType === 'image' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-500 hover:text-slate-700'
+                        watermarkType === 'image' ? 'bg-white text-indigo-700 shadow-sm dark:bg-slate-900 dark:text-indigo-300' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
                       }`}
                     >
-                      Logo Image
+                      Picture or logo
                     </button>
                   </div>
                 </div>
@@ -3095,7 +2980,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                 {watermarkType === 'text' ? (
                   <div className="space-y-4">
                     <div>
-                      <label className="tv-label" htmlFor="pdf-watermark-text-input">Watermark Text Stamp</label>
+                      <label className="tv-label" htmlFor="pdf-watermark-text-input">Text</label>
                       <input
                         id="pdf-watermark-text-input"
                         type="text"
@@ -3117,7 +3002,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                         />
                       </div>
                       <div>
-                        <label className="tv-label">Stamp Color</label>
+                        <label className="tv-label">Colour</label>
                         <input aria-label="Stamp Color"
                           type="color"
                           value={watermarkColor}
@@ -3130,7 +3015,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                 ) : (
                   <div className="space-y-4">
                     <div>
-                      <label className="tv-label">Select Watermark Image</label>
+                      <label className="tv-label">Picture</label>
                       <input
                         type="file"
                         accept="image/*"
@@ -3150,7 +3035,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                       />
                     </div>
                     <div>
-                      <label className="tv-label">Image Scale ({watermarkImageScale}%)</label>
+                      <label className="tv-label">Size ({watermarkImageScale}%)</label>
                       <input aria-label="Image Scale"
                         type="range"
                         min={5}
@@ -3164,7 +3049,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                 )}
 
                 {/* Shared Watermark Placement & Effects */}
-                <div className="border-t border-slate-100 pt-4 space-y-4">
+                <div className="border-t border-slate-100 pt-4 space-y-4 dark:border-slate-800">
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <label className="tv-label">Opacity ({watermarkType === 'text' ? watermarkOpacity : watermarkImageOpacity}%)</label>
@@ -3184,7 +3069,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                       />
                     </div>
                     <div>
-                      <label className="tv-label">Rotation Angle ({watermarkRotation}°)</label>
+                      <label className="tv-label">Tilt ({watermarkRotation}°)</label>
                       <input aria-label="Rotation Angle"
                         type="range"
                         min={-90}
@@ -3197,7 +3082,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                   </div>
 
                   <div>
-                    <label className="tv-label" htmlFor="watermark-position-select">Watermark Position</label>
+                    <label className="tv-label" htmlFor="watermark-position-select">Where on the page</label>
                     <select
                       id="watermark-position-select"
                       value={watermarkPosition}
@@ -3214,7 +3099,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
 
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="tv-label">Offset X ({watermarkOffsetX}px)</label>
+                      <label className="tv-label">Left / right ({watermarkOffsetX}px)</label>
                       <input aria-label="Offset X"
                         type="range"
                         min={0}
@@ -3225,7 +3110,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                       />
                     </div>
                     <div>
-                      <label className="tv-label">Offset Y ({watermarkOffsetY}px)</label>
+                      <label className="tv-label">Up / down ({watermarkOffsetY}px)</label>
                       <input aria-label="Offset Y"
                         type="range"
                         min={0}
@@ -3239,22 +3124,22 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                 </div>
 
                 <div>
-                  <label className="tv-label" htmlFor="watermark-pages-select">Watermark Pages</label>
+                  <label className="tv-label" htmlFor="watermark-pages-select">Which pages</label>
                   <select
                     id="watermark-pages-select"
                     value={watermarkTarget}
                     onChange={(e) => setWatermarkTarget(e.target.value as any)}
                     className="tv-input"
                   >
-                    <option value="all">All Pages</option>
-                    <option value="odd">Odd Pages Only</option>
-                    <option value="even">Even Pages Only</option>
-                    <option value="custom">Custom Range</option>
+                    <option value="all">All pages</option>
+                    <option value="odd">Odd pages</option>
+                    <option value="even">Even pages</option>
+                    <option value="custom">Choose pages</option>
                   </select>
                 </div>
                 {watermarkTarget === 'custom' && (
                   <div>
-                    <label className="tv-label" htmlFor="watermark-range-input">Watermark Range (e.g. 1-3, 5)</label>
+                    <label className="tv-label" htmlFor="watermark-range-input">Pages (for example 1-3, 5)</label>
                     <input
                       id="watermark-range-input"
                       type="text"
@@ -3272,34 +3157,34 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
             {activeTab === 'pdf-signer' && pdfFile && (
               <div className="space-y-4 animate-fade-in">
                 <div>
-                  <label className="tv-label">Signature Type</label>
-                  <div className="flex rounded-xl bg-slate-100 p-0.5 gap-0.5 select-none">
+                  <label className="tv-label">How do you want to sign?</label>
+                  <div className="flex rounded-xl bg-slate-100 p-0.5 gap-0.5 select-none dark:bg-slate-800">
                     <button
                       type="button"
                       onClick={() => setSignatureType('type')}
                       className={`flex-1 py-1.5 text-xs font-bold rounded-[10px] transition-all ${
-                        signatureType === 'type' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-500 hover:text-slate-700'
+                        signatureType === 'type' ? 'bg-white text-indigo-700 shadow-sm dark:bg-slate-900 dark:text-indigo-300' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
                       }`}
                     >
-                      Cursive Text
+                      Type
                     </button>
                     <button
                       type="button"
                       onClick={() => setSignatureType('draw')}
                       className={`flex-1 py-1.5 text-xs font-bold rounded-[10px] transition-all ${
-                        signatureType === 'draw' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-500 hover:text-slate-700'
+                        signatureType === 'draw' ? 'bg-white text-indigo-700 shadow-sm dark:bg-slate-900 dark:text-indigo-300' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
                       }`}
                     >
-                      Draw Sign
+                      Draw
                     </button>
                     <button
                       type="button"
                       onClick={() => setSignatureType('upload')}
                       className={`flex-1 py-1.5 text-xs font-bold rounded-[10px] transition-all ${
-                        signatureType === 'upload' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-500 hover:text-slate-700'
+                        signatureType === 'upload' ? 'bg-white text-indigo-700 shadow-sm dark:bg-slate-900 dark:text-indigo-300' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
                       }`}
                     >
-                      Upload Image
+                      Photo
                     </button>
                   </div>
                 </div>
@@ -3307,7 +3192,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                 {signatureType === 'type' && (
                   <div className="space-y-4">
                     <div>
-                      <label className="tv-label" htmlFor="signature-text-input">Type Signature Name</label>
+                      <label className="tv-label" htmlFor="signature-text-input">Your name</label>
                       <input
                         id="signature-text-input"
                         type="text"
@@ -3318,7 +3203,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                       />
                     </div>
                     <div>
-                      <label className="tv-label" htmlFor="signature-font-select">Signature Font Style</label>
+                      <label className="tv-label" htmlFor="signature-font-select">Style</label>
                       <select
                         id="signature-font-select"
                         value={signatureFont}
@@ -3339,10 +3224,10 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                     </div>
                     {/* Live signature preview */}
                     {signatureText && (
-                      <div className="relative h-20 bg-slate-50 border border-dashed border-slate-200 rounded-xl flex items-center justify-center overflow-hidden">
+                      <div className="relative h-20 bg-slate-50 border border-dashed border-slate-200 rounded-xl flex items-center justify-center overflow-hidden dark:bg-slate-950/40 dark:border-slate-800">
                         <div className="absolute inset-x-0 bottom-0 h-px bg-slate-200/80" />
                         <span
-                          className="text-slate-800 px-4 text-center leading-none drop-shadow-sm select-none"
+                          className="text-slate-800 px-4 text-center leading-none drop-shadow-sm select-none dark:text-slate-200"
                           style={{ fontFamily: signatureFont, fontSize: '32px' }}
                         >
                           {signatureText}
@@ -3355,7 +3240,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
 
                 {signatureType === 'draw' && (
                   <div className="space-y-3">
-                    <label className="tv-label">Draw Signature Below</label>
+                    <label className="tv-label">Draw your signature</label>
                     <div className="border border-slate-200 rounded-xl bg-white p-2">
                       <canvas
                         ref={sigPadRef}
@@ -3373,9 +3258,9 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                       <button
                         type="button"
                         onClick={clearSigPad}
-                        className="px-3 py-1 bg-slate-50 hover:bg-slate-100 text-slate-600 rounded-lg text-xs font-bold border border-slate-200 transition"
+                        className="px-3 py-1 bg-slate-50 hover:bg-slate-100 text-slate-600 rounded-lg text-xs font-bold border border-slate-200 transition dark:bg-slate-950/40 dark:hover:bg-slate-800 dark:text-slate-400 dark:border-slate-800"
                       >
-                        Clear Canvas
+                        Clear
                       </button>
                     </div>
                   </div>
@@ -3383,7 +3268,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
 
                 {signatureType === 'upload' && (
                   <div>
-                    <label className="tv-label">Select Signature Image</label>
+                    <label className="tv-label">Photo of your signature</label>
                     <input
                       type="file"
                       accept="image/*"
@@ -3405,7 +3290,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                 {/* Multi-Page Scope & Placement options */}
                 <div className="border-t border-slate-100 dark:border-slate-800 pt-4 space-y-4">
                   <div>
-                    <label className="tv-label">Which Pages Should Receive This Signature?</label>
+                    <label className="tv-label">Sign which pages?</label>
                     <div className="grid grid-cols-3 gap-2 select-none">
                       <button
                         type="button"
@@ -3454,7 +3339,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                   {signaturePageMode === 'current' && (
                     <div className="bg-slate-50 dark:bg-slate-850 p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-800 space-y-2">
                       <div className="flex items-center justify-between">
-                        <label className="tv-label text-xs mb-0">Target Page Number</label>
+                        <label className="tv-label text-xs mb-0">Page number</label>
                         <span className="text-[10px] text-slate-400 font-mono">1 to {pdfPagesCount || 1}</span>
                       </div>
                       <div className="flex items-center gap-2">
@@ -3462,7 +3347,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                           type="button"
                           onClick={() => setSignaturePage((p) => Math.max(1, (p || 1) - 1))}
                           disabled={(signaturePage || 1) <= 1}
-                          className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold disabled:opacity-40 transition"
+                          className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold disabled:opacity-40 transition dark:border-slate-800 dark:bg-slate-900 dark:hover:bg-slate-800 dark:text-slate-300"
                         >
                           -
                         </button>
@@ -3496,7 +3381,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                           type="button"
                           onClick={() => setSignaturePage((p) => Math.min(pdfPagesCount || 1, (p || 1) + 1))}
                           disabled={(signaturePage || 1) >= (pdfPagesCount || 1)}
-                          className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold disabled:opacity-40 transition"
+                          className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold disabled:opacity-40 transition dark:border-slate-800 dark:bg-slate-900 dark:hover:bg-slate-800 dark:text-slate-300"
                         >
                           +
                         </button>
@@ -3508,7 +3393,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                   {signaturePageMode === 'selected' && (
                     <div className="bg-slate-50 dark:bg-slate-850 p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-800 space-y-2">
                       <div className="flex items-center justify-between">
-                        <label className="tv-label text-xs mb-0">Click Pages to Sign</label>
+                        <label className="tv-label text-xs mb-0">Tap the pages to sign</label>
                         <div className="flex gap-2 text-[10px]">
                           <button
                             type="button"
@@ -3517,7 +3402,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                               for (let i = 0; i < pdfPagesCount; i++) all.add(i);
                               setSelectedPages(all);
                             }}
-                            className="text-indigo-600 hover:underline font-bold"
+                            className="text-indigo-600 hover:underline font-bold dark:text-indigo-400"
                           >
                             Select All
                           </button>
@@ -3544,7 +3429,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                             className={`w-8 h-8 rounded-lg text-xs font-mono font-bold transition-all border ${
                               selectedPages.has(i)
                                 ? 'bg-indigo-600 border-indigo-600 text-white shadow-2xs'
-                                : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+                                : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100 dark:bg-slate-950/40 dark:border-slate-800 dark:text-slate-400 dark:hover:bg-slate-800'
                             }`}
                           >
                             {i + 1}
@@ -3556,7 +3441,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
 
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="tv-label">Signature Scale ({signatureScale}%)</label>
+                      <label className="tv-label">Size ({signatureScale}%)</label>
                       <input aria-label="Signature Scale"
                         type="range"
                         min={10}
@@ -3567,7 +3452,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                       />
                     </div>
                     <div>
-                      <label className="tv-label">Signature Rotation ({signatureRotation}°)</label>
+                      <label className="tv-label">Tilt ({signatureRotation}°)</label>
                       <input aria-label="Signature Rotation"
                         type="range"
                         min={0}
@@ -3581,7 +3466,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                   </div>
 
                   <div>
-                    <label className="tv-label" htmlFor="signature-position-select">Initial Align Position</label>
+                    <label className="tv-label" htmlFor="signature-position-select">Where on the page</label>
                     <select
                       id="signature-position-select"
                       value={signaturePosition}
@@ -3598,7 +3483,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
 
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="tv-label">Offset X ({signatureOffsetX}px)</label>
+                      <label className="tv-label">Left / right ({signatureOffsetX}px)</label>
                       <input aria-label="Offset X"
                         type="range"
                         min={0}
@@ -3609,7 +3494,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                       />
                     </div>
                     <div>
-                      <label className="tv-label">Offset Y ({signatureOffsetY}px)</label>
+                      <label className="tv-label">Up / down ({signatureOffsetY}px)</label>
                       <input aria-label="Offset Y"
                         type="range"
                         min={0}
@@ -3629,7 +3514,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
               <div className="space-y-5 animate-fade-in">
                 {/* Numbering format & presets */}
                 <div className="space-y-2">
-                  <label className="tv-label" htmlFor="page-num-format-input">Numbering Format</label>
+                  <label className="tv-label" htmlFor="page-num-format-input">What to print</label>
                   <input
                     id="page-num-format-input"
                     type="text"
@@ -3640,10 +3525,10 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                   />
                   {/* Live stamp preview */}
                   {pageNumberFormat && (
-                    <div className="relative mt-2 h-24 bg-slate-100 rounded-xl border border-slate-200 overflow-hidden select-none">
+                    <div className="relative mt-2 h-24 bg-slate-100 rounded-xl border border-slate-200 overflow-hidden select-none dark:bg-slate-800 dark:border-slate-800">
                       <div className="absolute inset-0 flex items-center justify-center">
                         <div className="grid grid-cols-3 grid-rows-2 w-full h-full opacity-[0.03] bg-slate-500" />
-                        <span className="absolute text-[9px] font-mono text-slate-300 top-1 left-2">📄 Preview</span>
+                        <span className="absolute text-[9px] font-mono text-slate-300 top-1 left-2">Preview</span>
                       </div>
                       {/* Position the stamp label based on position setting */}
                       <div
@@ -3671,10 +3556,10 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                         key={fmt}
                         type="button"
                         onClick={() => setPageNumberFormat(fmt)}
-                        className={`px-3 py-1.5 rounded-xl text-[10px] font-black transition-all border uppercase tracking-wider ${
+                        className={`px-3 py-1.5 rounded-xl text-[10px] font-bold transition-all border uppercase tracking-wider ${
                           pageNumberFormat === fmt
                             ? 'bg-indigo-650 border-indigo-650 text-white shadow-xs'
-                            : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100 hover:text-slate-700 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700 dark:hover:bg-slate-700'
+                            : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100 hover:text-slate-700 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700 dark:hover:bg-slate-700 dark:hover:text-slate-200'
                         }`}
                       >
                         {fmt.replace('{page}', '1').replace('{total}', '12')}
@@ -3685,24 +3570,24 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
 
                 {/* Visual quadrant positioning grid */}
                 <div className="space-y-2">
-                  <label className="tv-label">Select Stamp Placement Position</label>
+                  <label className="tv-label">Where on the page</label>
                   <div className="grid grid-cols-3 gap-2 bg-slate-50/50 dark:bg-slate-900/50 p-2.5 rounded-2xl border border-slate-200/60 dark:border-slate-800 w-full max-w-md mx-auto">
                     {([
-                      ['top-left', '↖️ Top Left'],
-                      ['top-center', '⬆️ Top Center'],
-                      ['top-right', '↗️ Top Right'],
-                      ['bottom-left', '↙️ Bottom Left'],
-                      ['bottom-center', '⬇️ Bottom Center'],
-                      ['bottom-right', '↘️ Bottom Right'],
+                      ['top-left', 'Top left'],
+                      ['top-center', 'Top center'],
+                      ['top-right', 'Top right'],
+                      ['bottom-left', 'Bottom left'],
+                      ['bottom-center', 'Bottom center'],
+                      ['bottom-right', 'Bottom right'],
                     ] as const).map(([pos, label]) => (
                       <button
                         key={pos}
                         type="button"
                         onClick={() => setPageNumberPosition(pos)}
-                        className={`flex flex-col items-center justify-center p-2.5 rounded-xl border text-[9px] font-black transition-all ${
+                        className={`flex flex-col items-center justify-center p-2.5 rounded-xl border text-[9px] font-bold transition-all ${
                           pageNumberPosition === pos
                             ? 'bg-white border-indigo-500 text-indigo-700 dark:bg-slate-950 dark:border-indigo-500 dark:text-indigo-300 shadow-sm ring-2 ring-indigo-500/10'
-                            : 'bg-white border-slate-200 text-slate-400 hover:text-slate-600 hover:bg-slate-100/50 dark:bg-slate-950 dark:border-slate-800 dark:text-slate-500'
+                            : 'bg-white border-slate-200 text-slate-400 hover:text-slate-600 hover:bg-slate-100/50 dark:bg-slate-950 dark:border-slate-800 dark:text-slate-500 dark:hover:bg-slate-800'
                         }`}
                       >
                         <span className="font-sans text-[8px] tracking-wider uppercase font-semibold text-center">{label}</span>
@@ -3725,10 +3610,10 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                           key={styleVal}
                           type="button"
                           onClick={() => setPageNumberStyle(styleVal)}
-                          className={`flex-1 py-1.5 text-[10px] font-black rounded-lg transition-all text-center uppercase tracking-wider ${
+                          className={`flex-1 py-1.5 text-[10px] font-bold rounded-lg transition-all text-center uppercase tracking-wider ${
                             pageNumberStyle === styleVal
-                              ? 'bg-white dark:bg-slate-900 text-indigo-600 shadow-xs'
-                              : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-450'
+                              ? 'bg-white dark:bg-slate-900 text-indigo-600 shadow-xs dark:text-indigo-400'
+                              : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-450 dark:text-slate-400'
                           }`}
                         >
                           {label}
@@ -3742,7 +3627,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                         type="checkbox"
                         checked={skipFirstPage}
                         onChange={(e) => setSkipFirstPage(e.target.checked)}
-                        className="rounded border-slate-300 dark:border-slate-800 text-indigo-650 focus:ring-indigo-500 h-4.5 w-4.5 accent-indigo-600 cursor-pointer"
+                        className="rounded border-slate-300 dark:border-slate-800 text-indigo-650 focus:ring-indigo-500 h-4.5 w-4.5 accent-indigo-600 cursor-pointer dark:text-indigo-400"
                       />
                       <span>Skip first page (Cover)</span>
                     </label>
@@ -3752,7 +3637,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                 {/* Font Size & Color Pickers */}
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="tv-label">Font Size ({pageNumberFontSize}px)</label>
+                    <label className="tv-label">Text size ({pageNumberFontSize}px)</label>
                     <input aria-label="Font Size"
                       type="range"
                       min={6}
@@ -3763,7 +3648,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                     />
                   </div>
                   <div>
-                    <label className="tv-label">Number Color</label>
+                    <label className="tv-label">Colour</label>
                     <div className="flex gap-2">
                       <input aria-label="Number Color"
                         type="color"
@@ -3785,7 +3670,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
             )}
 
             {activeTab === 'pdf-ocr-tool' && pdfFile && (
-              <div className="space-y-3 pt-2 border-t border-slate-100">
+              <div className="space-y-3 pt-2 border-t border-slate-100 dark:border-slate-800">
                 <div>
                   <label className="tv-label" htmlFor="pdf-ocr-language">Language in the document</label>
                   <select
@@ -3800,7 +3685,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                     ))}
                   </select>
                 </div>
-                <label className="flex items-start gap-2 text-xs text-slate-600">
+                <label className="flex items-start gap-2 text-xs text-slate-600 dark:text-slate-400">
                   <input
                     type="checkbox"
                     checked={ocrForce}
@@ -3824,11 +3709,11 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
 
             {/* Visual Page Selector Grid for Splitter, Rotator, Remover */}
             {pdfFile && !requiresPassword && ['pdf-splitter', 'pdf-rotator', 'pdf-page-remover'].includes(activeTab) && (
-              <div className="space-y-2 pt-2 border-t border-slate-100">
+              <div className="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800">
                 <label className="tv-label">
-                  {activeTab === 'pdf-splitter' && 'Visual Selection Grid (Pick pages to keep)'}
-                  {activeTab === 'pdf-page-remover' && 'Visual Removal Grid (Pick pages to delete)'}
-                  {activeTab === 'pdf-rotator' && 'Visual Rotation Grid (Click thumbnail rotate icon)'}
+                  {activeTab === 'pdf-splitter' && 'Tap the pages you want to keep'}
+                  {activeTab === 'pdf-page-remover' && 'Tap the pages you want to remove'}
+                  {activeTab === 'pdf-rotator' && 'Tap the arrow on a page to turn it'}
                 </label>
                 <PdfPageGrid
                   file={pdfFile}
@@ -3849,7 +3734,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
           </div>
 
           {/* Action Bar inside Left Inputs Panel */}
-          <div className="p-4 bg-slate-50/90 dark:bg-slate-900/90 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-3 no-print mt-6 rounded-b-2xl">
+          <div className="no-print sticky bottom-0 z-10 flex items-center justify-between gap-3 rounded-b-2xl border-t border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900 sm:p-4">
             <div>
               {pdfFile && (
                 <ActionBtn
@@ -3862,38 +3747,36 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                     setRequiresPassword(false);
                   }}
                   icon={<RotateCcw className="h-4 w-4" />}
-                  className="text-slate-500 text-xs hover:bg-slate-200/60"
+                  className="text-sm text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
                 >
                   Start Over
                 </ActionBtn>
               )}
             </div>
-            <ActionBtn
+            {!(activeTab === 'pdf-metadata-viewer' && pdfMetadata) && <ActionBtn
               disabled={!pdfFile || running || pdfLibLoading}
               onClick={executeAction}
               loading={running || pdfLibLoading}
-              icon={<ZapIcon className="h-4 w-4" />}
-              className="py-3 px-6 text-sm font-bold shadow-md shadow-indigo-200/50 dark:shadow-none transition-all transform hover:scale-[1.02] active:scale-[0.98]"
+              className="min-h-12 px-6 text-base font-semibold"
             >
               {processedBlob
-                ? (activeTab === 'pdf-metadata-viewer' ? 'Re-inspect Metadata' : `Re-run`)
-                : (activeTab === 'pdf-metadata-viewer' ? 'Inspect PDF Metadata' : actionButtonText)}
-            </ActionBtn>
+                ? 'Do it again'
+                : actionButtonText}
+            </ActionBtn>}
           </div>
         </div>
 
         {/* Right Output Panel / Split Live Preview */}
-        <div className={`space-y-4 ${(activeTab === 'pdf-signer' || activeTab === 'pdf-watermark-tool') && pdfFile ? 'lg:col-span-7' : 'lg:col-span-6'}`}>
-          <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 via-violet-50/50 to-sky-50/30 shadow-sm overflow-hidden flex flex-col" style={{minHeight: '680px'}}>
+        <div ref={resultRef} className={`min-w-0 scroll-mt-20 space-y-4 ${(activeTab === 'pdf-signer' || activeTab === 'pdf-watermark-tool') && pdfFile ? 'lg:col-span-7' : 'lg:col-span-6'}`}>
+          <div className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-950 lg:min-h-[600px]">
             {/* Preview Panel Header */}
-            <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-indigo-100/70 bg-white/70 backdrop-blur-sm">
+            <div className="flex items-center justify-between gap-3 px-4 py-3 flex-wrap border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
               <div className="flex items-center gap-2">
-                <div className="w-2 h-2 rounded-full bg-indigo-400 animate-pulse" />
-                <span className="text-[10px] font-black text-indigo-600 uppercase tracking-widest select-none">
-                  {activeTab === 'pdf-signer' ? 'Live Signature Preview' : activeTab === 'pdf-watermark-tool' ? 'Live Stamp Preview' : 'PDF Workspace'}
+                <span className="select-none text-sm font-semibold text-slate-800 dark:text-slate-200">
+                  {processedBlob ? 'Your new PDF' : 'Preview'}
                 </span>
                 {pdfFile && pdfPagesCount > 0 && (
-                  <span className="text-[10px] font-mono text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full">
+                  <span className="text-[10px] font-mono text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full dark:bg-slate-800">
                     {pdfPagesCount} page{pdfPagesCount !== 1 ? 's' : ''}
                   </span>
                 )}
@@ -3901,25 +3784,25 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
               {(activeTab === 'pdf-watermark-tool' || activeTab === 'pdf-signer') && pdfFile && (
                 <div className="flex items-center gap-1.5">
                   {/* Zoom preset buttons */}
-                  <div className="flex items-center gap-0.5 bg-white rounded-lg border border-slate-200 p-0.5 shadow-xs">
+                  <div className="flex items-center gap-0.5 bg-white rounded-lg border border-slate-200 p-0.5 shadow-xs dark:bg-slate-900 dark:border-slate-800">
                     <button type="button" onClick={() => setZoom(z => Math.max(0.5, z - 0.1))}
-                      className="w-6 h-6 flex items-center justify-center rounded-md text-slate-500 hover:bg-slate-100 hover:text-indigo-600 transition">
+                      className="w-6 h-6 flex items-center justify-center rounded-md text-slate-500 hover:bg-slate-100 hover:text-indigo-600 transition dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-indigo-400">
                       <ZoomOut className="w-3 h-3" />
                     </button>
                     {[75, 100, 150].map(pct => (
                       <button key={pct} type="button" onClick={() => setZoom(pct / 100)}
-                        className={`px-2 h-6 rounded-md text-[10px] font-black transition ${Math.round(zoom * 100) === pct ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-400 hover:bg-slate-100 hover:text-slate-700'}`}>
+                        className={`px-2 h-6 rounded-md text-[10px] font-bold transition ${Math.round(zoom * 100) === pct ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200'}`}>
                         {pct}%
                       </button>
                     ))}
                     <button type="button" onClick={() => setZoom(z => Math.min(2.0, z + 0.1))}
-                      className="w-6 h-6 flex items-center justify-center rounded-md text-slate-500 hover:bg-slate-100 hover:text-indigo-600 transition">
+                      className="w-6 h-6 flex items-center justify-center rounded-md text-slate-500 hover:bg-slate-100 hover:text-indigo-600 transition dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-indigo-400">
                       <ZoomIn className="w-3 h-3" />
                     </button>
                   </div>
                   <button type="button" onClick={enterFullscreen}
                     title="Enter full screen preview"
-                    className="flex items-center gap-1.5 px-2.5 h-7 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-black transition shadow-sm shadow-indigo-300/50">
+                    className="flex items-center gap-1.5 px-2.5 h-7 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-bold transition shadow-sm shadow-indigo-300/50">
                     <Maximize2 className="w-3 h-3" />
                     Full Screen
                   </button>
@@ -3933,19 +3816,19 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
               {(activeTab === 'pdf-watermark-tool' || (activeTab === 'pdf-signer' && !processedBlob)) && pdfFile ? (
                 <div className="space-y-2">
                   {activeTab === 'pdf-watermark-tool' && processedBlob && !running && (
-                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3">
-                      <p className="text-xs text-emerald-900">
+                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3 dark:border-emerald-900 dark:bg-emerald-950/40">
+                      <p className="text-xs text-emerald-900 dark:text-emerald-300">
                         <strong className="block text-sm">Your watermarked PDF is ready</strong>
-                        Changed the stamp? Press Re-run before you download.
+                        Changed something? Press Do it again before you download.
                       </p>
-                      <ActionBtn onClick={handleDownload} icon={<span>⬇</span>}>
-                        Download Watermarked PDF
+                      <ActionBtn onClick={handleDownload} icon={<Download className="h-4 w-4" />}>
+                        Download PDF
                       </ActionBtn>
                     </div>
                   )}
                   <div className="flex items-center justify-between mb-1">
                     <span className="block text-[10px] font-sans font-bold text-slate-400 uppercase tracking-wider">
-                      {activeTab === 'pdf-signer' ? 'Drag signature to reposition · Scroll to change page' : 'Drag to reposition stamp'}
+                      {activeTab === 'pdf-signer' ? 'Drag the signature to move it. Scroll for other pages.' : 'Drag the watermark to move it'}
                     </span>
                   </div>
                   <LiveWatermarkPreview
@@ -3994,15 +3877,15 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                   />
                 </div>
               ) : activeTab === 'pdf-metadata-viewer' && (pdfMetadata || pdfFile) ? (
-                <div className="space-y-2 bg-white border border-slate-200 rounded-xl overflow-hidden">
+                <div className="space-y-2 bg-white border border-slate-200 rounded-xl overflow-hidden dark:bg-slate-900 dark:border-slate-800">
                   {pdfMetadata ? (
                     <>
-                      <div className="border-b border-slate-100 px-4 py-2.5 flex items-center justify-between">
-                        <p className="text-xs font-black text-slate-700 tracking-wide">Document Metadata</p>
+                      <div className="border-b border-slate-100 px-4 py-2.5 flex items-center justify-between dark:border-slate-800">
+                        <p className="text-xs font-bold text-slate-700 tracking-wide dark:text-slate-300">PDF details</p>
                         <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                          pdfMetadata.isEncrypted ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700'
+                          pdfMetadata.isEncrypted ? 'bg-amber-100 text-amber-700 dark:text-amber-300 dark:bg-amber-950/40' : 'bg-emerald-100 text-emerald-700 dark:text-emerald-300 dark:bg-emerald-950/40'
                         }`}>
-                          {pdfMetadata.isEncrypted ? '🔒 Encrypted' : '🔓 Not Encrypted'}
+                          {pdfMetadata.isEncrypted ? 'Has a password' : 'No password'}
                         </span>
                       </div>
                       {([
@@ -4019,12 +3902,12 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                       ] as { label: string; value: string }[]).map(({ label, value }) => (
                         <div key={label} className="flex items-center justify-between gap-2 px-4 py-2 odd:bg-slate-50/60 group">
                           <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest w-28 shrink-0">{label}</span>
-                          <span className="text-xs font-mono text-slate-700 flex-1 truncate" title={value}>{value}</span>
+                          <span className="text-xs font-mono text-slate-700 flex-1 truncate dark:text-slate-300" title={value}>{value}</span>
                           <button
                             type="button"
                             aria-label={`Copy ${label}`}
                             onClick={() => { void copyText(value); }}
-                            className="opacity-100 md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100 transition-opacity text-slate-400 hover:text-indigo-600 shrink-0 p-1 rounded"
+                            className="opacity-100 md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100 transition-opacity text-slate-400 hover:text-indigo-600 shrink-0 p-1 rounded dark:hover:text-indigo-400"
                           >
                             <svg className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>
                           </button>
@@ -4032,30 +3915,30 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                       ))}
                     </>
                   ) : (
-                    <p className="text-slate-400 text-xs px-4 py-3">Click &quot;Inspect PDF Metadata&quot; to begin parsing headers.</p>
+                    <p className="text-slate-400 text-xs px-4 py-3">Reading the details…</p>
                   )}
                 </div>
               ) : activeTab === 'pdf-ocr-tool' && (ocrText || pdfFile) ? (
                 <div className="space-y-4">
                   {ocrText ? (
-                    <div className="bg-white p-5 border border-slate-200 rounded-2xl shadow-2xs text-left space-y-4">
+                    <div className="bg-white p-5 border border-slate-200 rounded-2xl shadow-2xs text-left space-y-4 dark:bg-slate-900 dark:border-slate-800">
                       {/* OCR Header Bar */}
-                      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+                      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3 dark:border-slate-800">
                         <div>
-                          <h4 className="text-sm font-bold text-slate-800">Extracted Document Text</h4>
+                          <h4 className="text-sm font-bold text-slate-800 dark:text-slate-200">Text from your PDF</h4>
                           <p className="text-[10px] text-slate-405 mt-0.5 font-sans font-medium">
-                            {showFormatted ? 'Formatted by AI (no words modified)' : 'Raw extracted characters'}
+                            {showFormatted ? 'Tidied up by AI' : 'Exactly as found in the PDF'}
                           </p>
                         </div>
                         
                         {/* Tab Toggle if formatted text exists */}
                         {formattedOcrText && (
-                          <div className="flex rounded-xl bg-slate-100 p-0.5 gap-0.5 text-[10px] font-sans font-bold select-none">
+                          <div className="flex rounded-xl bg-slate-100 p-0.5 gap-0.5 text-[10px] font-sans font-bold select-none dark:bg-slate-800">
                             <button
                               type="button"
                               onClick={() => setShowFormatted(false)}
                               className={`px-3 py-1 rounded-[10px] transition-all ${
-                                !showFormatted ? 'bg-white text-indigo-705 shadow-sm' : 'text-slate-500 hover:text-slate-700'
+                                !showFormatted ? 'bg-white text-indigo-705 shadow-sm dark:bg-slate-900' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
                               }`}
                             >
                               Raw Text
@@ -4064,7 +3947,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                               type="button"
                               onClick={() => setShowFormatted(true)}
                               className={`px-3 py-1 rounded-[10px] transition-all flex items-center gap-1 ${
-                                showFormatted ? 'bg-white text-indigo-705 shadow-sm' : 'text-slate-500 hover:text-slate-700'
+                                showFormatted ? 'bg-white text-indigo-705 shadow-sm dark:bg-slate-900' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
                               }`}
                             >
                               <Sparkles className="h-2.5 w-2.5" />
@@ -4075,21 +3958,21 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                       </div>
 
                       {/* Text Display Panel */}
-                      <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 max-h-87.5 overflow-y-auto font-mono text-[11px] leading-relaxed relative">
-                        <pre className="text-slate-700 whitespace-pre-wrap wrap-break-word font-mono">
+                      <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 max-h-87.5 overflow-y-auto font-mono text-[11px] leading-relaxed relative dark:bg-slate-950/40 dark:border-slate-800">
+                        <pre className="text-slate-700 whitespace-pre-wrap wrap-break-word font-mono dark:text-slate-300">
                           {showFormatted ? formattedOcrText : ocrText}
                         </pre>
                       </div>
 
                       {/* Action Bar for copy, download and AI formatting */}
-                      <div className="flex flex-wrap gap-2 pt-2 border-t border-slate-100 font-sans">
+                      <div className="flex flex-wrap gap-2 pt-2 border-t border-slate-100 font-sans dark:border-slate-800">
                         <button
                           type="button"
                           onClick={() => {
                             const textToCopy = showFormatted ? formattedOcrText : ocrText;
                             void copyText(textToCopy).then((ok) => setStatus(ok ? successStatus('Text copied to clipboard!') : errorStatus('Copy failed. Please select the text and copy it manually.')));
                           }}
-                          className="px-3.5 py-1.5 bg-slate-50 hover:bg-slate-100 text-slate-700 rounded-xl text-xs font-bold transition flex items-center gap-1.5 border border-slate-200"
+                          className="px-3.5 py-1.5 bg-slate-50 hover:bg-slate-100 text-slate-700 rounded-xl text-xs font-bold transition flex items-center gap-1.5 border border-slate-200 dark:bg-slate-950/40 dark:hover:bg-slate-800 dark:text-slate-300 dark:border-slate-800"
                         >
                           Copy Text
                         </button>
@@ -4111,7 +3994,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                             }, 100);
                             setStatus(successStatus('TXT file download started.'));
                           }}
-                          className="px-3.5 py-1.5 bg-slate-50 hover:bg-slate-100 text-slate-700 rounded-xl text-xs font-bold transition flex items-center gap-1.5 border border-slate-200"
+                          className="px-3.5 py-1.5 bg-slate-50 hover:bg-slate-100 text-slate-700 rounded-xl text-xs font-bold transition flex items-center gap-1.5 border border-slate-200 dark:bg-slate-950/40 dark:hover:bg-slate-800 dark:text-slate-300 dark:border-slate-800"
                         >
                           Download TXT
                         </button>
@@ -4143,7 +4026,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                                 setIsFormattingAi(false);
                               }
                             }}
-                            className={`px-3.5 py-1.5 bg-linear-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm shrink-0 ${
+                            className={`px-3.5 py-1.5 bg-linear-to-r from-indigo-600 to-indigo-600 hover:from-indigo-700 hover:to-indigo-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm shrink-0 ${
                               isFormattingAi ? 'opacity-70 cursor-not-allowed' : ''
                             }`}
                           >
@@ -4163,43 +4046,19 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                       </div>
                     </div>
                   ) : (
-                    <div className="bg-white border border-slate-200 rounded-xl p-6 text-center text-xs text-slate-500 leading-relaxed">
-                      <p className="text-slate-400">{running ? 'Reading the document. Scanned pages take a few seconds each.' : 'Click "Extract Text via OCR" to read every page.'}</p>
+                    <div className="bg-white border border-slate-200 rounded-xl p-6 text-center text-xs text-slate-500 leading-relaxed dark:bg-slate-900 dark:border-slate-800 dark:text-slate-400">
+                      <p className="text-slate-400">{running ? 'Reading the document. Scanned pages take a few seconds each.' : 'Press "Get the text" to read every page.'}</p>
                     </div>
                   )}
                 </div>
               ) : running ? (
                 <div className="text-center py-10 space-y-3">
                   <div className="w-10 h-10 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin mx-auto" />
-                  <p className="text-xs font-semibold text-slate-600">Processing document content...</p>
+                  <p className="text-xs font-semibold text-slate-600 dark:text-slate-400">Working on your PDF…</p>
                 </div>
               ) : processedBlob ? (
-                <div className="text-center py-6 space-y-4 bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
-                  <span className="text-3xl">🎉</span>
-                  <p className="text-sm font-bold text-slate-800">Task Completed Successfully</p>
-
-                  {/* PDF Page Numbering — show inline viewer of the numbered output */}
-                  {activeTab === 'pdf-page-numbering' && processedBlob && (
-                    <div className="text-left space-y-2">
-                      <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Numbered PDF Preview</p>
-                    <div className="min-h-[560px] w-full">
-                        <PdfViewer file={new File([processedBlob], pdfFile?.name ?? 'numbered.pdf', { type: 'application/pdf' })} filename={pdfFile?.name ?? 'numbered.pdf'} />
-                      </div>
-                    </div>
-                  )}
-
-                  {/* PDF Unlocker — show inline viewer of the unlocked output */}
-                  {activeTab === 'pdf-unlocker' && processedBlob && (
-                    <div className="text-left space-y-2">
-                      <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Unlocked PDF Preview</p>
-                      <div className="min-h-[560px] w-full border border-slate-200 rounded-xl overflow-hidden shadow-sm">
-                        <PdfViewer
-                          file={new File([processedBlob], pdfFile?.name ?? 'unlocked.pdf', { type: 'application/pdf' })}
-                          filename={pdfFile?.name ?? 'unlocked.pdf'}
-                        />
-                      </div>
-                    </div>
-                  )}
+                <div className="text-center py-6 space-y-4 bg-white border border-slate-200 rounded-xl p-6 shadow-sm dark:bg-slate-900 dark:border-slate-800">
+                  <p className="text-lg font-semibold text-slate-900 dark:text-white">Your PDF is ready</p>
 
                   {/* PDF Signer — signed output preview with download */}
                   {activeTab === 'pdf-signer' && processedBlob && (
@@ -4214,7 +4073,7 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                           }}
                           className="flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-sm font-bold shadow-md shadow-emerald-100 transition-all duration-150 select-none"
                         >
-                          <span className="text-base">⬇</span> Download Signed PDF
+                          <Download className="h-4 w-4" /> Download Signed PDF
                         </button>
                         <button
                           type="button"
@@ -4222,47 +4081,47 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                             setProcessedBlob(null);
                             setStatus(null);
                           }}
-                          className="flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 active:scale-[0.98] text-slate-700 text-sm font-bold shadow-sm transition-all duration-150 select-none"
+                          className="flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 active:scale-[0.98] text-slate-700 text-sm font-bold shadow-sm transition-all duration-150 select-none dark:bg-slate-900 dark:border-slate-800 dark:hover:bg-slate-800 dark:text-slate-300"
                         >
-                          <span className="text-base">✏️</span> Edit Again
+                          Change it
                         </button>
                       </div>
                       <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Signed PDF Preview</p>
-                      <div className="min-h-[600px] w-full rounded-xl overflow-hidden border border-slate-200 shadow-sm">
+                      <div className="min-h-[600px] w-full rounded-xl overflow-hidden border border-slate-200 shadow-sm dark:border-slate-800">
                         <PdfViewer
                           file={new File([processedBlob], pdfFile?.name ?? 'signed.pdf', { type: 'application/pdf' })}
                           filename={pdfFile?.name ?? 'signed.pdf'}
                         />
                       </div>
-                      <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
-                        ℹ️ Visual signature only — not a PKI/certificate-authority signature. Will not show as &quot;trusted&quot; in Adobe Acrobat.
+                      <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 dark:text-amber-300 dark:bg-amber-950/40 dark:border-amber-900">
+                        This puts a picture of your signature on the page. It is not a certificate-based digital signature (DSC).
                       </p>
                     </div>
                   )}
 
                   {/* Size Comparison Card */}
                   {activeTab === 'pdf-compressor' && originalSize && compressedSize && (
-                    <div className="bg-slate-50 p-4 rounded-xl border border-slate-100 space-y-3 text-left">
-                      <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Compression Statistics</p>
+                    <div className="bg-slate-50 p-4 rounded-xl border border-slate-100 space-y-3 text-left dark:bg-slate-950/40 dark:border-slate-800">
+                      <p className="text-xs font-bold text-slate-500 uppercase tracking-wider dark:text-slate-400">Result</p>
                       <div className="grid grid-cols-2 gap-4">
-                        <div className="bg-white p-3 rounded-lg border border-slate-200/60">
-                          <p className="text-[10px] font-bold text-slate-400 uppercase">Original Size</p>
-                          <p className="text-base font-bold text-slate-700 mt-1">{formatBytes(originalSize)}</p>
+                        <div className="bg-white p-3 rounded-lg border border-slate-200/60 dark:bg-slate-900 dark:border-slate-800">
+                          <p className="text-[13px] text-slate-600 dark:text-slate-400">Before</p>
+                          <p className="text-base font-bold text-slate-700 mt-1 dark:text-slate-300">{formatBytes(originalSize)}</p>
                         </div>
-                        <div className="bg-white p-3 rounded-lg border border-indigo-100">
-                          <p className="text-[10px] font-bold text-indigo-500 uppercase">Compressed Size</p>
-                          <p className="text-base font-bold text-indigo-700 mt-1">{formatBytes(compressedSize)}</p>
+                        <div className="bg-white p-3 rounded-lg border border-indigo-100 dark:bg-slate-900 dark:border-indigo-900">
+                          <p className="text-[13px] text-slate-600 dark:text-slate-400">After</p>
+                          <p className="text-base font-bold text-indigo-700 mt-1 dark:text-indigo-300">{formatBytes(compressedSize)}</p>
                         </div>
                       </div>
                       
                       {/* Progress/Ratio Bar */}
                       <div>
-                        <div className="flex justify-between text-[11px] font-semibold text-slate-500 mb-1">
-                          <span>Size Optimization Ratio</span>
-                          <span className="text-emerald-600 font-bold">
+                        <div className="flex justify-between text-[11px] font-semibold text-slate-500 mb-1 dark:text-slate-400">
+                          <span>Saved</span>
+                          <span className="text-emerald-600 font-bold dark:text-emerald-400">
                             {originalSize > compressedSize
-                              ? `${Math.round(((originalSize - compressedSize) / originalSize) * 100)}% Reduced`
-                              : 'Optimized (Already minimal)'}
+                              ? `${Math.round(((originalSize - compressedSize) / originalSize) * 100)}% smaller`
+                              : 'This PDF is already as small as we can make it'}
                           </span>
                         </div>
                         <div className="h-2 w-full bg-slate-200 rounded-full overflow-hidden">
@@ -4277,40 +4136,60 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                     </div>
                   )}
 
-                  <p className="text-xs text-slate-500 font-medium">
-                    {activeTab === 'pdf-signer' ? null : 'Your modified PDF is ready for download.'}
-                  </p>
                   {activeTab !== 'pdf-signer' && (
                     <div className="pt-2 flex justify-center gap-2">
                       <ActionBtn
                         onClick={handleDownload}
-                        icon={<span>⬇</span>}
+                        icon={<Download className="h-4 w-4" />}
                       >
-                        Download Result
+                        Download PDF
                       </ActionBtn>
                       <ActionBtn
                         variant="ghost"
                         onClick={() => setProcessedBlob(null)}
                       >
-                        Clear Preview
+                        Back to preview
                       </ActionBtn>
                     </div>
                   )}
+                  {/* PDF Page Numbering — show inline viewer of the numbered output */}
+                  {activeTab === 'pdf-page-numbering' && processedBlob && (
+                    <div className="text-left space-y-2">
+                      <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Preview</p>
+                    <div className="min-h-[560px] w-full">
+                        <PdfViewer file={new File([processedBlob], pdfFile?.name ?? 'numbered.pdf', { type: 'application/pdf' })} filename={pdfFile?.name ?? 'numbered.pdf'} />
+                      </div>
+                    </div>
+                  )}
+
+                  {/* PDF Unlocker — show inline viewer of the unlocked output */}
+                  {activeTab === 'pdf-unlocker' && processedBlob && (
+                    <div className="text-left space-y-2">
+                      <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Preview</p>
+                      <div className="min-h-[560px] w-full border border-slate-200 rounded-xl overflow-hidden shadow-sm dark:border-slate-800">
+                        <PdfViewer
+                          file={new File([processedBlob], pdfFile?.name ?? 'unlocked.pdf', { type: 'application/pdf' })}
+                          filename={pdfFile?.name ?? 'unlocked.pdf'}
+                        />
+                      </div>
+                    </div>
+                  )}
+
                   {activeTab === 'pdf-protector' && (
-                    <p className="text-[11px] text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-xl px-3 py-2 mt-1">
-                      🔐 When you open the downloaded PDF, your viewer will ask for the password you set. Enter it to access the document.
+                    <p className="text-[11px] text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-xl px-3 py-2 mt-1 dark:text-indigo-300 dark:bg-indigo-950/40 dark:border-indigo-800">
+                      The PDF will ask for your password each time it is opened.
                     </p>
                   )}
                 </div>
               ) : pdfFile && requiresPassword ? (
-                <div className="bg-slate-50 border border-slate-200 rounded-xl p-8 text-center space-y-4 shadow-inner">
-                  <div className="w-16 h-16 bg-amber-50 text-amber-600 rounded-full flex items-center justify-center mx-auto text-2xl border border-amber-100 shadow-sm animate-pulse">
+                <div className="bg-slate-50 border border-slate-200 rounded-xl p-8 text-center space-y-4 shadow-inner dark:bg-slate-950/40 dark:border-slate-800">
+                  <div className="w-16 h-16 bg-amber-50 text-amber-600 rounded-full flex items-center justify-center mx-auto text-2xl border border-amber-100 shadow-sm animate-pulse dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-900">
                     🔒
                   </div>
                   <div>
-                    <p className="text-sm font-bold text-slate-800">Secure PDF Locked</p>
-                    <p className="text-xs text-slate-500 max-w-xs mx-auto mt-1 leading-relaxed">
-                      This file is encrypted. Enter the correct password in the input field to access it.
+                    <p className="text-sm font-bold text-slate-800 dark:text-slate-200">This PDF is locked</p>
+                    <p className="text-xs text-slate-500 max-w-xs mx-auto mt-1 leading-relaxed dark:text-slate-400">
+                      Type its password to open it.
                     </p>
                   </div>
                 </div>
@@ -4319,16 +4198,12 @@ export default function PdfToolsEngine({ tool, workflowConfig }: ToolRendererPro
                   {/* Do NOT pass live pdfPassword — causes PdfViewer to reload on every keystroke */}
                   <PdfViewer file={pdfFile} filename={pdfFile.name} pageRotations={activeTab === 'pdf-rotator' ? rotations : undefined} />
                 </div>
-              ) : (
-                <div className="bg-white border border-slate-200 rounded-xl p-6 text-center text-xs text-slate-500 leading-relaxed">
-                  <p className="text-slate-400">No PDF file loaded. Upload a document to unlock tool operations.</p>
-                </div>
-              )}
+              ) : null}
             </div>
           </div>
         </div>
       </div>
-      </div>
+      )}
       {status ? <div className="mt-3"><StatusBadge type={status.type}>{status.message}</StatusBadge></div> : null}
       {(pdfLibError) ? <div className="mt-3"><StatusBadge type="error">{pdfLibError}</StatusBadge></div> : null}
     </>

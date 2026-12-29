@@ -21,14 +21,30 @@ async function traverseFileTree(item: any): Promise<File[]> {
   return files;
 }
 
+/** Whether a file matches an `accept` list such as "image/*,.pdf". */
+export function matchesAccept(file: File, accept?: string): boolean {
+  const entries = accept ? accept.split(',').map((entry) => entry.trim().toLowerCase()).filter(Boolean) : [];
+  if (entries.length === 0) return true;
+  const mime = file.type.toLowerCase();
+  const extension = `.${file.name.toLowerCase().split('.').pop() ?? ''}`;
+  return entries.some((entry) => {
+    if (entry.startsWith('.')) return extension === entry;
+    if (entry.endsWith('/*')) return mime.startsWith(entry.replace('/*', '/'));
+    return mime === entry;
+  });
+}
+
 export function useFileDropzone({
   accept,
   multiple = false,
   onFiles,
+  onRejected,
 }: {
   accept?: string;
   multiple?: boolean;
   onFiles: (files: File[]) => void | Promise<void>;
+  /** Called when files were given but none of them is a type this tool opens. */
+  onRejected?: () => void;
 }) {
   const [dragging, setDragging] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -72,29 +88,8 @@ export function useFileDropzone({
   }
 
   function filterFiles(files: File[]) {
-    const acceptedEntries = accept
-      ? accept.split(',').map((entry) => entry.trim().toLowerCase()).filter(Boolean)
-      : [];
-
-    const acceptedFiles = acceptedEntries.length === 0
-      ? files
-      : files.filter((file) => {
-          const mime = file.type.toLowerCase();
-          const extension = `.${file.name.toLowerCase().split('.').pop() ?? ''}`;
-
-          return acceptedEntries.some((entry) => {
-            if (entry.startsWith('.')) {
-              return extension === entry;
-            }
-
-            if (entry.endsWith('/*')) {
-              return mime.startsWith(entry.replace('/*', '/'));
-            }
-
-            return mime === entry;
-          });
-        });
-
+    const acceptedFiles = files.filter((file) => matchesAccept(file, accept));
+    if (files.length > 0 && acceptedFiles.length === 0) onRejected?.();
     return multiple ? acceptedFiles : acceptedFiles.slice(0, 1);
   }
 

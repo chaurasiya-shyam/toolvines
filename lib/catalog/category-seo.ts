@@ -76,30 +76,6 @@ export const categorySeoContent: Record<string, CategorySeoContent> = {
     relatedCategoryIds: ['utilities', 'document-tools'],
     featuredToolIds: ['image-resizer', 'image-compressor'],
   },
-  'annotation-tools': {
-    intro: 'Draw, edit, and export image annotations for machine learning datasets—including window, door, facade, and architectural annotation targets.',
-    seoDescription: 'Explore free online image annotation tools. Generate bounding boxes and polygons for machine learning datasets and computer vision models completely locally in your browser.',
-    faq: [
-      {
-        question: 'What annotation shapes are supported?',
-        answer: 'Our universal annotation tool supports rectangles, circles, triangles, polygons, lines, points, and custom paths.',
-      },
-      {
-        question: 'Can I import existing datasets?',
-        answer: 'Yes. You can import existing annotations in COCO JSON, LabelMe JSON, or YOLO text formats to visualize and edit them.',
-      },
-      {
-        question: 'Are my annotation datasets uploaded to any server?',
-        answer: 'No. The universal annotation tool runs entirely client-side. Your images and bounding box/polygon files never leave your computer.',
-      },
-      {
-        question: 'Which machine learning export formats are supported?',
-        answer: 'You can export your dataset overlays in COCO JSON, LabelMe JSON, YOLO text, Pascal VOC XML, and CSV formats.',
-      },
-    ],
-    relatedCategoryIds: ['image-tools', 'developer-tools', 'utilities'],
-    featuredToolIds: ['annotation-viewer'],
-  },
   'document-tools': {
     intro: 'Document text utilities for cleanup, counting, and formatting when handling raw copied content.',
     seoDescription: 'Explore document tools to clean extracted text, analyze writing length, and prep content for publishing.',
@@ -134,7 +110,7 @@ export const categorySeoContent: Record<string, CategorySeoContent> = {
       },
     ],
     relatedCategoryIds: ['document-tools', 'developer-tools'],
-    featuredToolIds: ['ai-text-summarizer', 'ai-paragraph-rewriter', 'commit-message-generator'],
+    featuredToolIds: ['ai-text-summarizer', 'ai-paragraph-rewriter'],
   },
   calculators: {
     intro: 'Daily-use calculators for age, BMI, and other quick numeric decisions.',
@@ -265,56 +241,52 @@ export const categorySeoContent: Record<string, CategorySeoContent> = {
     featuredToolIds: ['emi-calculator', 'sip-calculator', 'gst-calculator'],
   },
   'space-astronomy-tools': {
-    intro: 'Track orbital spacecraft, monitor active constellations, and predict viewing conditions from your location.',
-    seoDescription: 'Use space and astronomy tools to track the ISS, Starlink trains, weather satellites, and GPS satellites. Compute precise orbits and viewing schedules locally in your browser.',
+    intro: 'Find the Space Station tonight, see where the planets are, and work out your age on Mars.',
+    seoDescription: 'See where the International Space Station is now and when it passes over your city, where the planets are on any date, and your age on other planets.',
     faq: [
       {
-        question: 'How does local satellite tracking work?',
-        answer: 'ToolVines uses standard SGP4 orbital propagation algorithms calculated directly in your browser. By loading Two-Line Element (TLE) datasets, the satellite\'s current position, speed, and altitude are computed in real-time without relying on external location API servers.',
+        question: 'Can I see the Space Station without a telescope?',
+        answer: 'Yes. On a clear evening or early morning it is one of the brightest things in the sky. Pick your city in the Space Station Tracker to get the next times.',
       },
       {
-        question: 'Where does the satellite orbit data come from?',
-        answer: 'The orbital elements are fetched from CelesTrak, the premier authority on orbital data. We store the TLE elements locally in your browser and automatically update them every 12 hours.',
-      },
-      {
-        question: 'How do I predict when a satellite will pass overhead?',
-        answer: 'By entering or sharing your local coordinates, our pass predictor calculates the elevation angle and relative path of the satellite. It displays the rise time, peak visibility duration, and set time for upcoming orbits.',
+        question: 'How exact are the positions?',
+        answer: 'The Space Station is usually within a few kilometres, because its orbit data is refreshed often. Planet directions are right to within about one degree.',
       },
     ],
-    relatedCategoryIds: ['utilities', 'developer-tools'],
-    featuredToolIds: ['satellite-tracker'],
+    relatedCategoryIds: ['earth-simulation-tools', 'explainers'],
+    featuredToolIds: ['satellite-tracker', 'solar-system-explorer', 'birthday-universe-explorer'],
   },
   explainers: {
-    intro: 'Interactive visual explainers demonstrating how core technology systems work under the hood.',
-    seoDescription: 'Explore step-by-step visual explainers for HTTP/HTTPS, GPS satellite triangulation, UPI bank routing, cloud computing networks, and banking currency creation.',
+    intro: 'Short, clear answers about things you use every day, one step at a time.',
+    seoDescription: 'See how the internet, HTTPS, GPS, UPI, the cloud and bank loans work, in a few short steps and plain words.',
     faq: [
       {
-        question: 'How do these visual explainers help?',
-        answer: 'They break down complex technology frameworks into animated, interactive steps so you can visually trace data packets, network routes, and logical sequences in real time.',
+        question: 'Do I need to know anything first?',
+        answer: 'No. Each page has four or five short steps in everyday words and takes about two minutes.',
       },
       {
-        question: 'Do these simulators run locally?',
-        answer: 'Yes. The diagrams and animations run in your browser. No information you enter is needed or sent.',
+        question: 'Can I use these in class?',
+        answer: 'Yes. They work on a phone, a computer and a projector, and need no account.',
       },
     ],
-    relatedCategoryIds: ['utilities', 'developer-tools'],
-    featuredToolIds: ['how-internet-works', 'how-https-works', 'how-gps-works'],
+    relatedCategoryIds: ['developer-tools', 'earth-simulation-tools'],
+    featuredToolIds: ['how-internet-works', 'how-upi-works', 'how-gps-works'],
   },
   'earth-simulation-tools': {
-    intro: 'Interactive scientific simulation tools for day and night, world population, country facts and “what if” questions about Earth.',
-    seoDescription: 'See day and night move across the globe, watch world population estimates, compare countries and explore what-if questions about Earth.',
+    intro: 'See day and night across the world, compare countries, and find the other side of the Earth.',
+    seoDescription: 'See where it is day or night now, compare countries side by side, watch the world population and find the point opposite you on Earth.',
     faq: [
       {
-        question: 'How accurate are the simulators?',
-        answer: 'Day and night positions are calculated from real solar geometry and country figures come from the World Bank. The what-if scenarios are simplified models made for learning.',
+        question: 'Where do the country figures come from?',
+        answer: 'From the World Bank. Every figure shows its year, because countries publish at different times.',
       },
       {
-        question: 'Can I test hypothetical "what-if" scenarios?',
-        answer: 'Yes. The simulators feature adjustable variables like slowdown duration, gravity constants, and asteroid diameters to visualize potential global consequences.',
+        question: 'How is day and night worked out?',
+        answer: 'From the position of the Sun for the exact time you choose. Your browser does the calculation.',
       },
     ],
-    relatedCategoryIds: ['space-astronomy-tools', 'utilities'],
-    featuredToolIds: ['world-population-simulator', 'earth-day-night-simulator', 'country-stats'],
+    relatedCategoryIds: ['space-astronomy-tools', 'explainers'],
+    featuredToolIds: ['earth-day-night-simulator', 'country-stats', 'world-population-simulator'],
   },
   'marketing-tools': {
     intro: 'Calculate advertising budgets, click-through rates, CPM costs, and investment ROI directly in your browser.',

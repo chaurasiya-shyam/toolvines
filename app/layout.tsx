@@ -33,8 +33,8 @@ import './globals.css'
 
 // Inter and Plus Jakarta Sans, both under the SIL Open Font License. Only the Latin file is kept: with
 // next/font/google, one rupee sign on a page downloaded another 108 KB. Other signs use the device's font.
-const sansFont = localFont({ src: './fonts/inter-latin.woff2', variable: '--font-inter', weight: '100 900', display: 'swap' })
-const jakartaFont = localFont({ src: './fonts/plus-jakarta-sans-latin.woff2', variable: '--font-jakarta', weight: '200 800', display: 'swap' })
+const sansFont = localFont({ src: '../public/fonts/inter-latin.woff2', variable: '--font-inter', weight: '100 900', display: 'swap' })
+const jakartaFont = localFont({ src: '../public/fonts/plus-jakarta-sans-latin.woff2', variable: '--font-jakarta', weight: '200 800', display: 'swap' })
 
 const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? ''
 const CLARITY_PROJECT_ID = process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID ?? ''
@@ -168,8 +168,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   colorScheme: 'light dark',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#F8FAFC' },
-    { media: '(prefers-color-scheme: dark)', color: '#0f172a' },
+    { media: '(prefers-color-scheme: light)', color: '#F7F8F6' },
+    { media: '(prefers-color-scheme: dark)', color: '#0A120F' },
   ],
 }
 
@@ -294,6 +294,8 @@ export default function RootLayout({
         <script
           dangerouslySetInnerHTML={{
             __html: `
+              // Hindi pages share this layout, so correct the page language before anything is drawn.
+              if (/^\\/hi(\\/|$)/.test(location.pathname)) document.documentElement.lang = 'hi';
               try {
                 function tv_applyTheme() {
                   const saved = localStorage.getItem('theme') || localStorage.getItem('tv_theme');

@@ -284,7 +284,6 @@ export function NavigationProgressProvider({ children }: { children: React.React
             transition: progress === 0 ? 'none' : 'transform 220ms cubic-bezier(0.1, 0.9, 0.2, 1)',
           }}
         >
-          {/* Laser Head Peg Glow */}
           <div className="tv-route-progress-peg" />
         </div>
       </div>

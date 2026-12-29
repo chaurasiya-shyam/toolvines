@@ -123,14 +123,14 @@ export function JsonSearchModal({ input, isOpen, onClose }: JsonSearchModalProps
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-      <div className="relative w-full max-w-4xl max-h-[90vh] flex flex-col rounded-2xl border border-slate-200 bg-white shadow-2xl">
+      <div className="relative w-full max-w-4xl max-h-[90vh] flex flex-col rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900">
         {/* Header */}
-        <div className="flex items-center justify-between gap-4 border-b border-slate-200 bg-slate-50 px-6 py-4">
-          <h2 className="text-lg font-bold text-slate-900">Search in JSON</h2>
+        <div className="flex items-center justify-between gap-4 border-b border-slate-200 bg-slate-50 px-6 py-4 dark:border-slate-800 dark:bg-slate-950/40">
+          <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">Search in JSON</h2>
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-200 hover:text-slate-700"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-200 hover:text-slate-700 dark:hover:text-slate-200"
             aria-label="Close search"
           >
             <X className="h-5 w-5" />
@@ -138,7 +138,7 @@ export function JsonSearchModal({ input, isOpen, onClose }: JsonSearchModalProps
         </div>
 
         {/* Search Controls */}
-        <div className="flex flex-col gap-3 border-b border-slate-200 bg-white px-6 py-4">
+        <div className="flex flex-col gap-3 border-b border-slate-200 bg-white px-6 py-4 dark:border-slate-800 dark:bg-slate-900">
           <div className="flex items-center gap-2">
             <input
               value={query}
@@ -146,7 +146,7 @@ export function JsonSearchModal({ input, isOpen, onClose }: JsonSearchModalProps
                 setQuery(e.target.value);
                 setCurrentMatchIndex(0);
               }}
-              className="flex-1 rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200"
+              className="flex-1 rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 dark:border-slate-800"
               placeholder="Type to search..."
               aria-label="Search JSON"
               autoFocus
@@ -173,7 +173,7 @@ export function JsonSearchModal({ input, isOpen, onClose }: JsonSearchModalProps
                     'rounded-lg border px-3 py-1.5 text-xs font-semibold capitalize transition-colors',
                     mode === candidate
                       ? 'border-indigo-500 bg-indigo-600 text-white'
-                      : 'border-slate-200 bg-white text-slate-600 hover:border-indigo-300 hover:text-indigo-700',
+                      : 'border-slate-200 bg-white text-slate-600 hover:border-indigo-300 hover:text-indigo-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400 dark:hover:text-indigo-300',
                   ].join(' ')}
                 >
                   {candidate}
@@ -187,7 +187,7 @@ export function JsonSearchModal({ input, isOpen, onClose }: JsonSearchModalProps
                 <button
                   type="button"
                   onClick={goToFirst}
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-indigo-300 hover:bg-indigo-50"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-indigo-300 hover:bg-indigo-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400 dark:hover:bg-indigo-950/40"
                   title="First match"
                   aria-label="Go to first match"
                 >
@@ -196,7 +196,7 @@ export function JsonSearchModal({ input, isOpen, onClose }: JsonSearchModalProps
                 <button
                   type="button"
                   onClick={goToPrevious}
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-indigo-300 hover:bg-indigo-50"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-indigo-300 hover:bg-indigo-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400 dark:hover:bg-indigo-950/40"
                   title="Previous match"
                   aria-label="Go to previous match"
                 >
@@ -205,7 +205,7 @@ export function JsonSearchModal({ input, isOpen, onClose }: JsonSearchModalProps
                 <button
                   type="button"
                   onClick={goToNext}
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-indigo-300 hover:bg-indigo-50"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-indigo-300 hover:bg-indigo-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400 dark:hover:bg-indigo-950/40"
                   title="Next match"
                   aria-label="Go to next match"
                 >
@@ -214,7 +214,7 @@ export function JsonSearchModal({ input, isOpen, onClose }: JsonSearchModalProps
                 <button
                   type="button"
                   onClick={goToLast}
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-indigo-300 hover:bg-indigo-50"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-indigo-300 hover:bg-indigo-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400 dark:hover:bg-indigo-950/40"
                   title="Last match"
                   aria-label="Go to last match"
                 >
@@ -241,7 +241,7 @@ export function JsonSearchModal({ input, isOpen, onClose }: JsonSearchModalProps
                   onBlur={() => {
                     if (currentMatchIndex < 0) setCurrentMatchIndex(0);
                   }}
-                  className="w-16 rounded-lg border border-slate-200 px-2 py-1 text-center text-sm outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-200"
+                  className="w-16 rounded-lg border border-slate-200 px-2 py-1 text-center text-sm outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-200 dark:border-slate-800"
                   title="Jump to match"
                   aria-label="Jump to match number"
                 />
@@ -254,7 +254,7 @@ export function JsonSearchModal({ input, isOpen, onClose }: JsonSearchModalProps
         <div className="flex-1 overflow-auto p-6">
           {/* Error message */}
           {result?.ok === false && (
-            <p className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-600">
+            <p className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-600 dark:border-red-900 dark:bg-red-950/40 dark:text-red-400">
               {result.error}
             </p>
           )}
@@ -266,8 +266,8 @@ export function JsonSearchModal({ input, isOpen, onClose }: JsonSearchModalProps
 
           {/* Highlighted JSON display */}
           {result?.ok && hitCount > 0 && (
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-              <pre className="overflow-x-auto text-sm font-mono leading-relaxed text-slate-700">
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/40">
+              <pre className="overflow-x-auto text-sm font-mono leading-relaxed text-slate-700 dark:text-slate-300">
                 {highlightMatches(input, query, mode, currentMatchIndex, matchRefs)}
               </pre>
             </div>
@@ -275,8 +275,8 @@ export function JsonSearchModal({ input, isOpen, onClose }: JsonSearchModalProps
         </div>
 
         {/* Footer help text */}
-        <div className="border-t border-slate-200 bg-slate-50 px-6 py-3">
-          <p className="text-xs text-slate-500">
+        <div className="border-t border-slate-200 bg-slate-50 px-6 py-3 dark:border-slate-800 dark:bg-slate-950/40">
+          <p className="text-xs text-slate-500 dark:text-slate-400">
             <span className="font-semibold">Tip:</span> Current match is highlighted in <span className="bg-orange-300 px-1 font-semibold">orange</span>, others in <span className="bg-yellow-200 px-1">yellow</span>
           </p>
         </div>
@@ -305,7 +305,7 @@ export function JsonSearch({ input }: { input: string }) {
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-200"
+            className="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-200 dark:border-slate-800"
             placeholder="Search in JSON..."
             aria-label="Search JSON"
           />
@@ -326,7 +326,7 @@ export function JsonSearch({ input }: { input: string }) {
                 'rounded-full border px-3 py-1 text-xs font-semibold capitalize transition-colors',
                 mode === candidate
                   ? 'border-indigo-500 bg-indigo-600 text-white'
-                  : 'border-slate-200 bg-white text-slate-600 hover:border-indigo-300 hover:text-indigo-700',
+                  : 'border-slate-200 bg-white text-slate-600 hover:border-indigo-300 hover:text-indigo-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400 dark:hover:text-indigo-300',
               ].join(' ')}
             >
               {candidate}
@@ -337,7 +337,7 @@ export function JsonSearch({ input }: { input: string }) {
 
       {/* Error message */}
       {result?.ok === false && (
-        <p className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-600">
+        <p className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-600 dark:border-red-900 dark:bg-red-950/40 dark:text-red-400">
           {result.error}
         </p>
       )}
@@ -349,8 +349,8 @@ export function JsonSearch({ input }: { input: string }) {
 
       {/* Highlighted JSON display */}
       {result?.ok && hitCount > 0 && (
-        <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-          <pre className="overflow-x-auto text-xs font-mono leading-relaxed text-slate-700">
+        <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/40">
+          <pre className="overflow-x-auto text-xs font-mono leading-relaxed text-slate-700 dark:text-slate-300">
             {highlightMatches(input, query, mode)}
           </pre>
         </div>

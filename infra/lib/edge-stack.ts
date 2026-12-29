@@ -112,7 +112,9 @@ export class ToolVinesEdgeStack extends cdk.Stack {
               "img-src 'self' data: blob: https:",
               "worker-src 'self' blob:",
               "frame-src 'self' blob: https:",
-              `connect-src 'self' http://localhost:* https://toolvines.com https://*.toolvines.com wss://*.toolvines.com https://*.cloudfront.net https://open.er-api.com https://api.frankfurter.dev https://api.frankfurter.app https://www.google-analytics.com https://region1.analytics.google.com https://cdn.jsdelivr.net https://date.nager.at https://openholidaysapi.org https://raw.githubusercontent.com https://*.clarity.ms https://c.bing.com https://api.openai.com https://fdo.rocketlaunch.live https://ll.thespacedevs.com https://api.wheretheiss.at https://tle.ivanstanojevic.me https://freeipapi.com https://ipwho.is https://ipapi.co https://dns.google https://cloudflare-dns.com https://images.unsplash.com${allowAds ? ' https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.doubleclick.net https://googleads.g.doubleclick.net https://adservice.google.com https://fundingchoicesmessages.google.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google' : ''}`,
+              // https: lets the API request builder call the address a developer types and the thumbnail downloader read
+              // YouTube's image. img-src and frame-src already allow every https address.
+              "connect-src 'self' data: blob: https: wss://*.toolvines.com http://localhost:*",
               `frame-ancestors ${frameAncestors}`,
             ].join('; '),
             override: true,

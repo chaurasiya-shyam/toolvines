@@ -1,7 +1,7 @@
 import { defineToolTests } from '@/test-utils/tool-test-factory';
-import HowCloudComputingWorks from './HowCloudComputingWorks';
+import HowItWorks from './HowItWorks';
 
 defineToolTests({
-  Component: HowCloudComputingWorks,
+  Component: () => <HowItWorks id="how-cloud-computing-works" />,
   toolId: 'how-cloud-computing-works',
 });

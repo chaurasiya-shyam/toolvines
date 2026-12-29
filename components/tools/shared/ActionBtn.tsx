@@ -23,7 +23,7 @@ export function ActionBtn({
   className?: string;
 } & React.ComponentPropsWithoutRef<'button'>) {
   const base =
-    'relative inline-flex items-center justify-center gap-2 font-bold transition-all duration-150 select-none cursor-pointer ' +
+    'relative inline-flex whitespace-nowrap items-center justify-center gap-2 font-bold transition-all duration-150 select-none cursor-pointer ' +
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-indigo-500 ' +
     'disabled:cursor-not-allowed disabled:opacity-50 overflow-hidden rounded-xl';
 
@@ -35,10 +35,9 @@ export function ActionBtn({
 
   const variants = {
     primary:
-      'bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 text-white ' +
-      'shadow-[0_2px_8px_rgba(79,70,229,0.35)] hover:shadow-[0_4px_18px_rgba(79,70,229,0.50)] ' +
-      'hover:from-blue-500 hover:via-indigo-500 hover:to-violet-500 ' +
-      'hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-[0_1px_4px_rgba(79,70,229,0.20)]',
+      'bg-indigo-600 text-white ' +
+            'hover:bg-indigo-700 ' +
+      '',
     secondary:
       'border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 shadow-xs ' +
       'hover:border-indigo-300 dark:hover:border-indigo-700 hover:text-indigo-700 dark:hover:text-indigo-400 hover:bg-indigo-50/50 dark:hover:bg-slate-800/80 hover:shadow-sm ' +

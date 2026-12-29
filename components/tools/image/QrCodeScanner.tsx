@@ -1,11 +1,11 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { Camera, Upload, Copy, ExternalLink, Trash2, Clipboard, Sliders, Play, Square, FileSpreadsheet, QrCode } from 'lucide-react';
+import { Camera, Upload, Copy, ExternalLink, Trash2, Sliders, Play, Square, FileSpreadsheet, QrCode } from 'lucide-react';
 import { DropZone } from '@/components/tools/shared/DropZone';
 import { useToast } from '@/lib/hooks/useToast';
 import { exportOutputFile } from '@/lib/tool-utils';
-import { trackUpload, trackSuccess, trackError, trackDownload } from '@/lib/analytics/tool-events';
+import { trackUpload, trackDownload } from '@/lib/analytics/tool-events';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
 import { copyText } from '@/lib/clipboard';
 
@@ -319,24 +319,22 @@ export default function QrCodeScanner({ tool }: ToolRendererProps) {
     <div className="space-y-6">
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Input panel controls */}
-        <div className="lg:col-span-5 space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-            <h3 className="text-sm font-bold uppercase tracking-wider text-slate-700">
-              Scanner Control
-            </h3>
+        <div className="lg:col-span-5 space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <div className="flex items-center justify-between border-b border-slate-100 pb-3 dark:border-slate-800">
+            <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">Scan a QR code</h3>
             {(imageSrc || isScanningCamera) && (
               <button
                 type="button"
                 onClick={handleClearWorkspace}
-                className="text-xs font-bold text-rose-600 hover:underline flex items-center gap-1"
+                className="text-xs font-bold text-rose-600 hover:underline flex items-center gap-1 dark:text-rose-400"
               >
-                <Trash2 className="h-3.5 w-3.5" /> Clear Workspace
+                <Trash2 className="h-3.5 w-3.5" /> Clear
               </button>
             )}
           </div>
 
           {/* Mode toggle */}
-          <div className="flex rounded-xl bg-slate-100 p-1">
+          <div className="flex rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
             <button
               type="button"
               onClick={() => {
@@ -345,8 +343,8 @@ export default function QrCodeScanner({ tool }: ToolRendererProps) {
               }}
               className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 ${
                 scanMode === 'upload'
-                  ? 'bg-white text-indigo-700 shadow-sm'
-                  : 'text-slate-500 hover:text-slate-700'
+                  ? 'bg-white text-indigo-700 shadow-sm dark:bg-slate-900 dark:text-indigo-300'
+                  : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
               }`}
             >
               <Upload className="h-3.5 w-3.5" /> Upload Image File
@@ -362,8 +360,8 @@ export default function QrCodeScanner({ tool }: ToolRendererProps) {
               }}
               className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 ${
                 scanMode === 'camera'
-                  ? 'bg-white text-indigo-700 shadow-sm'
-                  : 'text-slate-500 hover:text-slate-700'
+                  ? 'bg-white text-indigo-700 shadow-sm dark:bg-slate-900 dark:text-indigo-300'
+                  : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
               }`}
             >
               <Camera className="h-3.5 w-3.5" /> Live Camera
@@ -376,8 +374,6 @@ export default function QrCodeScanner({ tool }: ToolRendererProps) {
               <DropZone
                 accept="image/*"
                 onFilesSelected={handleFilesSelected}
-                label="Upload QR Image"
-                sublabel="Select a file or paste image from clipboard"
               />
 
               {/* Mobile-only Direct Camera Scan Trigger */}
@@ -395,15 +391,15 @@ export default function QrCodeScanner({ tool }: ToolRendererProps) {
               </div>
 
               {/* Adjustments filters */}
-              <div className="border-t border-slate-100 pt-4 space-y-3">
+              <div className="border-t border-slate-100 pt-4 space-y-3 dark:border-slate-800">
                 <div className="flex items-center gap-2">
                   <Sliders className="h-4 w-4 text-slate-400" />
-                  <span className="text-xs font-black uppercase tracking-wider text-slate-500">
-                    Preprocessing Filters
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    Hard to read? Try these
                   </span>
                 </div>
                 <div className="space-y-2">
-                  <label className="flex items-center gap-2 text-xs text-slate-600 font-semibold cursor-pointer select-none">
+                  <label className="flex items-center gap-2 text-xs text-slate-600 font-semibold cursor-pointer select-none dark:text-slate-400">
                     <input
                       type="checkbox"
                       checked={boostContrast}
@@ -411,11 +407,11 @@ export default function QrCodeScanner({ tool }: ToolRendererProps) {
                         setBoostContrast(e.target.checked);
                         if (imageSrc) decodeQrFromSrc(imageSrc, 'upload');
                       }}
-                      className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                      className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 dark:border-slate-700 dark:text-indigo-400"
                     />
                     Boost pixel contrast (low contrast codes)
                   </label>
-                  <label className="flex items-center gap-2 text-xs text-slate-600 font-semibold cursor-pointer select-none">
+                  <label className="flex items-center gap-2 text-xs text-slate-600 font-semibold cursor-pointer select-none dark:text-slate-400">
                     <input
                       type="checkbox"
                       checked={invertColors}
@@ -423,7 +419,7 @@ export default function QrCodeScanner({ tool }: ToolRendererProps) {
                         setInvertColors(e.target.checked);
                         if (imageSrc) decodeQrFromSrc(imageSrc, 'upload');
                       }}
-                      className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                      className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 dark:border-slate-700 dark:text-indigo-400"
                     />
                     Invert image colors (dark mode QR codes)
                   </label>
@@ -454,7 +450,7 @@ export default function QrCodeScanner({ tool }: ToolRendererProps) {
               )}
 
               {cameraError && (
-                <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700 font-semibold">
+                <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700 font-semibold dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
                   {cameraError}
                 </div>
               )}
@@ -463,11 +459,11 @@ export default function QrCodeScanner({ tool }: ToolRendererProps) {
         </div>
 
         {/* Scan outcome panel */}
-        <div className="lg:col-span-7 flex flex-col gap-4">
-          <div className="flex-1 flex flex-col rounded-2xl border border-slate-200 bg-slate-50/50 p-6 min-h-[350px]">
+        <div className={`min-w-0 lg:col-span-7 flex flex-col gap-4 ${isScanningCamera || scanResult ? 'order-first lg:order-none' : scanHistory.length === 0 ? 'max-lg:hidden' : ''}`}>
+          <div className="flex-1 flex flex-col rounded-2xl border border-slate-200 bg-slate-50/50 p-6 min-h-[350px] dark:border-slate-800 dark:bg-slate-950/40">
             {isScanningCamera ? (
               // Live video viewport
-              <div className="m-auto relative max-w-sm w-full border border-slate-200 bg-black rounded-2xl overflow-hidden aspect-[4/3] flex items-center justify-center">
+              <div className="m-auto relative max-w-sm w-full border border-slate-200 bg-black rounded-2xl overflow-hidden aspect-[4/3] flex items-center justify-center dark:border-slate-800">
                 <video ref={videoRef} className="h-full w-full object-cover" />
                 <div className="absolute inset-0 border-[30px] border-black/40 flex items-center justify-center pointer-events-none">
                   {/* Aiming square bounds */}
@@ -482,13 +478,13 @@ export default function QrCodeScanner({ tool }: ToolRendererProps) {
             ) : scanResult ? (
               // Successful scan output card
               <div className="space-y-4 w-full m-auto max-w-md">
-                <div className="bg-emerald-50 border border-emerald-200 p-4 rounded-2xl flex items-start gap-3 shadow-sm">
-                  <QrCode className="h-8 w-8 text-emerald-600 mt-0.5 shrink-0" />
+                <div className="bg-emerald-50 border border-emerald-200 p-4 rounded-2xl flex items-start gap-3 shadow-sm dark:bg-emerald-950/40 dark:border-emerald-900">
+                  <QrCode className="h-8 w-8 text-emerald-600 mt-0.5 shrink-0 dark:text-emerald-400" />
                   <div className="flex-1 min-w-0">
-                    <span className="text-[10px] font-black uppercase tracking-wider text-emerald-600 block">
-                      Decoded Content
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-600 block dark:text-emerald-400">
+                      What it says
                     </span>
-                    <p className="text-sm font-semibold text-slate-800 break-words mt-1">
+                    <p className="text-sm font-semibold text-slate-800 break-words mt-1 dark:text-slate-200">
                       {scanResult}
                     </p>
                   </div>
@@ -498,7 +494,7 @@ export default function QrCodeScanner({ tool }: ToolRendererProps) {
                   <button
                     type="button"
                     onClick={() => handleCopyResult()}
-                    className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50 transition"
+                    className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50 transition dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400 dark:hover:bg-slate-800"
                   >
                     <Copy className="h-4 w-4" /> Copy Content
                   </button>
@@ -520,8 +516,8 @@ export default function QrCodeScanner({ tool }: ToolRendererProps) {
                 <QrCode className="h-10 w-10 text-slate-300 mx-auto mb-2" />
                 <p className="text-xs font-semibold">
                   {scanMode === 'camera'
-                    ? 'Activate the camera above and aim at a QR code.'
-                    : 'Upload a QR code image file or paste from clipboard to decode details.'}
+                    ? 'Turn on the camera and point it at a QR code.'
+                    : 'Add a photo of a QR code to read it.'}
                 </p>
               </div>
             )}
@@ -529,23 +525,23 @@ export default function QrCodeScanner({ tool }: ToolRendererProps) {
 
           {/* Persistent Scan history logs panel */}
           {scanHistory.length > 0 && (
-            <div className="border border-slate-200 bg-white p-4 rounded-2xl space-y-3">
+            <div className="border border-slate-200 bg-white p-4 rounded-2xl space-y-3 dark:border-slate-800 dark:bg-slate-900">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-black uppercase tracking-wider text-slate-400">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
                   Scan Logs History ({scanHistory.length})
                 </span>
                 <div className="flex gap-2">
                   <button
                     type="button"
                     onClick={handleExportHistory}
-                    className="text-xs font-bold text-indigo-600 hover:underline flex items-center gap-1"
+                    className="text-xs font-bold text-indigo-600 hover:underline flex items-center gap-1 dark:text-indigo-400"
                   >
                     <FileSpreadsheet className="h-3.5 w-3.5" /> Save CSV
                   </button>
                   <button
                     type="button"
                     onClick={handleClearHistory}
-                    className="text-xs font-bold text-rose-600 hover:underline flex items-center gap-1"
+                    className="text-xs font-bold text-rose-600 hover:underline flex items-center gap-1 dark:text-rose-400"
                   >
                     Clear History
                   </button>
@@ -554,7 +550,7 @@ export default function QrCodeScanner({ tool }: ToolRendererProps) {
 
               <div className="max-h-[160px] overflow-y-auto divide-y divide-slate-100">
                 {scanHistory.map((item) => (
-                  <div key={item.id} className="py-2 flex items-center justify-between text-xs text-slate-700">
+                  <div key={item.id} className="py-2 flex items-center justify-between text-xs text-slate-700 dark:text-slate-300">
                     <span className="truncate flex-1 font-semibold max-w-[280px]">
                       {item.result}
                     </span>
@@ -563,7 +559,7 @@ export default function QrCodeScanner({ tool }: ToolRendererProps) {
                       <button
                         type="button"
                         onClick={() => handleCopyResult(item.result)}
-                        className="text-indigo-600 hover:text-indigo-800"
+                        className="text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300"
                         title="Copy content"
                       >
                         <Copy className="h-3.5 w-3.5" />

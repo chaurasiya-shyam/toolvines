@@ -11,16 +11,6 @@ import { useSearchAliases, useSearchKeywords } from '@/lib/hooks/useSearchKeywor
 
 import { CategoryIcon } from '@/components/ui/CategoryIcon';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { AINetworkBg } from '@/components/ui/ai-network-bg';
-
-const CATEGORY_GLASS_MAP: Record<string, string> = {
-  'pdf-tools': 'tv-glass-pill tv-glass-pill-pdf',
-  'image-tools': 'tv-glass-pill tv-glass-pill-image',
-  'ai-tools': 'tv-glass-pill tv-glass-pill-ai',
-  calculators: 'tv-glass-pill tv-glass-pill-calc',
-  'developer-tools': 'tv-glass-pill tv-glass-pill-dev',
-  'document-tools': 'tv-glass-pill tv-glass-pill-doc',
-};
 
 type DirectoryItem = LightTool & { href?: string; dataToolId?: string };
 
@@ -114,18 +104,12 @@ export function ToolsPageClient() {
         <SearchParamsSync onChange={applyParams} />
       </Suspense>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="relative overflow-hidden mb-9 rounded-3xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl bg-white/80 dark:bg-slate-900/70 p-6 sm:p-8 pb-8 sm:pb-9 shadow-md">
-          {/* 3D Celestial Shockwave Engine */}
-          <AINetworkBg />
+        <div className="relative overflow-hidden mb-9 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 pb-8 sm:pb-9">
 
-          {/* Full Surface Ambient Gradient Fill */}
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-indigo-500/5 via-purple-500/5 to-cyan-500/5 dark:from-indigo-500/15 dark:via-purple-500/10 dark:to-cyan-500/15" />
           
-          {/* Top-Right Soft Radial Ambient Light Spotlight */}
-          <div className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full bg-gradient-to-br from-indigo-500/20 via-purple-500/20 to-cyan-400/20 blur-3xl" />
 
           <div className="relative z-10">
-            <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white sm:text-4xl tracking-tight">All Tools Directory</h1>
+            <h1 className="text-3xl font-semibold text-slate-900 dark:text-white sm:text-4xl tracking-tight">All Tools Directory</h1>
             <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-350 sm:text-base font-medium">
               Explore ToolVines tools across PDF, image, document, AI, calculators, developer tools, and utilities.
             </p>
@@ -147,16 +131,15 @@ export function ToolsPageClient() {
               <button
                 type="button"
                 onClick={() => setActiveCategory('all')}
-                className={`min-h-10 rounded-xl px-4 py-2 text-xs font-black transition-all flex items-center gap-2 ${
+                className={`min-h-10 rounded-xl px-4 py-2 text-xs font-bold transition-all flex items-center gap-2 ${
                   activeCategory === 'all'
-                    ? 'bg-gradient-to-r from-indigo-600 via-indigo-650 to-violet-600 text-white shadow-lg shadow-indigo-500/30 scale-105'
-                    : 'tv-glass-pill bg-white/70 dark:bg-slate-800/60 border-slate-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-indigo-400 hover:scale-105'
+                    ? 'border border-indigo-600 bg-indigo-600 text-white'
+                    : 'border border-slate-200 bg-white text-slate-700 hover:border-indigo-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'
                 }`}
               >
-                🚀 All Categories
+                All Categories
               </button>
               {categories.map((category) => {
-                const catGlass = CATEGORY_GLASS_MAP[category.id] ?? 'tv-glass-pill tv-glass-pill-dev';
                 const isActive = activeCategory === category.id;
 
                 return (
@@ -164,10 +147,10 @@ export function ToolsPageClient() {
                     key={category.id}
                     type="button"
                     onClick={() => setActiveCategory(category.id)}
-                    className={`min-h-10 rounded-xl px-3.5 py-2 text-xs font-extrabold transition-all flex items-center gap-2 ${
+                    className={`min-h-10 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all flex items-center gap-2 ${
                       isActive
-                        ? 'bg-gradient-to-r from-indigo-600 via-indigo-650 to-violet-600 text-white shadow-lg shadow-indigo-500/30 scale-105'
-                        : `${catGlass} hover:scale-105 hover:-translate-y-0.5`
+                        ? 'border border-indigo-600 bg-indigo-600 text-white'
+                        : 'border border-slate-200 bg-white text-slate-700 hover:border-indigo-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'
                     }`}
                   >
                     <CategoryIcon categoryId={category.id} size="xs" />

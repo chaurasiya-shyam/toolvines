@@ -16,12 +16,8 @@ export const aiToolRenderers: ToolRendererMap = {
   'prompt-generator': renderAiTool,
   'meeting-notes-summarizer': renderAiTool,
   'ai-job-description-generator': renderAiTool,
-  'ai-sop-generator': renderAiTool,
-  'user-story-generator': renderAiTool,
   'excel-formula-generator': renderAiTool,
   'sql-query-generator': renderAiTool,
   'bash-command-generator': renderAiTool,
-  'commit-message-generator': renderAiTool,
-  'ai-documentation-generator': renderAiTool,
   'readme-generator': renderAiTool,
 };

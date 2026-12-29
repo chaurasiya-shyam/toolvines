@@ -140,24 +140,24 @@ export default function DecimalTimeConverter() {
   return (
     <div className="space-y-4">
       {/* Mode toggle */}
-      <div className="flex overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+      <div className="flex overflow-hidden rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-950/40">
         {(['dec-to-hm', 'hm-to-dec', 'bulk'] as const).map((m) => (
           <button
             key={m}
             type="button"
             onClick={() => setMode(m)}
             className={`flex-1 py-2.5 text-xs sm:text-sm font-semibold transition-all ${
-              mode === m ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-500 hover:text-slate-700'
+              mode === m ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
             }`}
           >
-            {m === 'dec-to-hm' ? '🔣 Decimal → H:MM' : m === 'hm-to-dec' ? '⏱️ H:MM → Decimal' : '📋 Bulk Convert'}
+            {m === 'dec-to-hm' ? 'Decimal → H:MM' : m === 'hm-to-dec' ? 'H:MM → Decimal' : 'Bulk Convert'}
           </button>
         ))}
       </div>
 
       {/* Rounding mode */}
-      <div className="rounded-xl border border-slate-200 bg-white p-4">
-        <p className="mb-2 text-xs font-bold text-slate-600 uppercase tracking-wide">Billing Rounding Mode</p>
+      <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+        <p className="mb-2 text-xs font-bold text-slate-600 uppercase tracking-wide dark:text-slate-400">Billing Rounding Mode</p>
         <div className="flex flex-wrap gap-1.5">
           {ROUNDING_MODES.map(r => (
             <button
@@ -167,7 +167,7 @@ export default function DecimalTimeConverter() {
               className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
                 roundingMode === r.value
                   ? 'bg-indigo-600 text-white'
-                  : 'bg-slate-100 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700'
+                  : 'bg-slate-100 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 dark:bg-slate-800 dark:text-slate-400 dark:hover:bg-indigo-950/40 dark:hover:text-indigo-300'
               }`}
             >
               {r.label}
@@ -175,15 +175,15 @@ export default function DecimalTimeConverter() {
           ))}
         </div>
         {roundingMode > 0 && (
-          <p className="mt-2 text-xs text-amber-600">
-            ⚠️ Rounding to nearest {roundingMode}h increment for billing
+          <p className="mt-2 text-xs text-amber-600 dark:text-amber-400">
+            Rounding to nearest {roundingMode}h increment for billing
           </p>
         )}
       </div>
 
       {/* Single convert modes */}
       {mode === 'dec-to-hm' && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-5">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
           <label className="tv-label">Decimal Hours</label>
           <input
             id="decimal-input"
@@ -198,21 +198,21 @@ export default function DecimalTimeConverter() {
           />
 
           {decResult !== null && (
-            <div className="mt-4 rounded-xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-5">
+            <div className="mt-4 rounded-xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-indigo-50 p-5 dark:border-indigo-900 dark:from-indigo-950/40 dark:to-indigo-950/40">
               <p className="mb-1 text-xs font-medium text-indigo-500">Result</p>
               <div className="flex flex-wrap items-end gap-3">
                 <div className="text-center">
-                  <p className="text-4xl font-black text-indigo-700">{decResult.hours}</p>
+                  <p className="text-4xl font-bold text-indigo-700 dark:text-indigo-300">{decResult.hours}</p>
                   <p className="text-xs text-indigo-400">hours</p>
                 </div>
                 <p className="mb-3 text-2xl font-bold text-indigo-300">:</p>
                 <div className="text-center">
-                  <p className="text-4xl font-black text-indigo-700">{String(decResult.minutes).padStart(2, '0')}</p>
+                  <p className="text-4xl font-bold text-indigo-700 dark:text-indigo-300">{String(decResult.minutes).padStart(2, '0')}</p>
                   <p className="text-xs text-indigo-400">minutes</p>
                 </div>
                 <p className="mb-3 text-2xl font-bold text-indigo-300">:</p>
                 <div className="text-center">
-                  <p className="text-4xl font-black text-indigo-700">{String(decResult.seconds).padStart(2, '0')}</p>
+                  <p className="text-4xl font-bold text-indigo-700 dark:text-indigo-300">{String(decResult.seconds).padStart(2, '0')}</p>
                   <p className="text-xs text-indigo-400">seconds</p>
                 </div>
               </div>
@@ -236,7 +236,7 @@ export default function DecimalTimeConverter() {
       )}
 
       {mode === 'hm-to-dec' && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-5">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="tv-label" htmlFor="hours-input">Hours</label>
@@ -266,10 +266,10 @@ export default function DecimalTimeConverter() {
           </div>
 
           {hmResult !== null && !hmError && (
-            <div className="mt-4 rounded-xl border border-emerald-100 bg-gradient-to-br from-emerald-50 to-teal-50 p-5">
-              <p className="mb-1 text-xs font-medium text-emerald-600">Decimal Hours</p>
-              <p className="text-5xl font-black text-emerald-700">{hmResult}</p>
-              <p className="mt-1 text-sm text-emerald-600">hours</p>
+            <div className="mt-4 rounded-xl border border-emerald-100 bg-gradient-to-br from-emerald-50 to-teal-50 p-5 dark:border-emerald-900 dark:from-emerald-950/40 dark:to-teal-950/40">
+              <p className="mb-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">Decimal Hours</p>
+              <p className="text-5xl font-bold text-emerald-700 dark:text-emerald-300">{hmResult}</p>
+              <p className="mt-1 text-sm text-emerald-600 dark:text-emerald-400">hours</p>
               {roundingMode > 0 && (
                 <p className="mt-1 text-xs text-emerald-400">Rounded to nearest {roundingMode}h</p>
               )}
@@ -288,7 +288,7 @@ export default function DecimalTimeConverter() {
       )}
 
       {mode === 'bulk' && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4 dark:border-slate-800 dark:bg-slate-900">
           <div>
             <label className="tv-label" htmlFor="bulk-input">
               Paste Decimal Hours (one per line, max 100 rows)
@@ -308,36 +308,36 @@ export default function DecimalTimeConverter() {
           {bulkResults.length > 0 && (
             <div>
               <div className="flex items-center justify-between mb-2">
-                <p className="text-sm font-semibold text-slate-700">
+                <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">
                   Results ({bulkResults.filter(r => r.isValid).length} valid)
                 </p>
                 <button
                   type="button"
                   onClick={downloadCsv}
-                  className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 transition-colors"
+                  className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 transition-colors dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:bg-emerald-950/60"
                 >
                   ⬇️ Download CSV
                 </button>
               </div>
-              <div className="rounded-xl border border-slate-100 overflow-hidden">
+              <div className="rounded-xl border border-slate-100 overflow-hidden dark:border-slate-800">
                 <table className="w-full text-xs">
                   <thead>
-                    <tr className="bg-slate-50 border-b border-slate-100">
-                      <th className="text-left px-3 py-2 text-slate-500 font-semibold">Decimal</th>
-                      <th className="text-left px-3 py-2 text-slate-500 font-semibold">H:MM</th>
-                      <th className="text-left px-3 py-2 text-slate-500 font-semibold">Status</th>
+                    <tr className="bg-slate-50 border-b border-slate-100 dark:bg-slate-950/40 dark:border-slate-800">
+                      <th className="text-left px-3 py-2 text-slate-500 font-semibold dark:text-slate-400">Decimal</th>
+                      <th className="text-left px-3 py-2 text-slate-500 font-semibold dark:text-slate-400">H:MM</th>
+                      <th className="text-left px-3 py-2 text-slate-500 font-semibold dark:text-slate-400">Status</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-50">
                     {bulkResults.slice(0, 50).map((row, i) => (
                       <tr key={i} className={row.isValid ? '' : 'bg-red-50'}>
-                        <td className="px-3 py-2 font-mono text-slate-700">{row.raw || <span className="text-slate-300">empty</span>}</td>
-                        <td className="px-3 py-2 font-mono font-semibold text-indigo-700">
+                        <td className="px-3 py-2 font-mono text-slate-700 dark:text-slate-300">{row.raw || <span className="text-slate-300">empty</span>}</td>
+                        <td className="px-3 py-2 font-mono font-semibold text-indigo-700 dark:text-indigo-300">
                           {row.isValid ? row.display : '—'}
                         </td>
                         <td className="px-3 py-2">
                           {row.isValid
-                            ? <span className="text-emerald-600">✓</span>
+                            ? <span className="text-emerald-600 dark:text-emerald-400">✓</span>
                             : <span className="text-red-500">Invalid</span>
                           }
                         </td>
@@ -353,8 +353,8 @@ export default function DecimalTimeConverter() {
 
       {/* Quick examples */}
       {mode !== 'bulk' && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-5">
-          <p className="mb-3 text-sm font-semibold text-slate-700">Quick Billing Examples</p>
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+          <p className="mb-3 text-sm font-semibold text-slate-700 dark:text-slate-300">Quick Billing Examples</p>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {EXAMPLES.map((ex) => (
               <button
@@ -364,9 +364,9 @@ export default function DecimalTimeConverter() {
                   setMode('dec-to-hm');
                   setDecInput(String(ex.decimal));
                 }}
-                className="group flex items-center justify-between rounded-lg border border-slate-100 bg-slate-50 px-3 py-2 text-sm transition-all hover:border-indigo-200 hover:bg-indigo-50"
+                className="group flex items-center justify-between rounded-lg border border-slate-100 bg-slate-50 px-3 py-2 text-sm transition-all hover:border-indigo-200 hover:bg-indigo-50 dark:border-slate-800 dark:bg-slate-950/40 dark:hover:bg-indigo-950/40"
               >
-                <span className="font-mono font-semibold text-slate-700 group-hover:text-indigo-700">{ex.decimal}</span>
+                <span className="font-mono font-semibold text-slate-700 group-hover:text-indigo-700 dark:text-slate-300">{ex.decimal}</span>
                 <span className="text-xs text-slate-400 group-hover:text-indigo-500">= {ex.label}</span>
               </button>
             ))}
@@ -374,7 +374,7 @@ export default function DecimalTimeConverter() {
         </div>
       )}
 
-      <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
+      <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600 dark:border-slate-800 dark:bg-slate-950/40 dark:text-slate-400">
         <p>
           <span className="font-semibold">Formula:</span> Decimal Hours × 60 = total minutes. E.g. 7.45 × 60 = 447
           minutes = 7 hours 27 minutes. Essential for consulting billing and payroll systems.

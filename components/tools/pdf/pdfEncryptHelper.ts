@@ -200,3 +200,13 @@ export async function decryptPDF(
 
   return result;
 }
+
+/** Packs a PDF as tightly as possible without changing anything you can see. */
+export async function packPDF(pdfBytes: Uint8Array): Promise<Uint8Array> {
+  return runQpdf(
+    ['--object-streams=generate', '--recompress-flate', '--compression-level=9', '--remove-unreferenced-resources=auto', '/input.pdf', '/output.pdf'],
+    '/input.pdf',
+    '/output.pdf',
+    pdfBytes,
+  );
+}

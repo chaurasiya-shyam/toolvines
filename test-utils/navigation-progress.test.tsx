@@ -1,13 +1,7 @@
 /* eslint-disable @next/next/no-html-link-for-pages */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, act, fireEvent } from '@testing-library/react';
-import React from 'react';
-import {
-  NavigationProgressProvider,
-  triggerNavigationProgress,
-  stopNavigationProgress,
-  useNavigationProgress,
-} from '@/components/navigation-progress';
+import { NavigationProgressProvider, triggerNavigationProgress, useNavigationProgress } from '@/components/navigation-progress';
 
 let currentMockPathname = '/';
 let currentMockSearchParams = new URLSearchParams();

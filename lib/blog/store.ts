@@ -112,15 +112,15 @@ export function formatDisplayDate(dateStr?: string): { display: string; iso: str
 }
 
 export function seedPostToRecord(seed: BlogPost): BlogPostRecord {
-  const { iso } = formatDisplayDate(seed.date);
+  const { iso, display } = formatDisplayDate(seed.date);
   const { htmlWithIds, headings } = extractAndEnsureHeadingIds(seed.content);
   return {
     slug: seed.slug,
     title: seed.title,
     excerpt: seed.excerpt,
-    date: seed.date,
+    date: display,
     publishedIso: iso,
-    updatedAt: iso,
+    updatedAt: seed.updated ? new Date(seed.updated).toISOString() : iso,
     author: seed.author,
     authorRole: seed.author === 'Shyam Chaurasiya' ? 'Founder & Lead Architect' : 'Product & Editorial Lead',
     readTime: seed.readTime,

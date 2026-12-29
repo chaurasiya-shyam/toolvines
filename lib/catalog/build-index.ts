@@ -8,12 +8,11 @@ export function buildLightCatalog(): LightTool[] {
   return tools.filter(isToolAccessible).map(toLightTool);
 }
 
-const MENU_CATEGORIES = ['pdf-tools', 'image-tools', 'annotation-tools', 'document-tools', 'developer-tools', 'calculators', 'utilities'];
+const MENU_CATEGORIES = ['pdf-tools', 'image-tools', 'document-tools', 'developer-tools', 'calculators', 'utilities'];
 
 const PINNED_TOOLS: Record<string, string[]> = {
   'pdf-tools': ['pdf-merger', 'pdf-page-extractor', 'pdf-splitter'],
   'image-tools': ['qr-code-generator', 'image-resizer', 'image-compressor', 'universal-image-converter'],
-  'annotation-tools': ['annotation-viewer'],
   'document-tools': ['word-counter-pro', 'doc-text-cleaner', 'case-converter', 'text-diff-checker'],
   'developer-tools': ['json-formatter', 'json-validator', 'jwt-decoder', 'base64-encoder-decoder'],
   calculators: ['age-calculator', 'bmi-calculator', 'pregnancy-due-date-calculator'],

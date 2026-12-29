@@ -10,9 +10,9 @@
 
 ToolVines is engineered as a **Hybrid Static-First + Edge-Routed Serverless Platform** on AWS:
 
-1. **Client-Side First (343 Registered Tools, 15 Categories):** Heavy compute tools (PDF merge/split/encrypt, image compression/resizing, OCR, QR codes, 3D viewers, maps, calculators, developer formatters) execute directly inside the visitor's browser via HTML5 Canvas, WebAssembly, and Web Workers. No user files are uploaded to servers for client-side tools.
-2. **Pre-Rendered Static Edge Hosting:** `next build --webpack` (`NEXT_OUTPUT_EXPORT=true`) compiles **1,547 static pages** (`out/`) deployed to a private Amazon S3 bucket served globally over Amazon CloudFront (`HTTP/2 & HTTP/3`).
-3. **Edge-Driven Subdomains & Canonical Redirects:** A CloudFront KeyValueStore (**399 routing keys**) and lightweight CloudFront Functions (`JS 2.0`) execute subdomain rewrites, canonical 301/308 redirects, and security headers at the CDN edge with zero compute cost.
+1. **Client-Side First (279 tools, 14 categories):** Heavy compute tools (PDF merge/split/encrypt, image compression/resizing, OCR, QR codes, maps, calculators, developer formatters) execute directly inside the visitor's browser via HTML5 Canvas, WebAssembly, and Web Workers. No user files are uploaded to servers for client-side tools.
+2. **Pre-Rendered Static Edge Hosting:** `next build --webpack` (`NEXT_OUTPUT_EXPORT=true`) compiles the static pages (`out/`) deployed to a private Amazon S3 bucket served globally over Amazon CloudFront (`HTTP/2 & HTTP/3`).
+3. **Edge-Driven Subdomains & Canonical Redirects:** A CloudFront KeyValueStore  and lightweight CloudFront Functions (`JS 2.0`) execute subdomain rewrites, canonical 301/308 redirects, and security headers at the CDN edge with zero compute cost.
 4. **Unified Serverless API (`tv-api` Lambda):** A single **Hono** application running on **AWS Lambda (Node.js 22 ARM64, Response Streaming)** handles AI requests, external data proxies, feedback/error alerts, tool ratings/comments, first-party analytics, owner `/admin` APIs, and dynamic SSR blog rendering.
 5. **Single-Table Serverless State (`tv-ai-state` DynamoDB):** One on-demand DynamoDB table (`PAY_PER_REQUEST`, TTL-enabled) powers AI response caching, multi-layer rate/cost caps, tool engagement stats, aggregated daily traffic metrics, dynamic blogs, and the NeelStack Books catalog—with **zero full-table `Scan` operations**.
 
@@ -26,7 +26,7 @@ flowchart TD
     DNS --> CF["Amazon CloudFront Distribution (HTTP/2 & HTTP/3, PRICE_CLASS_ALL)"]
 
     subgraph EdgeLogic["CloudFront Edge Layer"]
-        VR["tv-viewer-request Function + EdgeRouterKvs (399 keys)"]
+        VR["tv-viewer-request Function + EdgeRouterKvs"]
         BVR["tv-blog-viewer-request Function"]
         VRES["tv-viewer-response Function + ResponseHeadersPolicy (CSP / HSTS / CORS)"]
     end
@@ -62,7 +62,7 @@ Two AWS CDK TypeScript stacks (`aws-cdk-lib ^2.177.0`) provisioned in **`ap-sout
 |---|---|---|---|
 | **ToolVinesBackendStack** | DynamoDB `tv-ai-state` | Single-table store (`pk` STRING, `PAY_PER_REQUEST`, TTL `expiresAt`, `RemovalPolicy.RETAIN`, **PITR enabled**) | [backend-stack.ts](infra/lib/backend-stack.ts) |
 | **ToolVinesBackendStack** | Bedrock Guardrail `tv-prod-guardrail` | Content safety (`HATE`, `VIOLENCE`, `SEXUAL` HIGH; `INSULTS`, `MISCONDUCT` MEDIUM; `PROMPT_ATTACK` HIGH input) + immutable Version | [backend-stack.ts](infra/lib/backend-stack.ts) |
-| **ToolVinesBackendStack** | Lambda Function `tv-api` | `NODEJS_22_X`, `ARM_64`, `1024 MB`, `60s` timeout, no reserved concurrency by default (set `TV_API_RESERVED_CONCURRENCY` only below the account quota minus 10; Lambda rejects the deploy otherwise), Lambda Function URL (`AuthType.NONE`, `RESPONSE_STREAM`), Log Group retention `1 month` | [backend-stack.ts](infra/lib/backend-stack.ts) |
+| **ToolVinesBackendStack** | Lambda Function `tv-api` | `NODEJS_24_X`, `ARM_64`, `1024 MB`, `60s` timeout, no reserved concurrency by default (set `TV_API_RESERVED_CONCURRENCY` only below the account quota minus 10; Lambda rejects the deploy otherwise), Lambda Function URL (`AuthType.NONE`, `RESPONSE_STREAM`), Log Group retention `1 month` | [backend-stack.ts](infra/lib/backend-stack.ts) |
 | **ToolVinesBackendStack** | CloudWatch Alarms | `tv-api-errors-high` (`>5/5m`), `tv-api-throttles` (`>0/5m`), `tv-api-duration-p95-high` (`>15s` for 2×5m), `tv-ai-state-throttles` (Read+Write `>0/5m`) → SNS `tv-ops-alerts` | [backend-stack.ts](infra/lib/backend-stack.ts) |
 | **ToolVinesBackendStack** | SNS Topic `tv-ops-alerts` | Email subscription (`admin@neelstack.com`) for bug reports, feature requests, and actionable server/API errors | [backend-stack.ts](infra/lib/backend-stack.ts) |
 | **ToolVinesBackendStack** | SSM Parameters | Stores config & secrets under `/toolvines/prod/origin-verify-secret`, `/toolvines/prod/admin-analytics-secret`, `/toolvines/prod/dynamodb-ai-table`, `/toolvines/prod/bedrock-guardrail-id`, `/toolvines/prod/api-function-url`, `/toolvines/prod/ops-alerts-topic-arn` | [backend-stack.ts](infra/lib/backend-stack.ts), [deploy-aws.mjs](scripts/deploy-aws.mjs) |
@@ -192,7 +192,7 @@ For architectural review, here are the deliberate trade-offs in the current setu
 
 1. **Live Blog Caching (Applied — `30s` Edge Cache):** `/blog` and `/blog/*` now use `BlogShortEdgeCachePolicy` (`defaultTtl: 30s`, `maxTtl: 60s`, keyed by `x-tv-viewer-host`) with `public, max-age=0, s-maxage=30, stale-while-revalidate=120`, and `/sitemaps/blog` caches for `5m`—keeping edits near-instant while protecting Lambda during viral spikes.
 2. **Viewer Country Accuracy in First-Party Analytics:** CloudFront's managed `ALL_VIEWER_EXCEPT_HOST_HEADER` does not attach `CloudFront-Viewer-Country` by default, and `OriginRequestHeaderBehavior.all(...)` cannot be used without forwarding the viewer `Host` header (which breaks Lambda Function URLs). `/api/analytics/collect` reads `CloudFront-Viewer-Country` when present and cleanly falls back to browser timezone/locale hints (`Intl.DateTimeFormat` + `navigator.language`).
-3. **DynamoDB Backups & Alarms (Applied):** Point-in-Time Recovery (`PITR`) is now **enabled** on `tv-ai-state`, Lambda `tv-api` defaults to `reservedConcurrentExecutions: 30`, and 4 CloudWatch Alarms (`tv-api-errors-high`, `tv-api-throttles`, `tv-api-duration-p95-high`, `tv-ai-state-throttles`) notify `tv-ops-alerts`.
+3. **DynamoDB Backups & Alarms (Applied):** Point-in-Time Recovery (`PITR`) is now **enabled** on `tv-ai-state`, Lambda `tv-api` reserves no concurrency by default, and 4 CloudWatch Alarms (`tv-api-errors-high`, `tv-api-throttles`, `tv-api-duration-p95-high`, `tv-ai-state-throttles`) notify `tv-ops-alerts`.
 4. **Optional CloudFront WAF (`TV_WAF_WEB_ACL_ARN`):** `ToolVinesEdgeStack` accepts an optional `wafWebAclArn` (`us-east-1` `CLOUDFRONT`-scoped WebACL). You can attach either a dedicated WAF ACL or enable a CloudFront Flat-Rate plan with bundled WAF without changing stack code.
 5. **CSP `'unsafe-inline'` / `'unsafe-eval'`:** Retained in `HtmlSecurityHeaders` for Next inline boot scripts, AdSense, Clarity, and client-side tool compatibility (`Konva`/inline code editors).
 6. **Tech Stack Staging Parity (`dev.toolvines.com`):** Currently production deploys directly from `main`; `pipeline.yml` validates PRs against `dev`/`main` before merge.

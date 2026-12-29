@@ -12,7 +12,6 @@ const PropertyConstructionCalculators = dynamic(() => import('@/components/tools
 const RentVsBuySimulator = dynamic(() => import('@/components/tools/calculators/RentVsBuySimulator'));
 const VehicleEnergyCalculators = dynamic(() => import('@/components/tools/calculators/VehicleEnergyCalculators'));
 const EvVsPetrolSimulator = dynamic(() => import('@/components/tools/calculators/EvVsPetrolSimulator'));
-const LifeTimelineSimulator = dynamic(() => import('@/components/tools/calculators/LifeTimelineSimulator'));
 const EcommerceCreatorCalculators = dynamic(() => import('@/components/tools/calculators/EcommerceCreatorCalculators'));
 
 export const calculatorToolRenderers: ToolRendererMap = {
@@ -39,8 +38,6 @@ export const calculatorToolRenderers: ToolRendererMap = {
   'youtube-money-calculator': (props) => <BusinessCreatorCalculators {...props} />,
   'fuel-cost-calculator': (props) => <BusinessCreatorCalculators {...props} />,
   'cac-ltv-calculator': (props) => <BusinessCreatorCalculators {...props} />,
-  'saas-pricing-calculator': (props) => <BusinessCreatorCalculators {...props} />,
-  'business-valuation-calculator': (props) => <BusinessCreatorCalculators {...props} />,
   'home-loan-emi-calculator': (props) => <PropertyConstructionCalculators {...props} />,
   'property-tax-calculator': (props) => <PropertyConstructionCalculators {...props} />,
   'rent-vs-buy-calculator': (props) => <RentVsBuySimulator {...props} />,
@@ -63,7 +60,6 @@ export const calculatorToolRenderers: ToolRendererMap = {
   'aggregate-calculator': (props) => <PropertyConstructionCalculators {...props} />,
   'solar-panel-calculator': (props) => <VehicleEnergyCalculators {...props} />,
   'battery-backup-calculator': (props) => <VehicleEnergyCalculators {...props} />,
-  'ups-calculator': (props) => <VehicleEnergyCalculators {...props} />,
   'inverter-calculator': (props) => <VehicleEnergyCalculators {...props} />,
   'power-consumption-calculator': (props) => <VehicleEnergyCalculators {...props} />,
   'ev-charging-cost-calculator': (props) => <VehicleEnergyCalculators {...props} />,
@@ -72,7 +68,6 @@ export const calculatorToolRenderers: ToolRendererMap = {
   'bike-loan-calculator': (props) => <VehicleEnergyCalculators {...props} />,
   'vehicle-depreciation-calculator': (props) => <VehicleEnergyCalculators {...props} />,
   'ev-savings-calculator': (props) => <EvVsPetrolSimulator {...props} />,
-  'life-timeline-simulator': (props) => <ClientOnly><LifeTimelineSimulator {...props} /></ClientOnly>,
   'road-trip-planner-calculator': (props) => <VehicleEnergyCalculators {...props} />,
   'car-affordability-calculator': (props) => <VehicleEnergyCalculators {...props} />,
   'amazon-fee-calculator': (props) => <EcommerceCreatorCalculators {...props} />,
@@ -91,8 +86,6 @@ export const calculatorToolRenderers: ToolRendererMap = {
   'instagram-engagement-calculator': (props) => <EcommerceCreatorCalculators {...props} />,
   'tiktok-engagement-calculator': (props) => <EcommerceCreatorCalculators {...props} />,
   'hashtag-generator': (props) => <EcommerceCreatorCalculators {...props} />,
-  'thumbnail-aspect-ratio-calculator': (props) => <EcommerceCreatorCalculators {...props} />,
-  'influencer-rate-calculator': (props) => <EcommerceCreatorCalculators {...props} />,
   'cpm-calculator': (props) => <EcommerceCreatorCalculators {...props} />,
   'ctr-calculator': (props) => <EcommerceCreatorCalculators {...props} />,
   'roas-calculator': (props) => <EcommerceCreatorCalculators {...props} />,
@@ -101,7 +94,6 @@ export const calculatorToolRenderers: ToolRendererMap = {
   'invoice-generator': (props) => <ClientOnly><EcommerceCreatorCalculators {...props} /></ClientOnly>,
   'quote-generator': (props) => <ClientOnly><EcommerceCreatorCalculators {...props} /></ClientOnly>,
   'marks-percentage-calculator': (props) => <EducationCalculators {...props} />,
-  'rank-predictor': (props) => <EducationCalculators {...props} />,
   'protein-intake-calculator': (props) => <HealthFamilyCalculators {...props} />,
   'pregnancy-week-calculator': (props) => <ClientOnly><HealthFamilyCalculators {...props} /></ClientOnly>,
 };

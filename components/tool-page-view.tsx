@@ -54,21 +54,8 @@ function getRelevantTutorials(tool: Tool) {
         });
       }
 
-      // Family/category specific matches
-      if (tool.family === 'image' && post.slug === 'optimizing-client-side-image-resizing') {
-        score += 15;
-      }
-      if (tool.family === 'calculator' && post.slug === 'handling-timezone-shifts-in-age-calculators') {
-        score += 15;
-      }
-      if (tool.family === 'developer' && post.slug === 'raycast-tailwind-search-overlay-ux') {
-        score += 10;
-      }
-
-      // Default boost for general privacy, relevant to all client-side tools
-      if (post.slug === 'privacy-first-browser-based-processing') {
-        score += 5;
-      }
+      // A guide that sends readers to this tool is the best match.
+      if (post.content.includes(`/tools/${tool.id}"`)) score += 40;
 
       return { post, score };
     })
@@ -95,7 +82,7 @@ function DataHandlingCard({ tool, hasAssistant }: { tool: Tool; hasAssistant: bo
       )}
       <Link
         href="/privacy"
-        className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-indigo-700 underline hover:text-indigo-900 dark:text-indigo-300"
+        className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-indigo-700 underline hover:text-indigo-900 dark:text-indigo-300 dark:hover:text-indigo-300"
       >
         Privacy Policy
         <ExternalLink className="h-3 w-3" />
@@ -397,7 +384,7 @@ export function ToolPageView({
   const hasTutorials = tutorials.length > 0;
 
   return (
-    <main data-testid="main-content" data-tv-tool-id={tool.id} className="min-h-screen py-8 sm:py-10">
+    <main data-testid="main-content" data-tv-tool-id={tool.id} className="min-h-screen pb-10 pt-3 sm:pt-5">
       <RecentToolTracker toolId={tool.id} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
@@ -405,16 +392,27 @@ export function ToolPageView({
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(webApplicationSchema) }} />
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <Breadcrumbs items={activeBreadcrumbs} />
+        <div data-tool-chrome className="mb-2 flex min-h-10 items-center justify-between gap-4 sm:mb-3">
+          <div className="hidden min-w-0 md:block">
+            <Breadcrumbs items={activeBreadcrumbs} className="" />
+          </div>
+          {familyMenu ? (
+            <ToolSwitcher currentToolId={tool.id} menu={familyMenu} />
+          ) : (
+            <Link href={`/categories/${tool.categoryId}`} prefetch={false} className="inline-flex min-h-10 items-center gap-1 text-sm font-medium text-slate-600 hover:text-indigo-700 dark:text-slate-400 md:hidden dark:hover:text-indigo-300">
+              <ChevronLeft aria-hidden className="h-4 w-4" />
+              {tool.category}
+            </Link>
+          )}
+        </div>
         <ToolHeroSection
           tool={tool}
           titleOverride={activeTitle}
           descriptionOverride={activeDescription}
         />
 
-        <div className="mt-6 sm:mt-8 space-y-6 sm:space-y-8">
+        <div className="mt-3 space-y-6 sm:mt-4 sm:space-y-8">
           <ErrorBoundary toolId={tool.id}>
-            {familyMenu && <ToolSwitcher currentToolId={tool.id} menu={familyMenu} />}
             <ToolPageInteractive
               tool={toBrowserTool(tool)}
               preset={preset}

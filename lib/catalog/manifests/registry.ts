@@ -16,7 +16,6 @@ import { imageResizerManifest } from '@/lib/catalog/manifests/image-resizer.mani
 import { imageToTextManifest } from '@/lib/catalog/manifests/image-to-text.manifest';
 import { svgToPngManifest } from '@/lib/catalog/manifests/svg-to-png.manifest';
 import { imageUpscalerManifest } from '@/lib/catalog/manifests/image-upscaler.manifest';
-import { screenshotMockupSuiteManifest } from '@/lib/catalog/manifests/screenshot-mockup-suite.manifest';
 import { socialMediaResizerManifest } from '@/lib/catalog/manifests/social-media-resizer.manifest';
 import { instagramResizerManifest } from '@/lib/catalog/manifests/instagram-resizer.manifest';
 import { facebookResizerManifest } from '@/lib/catalog/manifests/facebook-resizer.manifest';
@@ -24,17 +23,13 @@ import { youtubeResizerManifest } from '@/lib/catalog/manifests/youtube-resizer.
 import { linkedinResizerManifest } from '@/lib/catalog/manifests/linkedin-resizer.manifest';
 import { twitterResizerManifest } from '@/lib/catalog/manifests/twitter-resizer.manifest';
 import { imageToPdfManifest } from '@/lib/catalog/manifests/image-to-pdf.manifest';
-import { jsonArrayToolManifest } from '@/lib/catalog/manifests/json-array-tool.manifest';
 import { jsonCompareManifest } from '@/lib/catalog/manifests/json-compare.manifest';
 import { jsonEscapeManifest } from '@/lib/catalog/manifests/json-escape.manifest';
 import { jsonFlattenManifest } from '@/lib/catalog/manifests/json-flatten.manifest';
 import { jsonFormatterManifest } from '@/lib/catalog/manifests/json-formatter.manifest';
-import { jsonKeyExtractorManifest } from '@/lib/catalog/manifests/json-key-extractor.manifest';
 import { jsonMergeManifest } from '@/lib/catalog/manifests/json-merge.manifest';
 import { jsonMinifierManifest } from '@/lib/catalog/manifests/json-minifier.manifest';
-import { jsonPatchGeneratorManifest } from '@/lib/catalog/manifests/json-patch-generator.manifest';
 import { jsonSchemaGeneratorManifest } from '@/lib/catalog/manifests/json-schema-generator.manifest';
-import { jsonSearchManifest } from '@/lib/catalog/manifests/json-search.manifest';
 import { jsonToCsharpManifest } from '@/lib/catalog/manifests/json-to-csharp.manifest';
 import { jsonToCsvManifest } from '@/lib/catalog/manifests/json-to-csv.manifest';
 import { jsonToExcelManifest } from '@/lib/catalog/manifests/json-to-excel.manifest';
@@ -74,15 +69,12 @@ import { hmacGeneratorManifest } from '@/lib/catalog/manifests/hmac-generator.ma
 import { worldClockManifest } from '@/lib/catalog/manifests/world-clock.manifest';
 import { meetingTimezoneCoordinatorManifest } from '@/lib/catalog/manifests/meeting-timezone-coordinator.manifest';
 import { unixTimestampConverterManifest } from '@/lib/catalog/manifests/unix-timestamp-converter.manifest';
-import { batchTimestampConverterManifest } from '@/lib/catalog/manifests/batch-timestamp-converter.manifest';
 import { businessDaysCalculatorManifest } from '@/lib/catalog/manifests/business-days-calculator.manifest';
 import { daysCountdownTimerManifest } from '@/lib/catalog/manifests/days-countdown-timer.manifest';
 import { timeDurationCalculatorManifest } from '@/lib/catalog/manifests/time-duration-calculator.manifest';
 import { militaryTimeConverterManifest } from '@/lib/catalog/manifests/military-time-converter.manifest';
-import { leapYearCheckerManifest } from '@/lib/catalog/manifests/leap-year-checker.manifest';
 import { weekNumberFinderManifest } from '@/lib/catalog/manifests/week-number-finder.manifest';
 import { timecardCalculatorManifest } from '@/lib/catalog/manifests/timecard-calculator.manifest';
-import { flightJetlagOptimizerManifest } from '@/lib/catalog/manifests/flight-jetlag-optimizer.manifest';
 import { hijriGregorianConverterManifest } from '@/lib/catalog/manifests/hijri-gregorian-converter.manifest';
 import { decimalTimeConverterManifest } from '@/lib/catalog/manifests/decimal-time-converter.manifest';
 import { landUnitConverterManifest } from '@/lib/catalog/manifests/land-unit-converter.manifest';
@@ -123,8 +115,6 @@ import { attendanceCalculatorManifest } from '@/lib/catalog/manifests/attendance
 import { youtubeMoneyCalculatorManifest } from '@/lib/catalog/manifests/youtube-money-calculator.manifest';
 import { fuelCostCalculatorManifest } from '@/lib/catalog/manifests/fuel-cost-calculator.manifest';
 import { cacLtvCalculatorManifest } from '@/lib/catalog/manifests/cac-ltv-calculator.manifest';
-import { saasPricingCalculatorManifest } from '@/lib/catalog/manifests/saas-pricing-calculator.manifest';
-import { businessValuationCalculatorManifest } from '@/lib/catalog/manifests/business-valuation-calculator.manifest';
 import { lengthConverterManifest } from '@/lib/catalog/manifests/length-converter.manifest';
 import { weightConverterManifest } from '@/lib/catalog/manifests/weight-converter.manifest';
 import { volumeConverterManifest } from '@/lib/catalog/manifests/volume-converter.manifest';
@@ -143,7 +133,6 @@ import { currencyConverterManifest } from '@/lib/catalog/manifests/currency-conv
 import { caseConverterManifest } from '@/lib/catalog/manifests/case-converter.manifest';
 import { removeDuplicateLinesManifest } from '@/lib/catalog/manifests/remove-duplicate-lines.manifest';
 import { textSorterManifest } from '@/lib/catalog/manifests/text-sorter.manifest';
-import { textReverserManifest } from '@/lib/catalog/manifests/text-reverser.manifest';
 import { slugGeneratorManifest } from '@/lib/catalog/manifests/slug-generator.manifest';
 import { characterCounterManifest } from '@/lib/catalog/manifests/character-counter.manifest';
 import { textDiffCheckerManifest } from '@/lib/catalog/manifests/text-diff-checker.manifest';
@@ -171,7 +160,6 @@ import { xmlFormatterManifest } from '@/lib/catalog/manifests/xml-formatter.mani
 import { xmlValidatorManifest } from '@/lib/catalog/manifests/xml-validator.manifest';
 import { yamlValidatorManifest } from '@/lib/catalog/manifests/yaml-validator.manifest';
 import { csvViewerManifest } from '@/lib/catalog/manifests/csv-viewer.manifest';
-import { csvFormatterManifest } from '@/lib/catalog/manifests/csv-formatter.manifest';
 import { curlGeneratorManifest } from '@/lib/catalog/manifests/curl-generator.manifest';
 import { apiRequestBuilderManifest } from '@/lib/catalog/manifests/api-request-builder.manifest';
 import { httpHeaderParserManifest } from '@/lib/catalog/manifests/http-header-parser.manifest';
@@ -181,15 +169,13 @@ import { colorContrastCheckerManifest } from '@/lib/catalog/manifests/color-cont
 import { cssBoxShadowGeneratorManifest } from '@/lib/catalog/manifests/css-box-shadow-generator.manifest';
 import { cssGradientGeneratorManifest } from '@/lib/catalog/manifests/css-gradient-generator.manifest';
 import { glassmorphismGeneratorManifest } from '@/lib/catalog/manifests/glassmorphism-generator.manifest';
-import { neumorphismGeneratorManifest } from '@/lib/catalog/manifests/neumorphism-generator.manifest';
 import { flexboxPlaygroundManifest } from '@/lib/catalog/manifests/flexbox-playground.manifest';
 import { cssGridGeneratorManifest } from '@/lib/catalog/manifests/css-grid-generator.manifest';
 import { svgBlobGeneratorManifest } from '@/lib/catalog/manifests/svg-blob-generator.manifest';
 import { svgWaveGeneratorManifest } from '@/lib/catalog/manifests/svg-wave-generator.manifest';
-import { cssAnimationGeneratorManifest } from '@/lib/catalog/manifests/css-animation-generator.manifest';
-import { cssButtonGeneratorManifest } from '@/lib/catalog/manifests/css-button-generator.manifest';
 import { imageCropperManifest } from '@/lib/catalog/manifests/image-cropper.manifest';
 import { imageRotatorManifest } from '@/lib/catalog/manifests/image-rotator.manifest';
+import { annotateImageManifest } from '@/lib/catalog/manifests/annotate-image.manifest';
 import { imageWatermarkToolManifest } from '@/lib/catalog/manifests/image-watermark-tool.manifest';
 import { imageBackgroundRemoverManifest } from '@/lib/catalog/manifests/image-background-remover.manifest';
 import { imageMetadataViewerManifest } from '@/lib/catalog/manifests/image-metadata-viewer.manifest';
@@ -209,9 +195,7 @@ import { pdfPageNumberingManifest } from '@/lib/catalog/manifests/pdf-page-numbe
 import { pdfMetadataViewerManifest } from '@/lib/catalog/manifests/pdf-metadata-viewer.manifest';
 import { pdfOcrToolManifest } from '@/lib/catalog/manifests/pdf-ocr-tool.manifest';
 import { pdfSignerManifest } from '@/lib/catalog/manifests/pdf-signer.manifest';
-import { commitMessageGeneratorManifest } from '@/lib/catalog/manifests/commit-message-generator.manifest';
 import { readmeGeneratorManifest } from '@/lib/catalog/manifests/readme-generator.manifest';
-import { userStoryGeneratorManifest } from '@/lib/catalog/manifests/user-story-generator.manifest';
 import { sqlQueryGeneratorManifest } from '@/lib/catalog/manifests/sql-query-generator.manifest';
 import { bashCommandGeneratorManifest } from '@/lib/catalog/manifests/bash-command-generator.manifest';
 import { excelFormulaGeneratorManifest } from '@/lib/catalog/manifests/excel-formula-generator.manifest';
@@ -222,8 +206,6 @@ import { promptGeneratorManifest } from '@/lib/catalog/manifests/prompt-generato
 import { aiEmailWriterManifest } from '@/lib/catalog/manifests/ai-email-writer.manifest';
 import { aiCoverLetterGeneratorManifest } from '@/lib/catalog/manifests/ai-cover-letter-generator.manifest';
 import { aiJobDescriptionGeneratorManifest } from '@/lib/catalog/manifests/ai-job-description-generator.manifest';
-import { aiSopGeneratorManifest } from '@/lib/catalog/manifests/ai-sop-generator.manifest';
-import { aiDocumentationGeneratorManifest } from '@/lib/catalog/manifests/ai-documentation-generator.manifest';
 import { homeLoanEmiCalculatorManifest } from '@/lib/catalog/manifests/home-loan-emi-calculator.manifest';
 import { propertyTaxCalculatorManifest } from '@/lib/catalog/manifests/property-tax-calculator.manifest';
 import { rentVsBuyCalculatorManifest } from '@/lib/catalog/manifests/rent-vs-buy-calculator.manifest';
@@ -246,7 +228,6 @@ import { plasterCalculatorManifest } from '@/lib/catalog/manifests/plaster-calcu
 import { aggregateCalculatorManifest } from '@/lib/catalog/manifests/aggregate-calculator.manifest';
 import { solarPanelCalculatorManifest } from '@/lib/catalog/manifests/solar-panel-calculator.manifest';
 import { batteryBackupCalculatorManifest } from '@/lib/catalog/manifests/battery-backup-calculator.manifest';
-import { upsCalculatorManifest } from '@/lib/catalog/manifests/ups-calculator.manifest';
 import { inverterCalculatorManifest } from '@/lib/catalog/manifests/inverter-calculator.manifest';
 import { powerConsumptionCalculatorManifest } from '@/lib/catalog/manifests/power-consumption-calculator.manifest';
 import { evChargingCostCalculatorManifest } from '@/lib/catalog/manifests/ev-charging-cost-calculator.manifest';
@@ -273,8 +254,6 @@ import { youtubeTitleGeneratorManifest } from '@/lib/catalog/manifests/youtube-t
 import { instagramEngagementCalculatorManifest } from '@/lib/catalog/manifests/instagram-engagement-calculator.manifest';
 import { tiktokEngagementCalculatorManifest } from '@/lib/catalog/manifests/tiktok-engagement-calculator.manifest';
 import { hashtagGeneratorManifest } from '@/lib/catalog/manifests/hashtag-generator.manifest';
-import { thumbnailAspectRatioCalculatorManifest } from '@/lib/catalog/manifests/thumbnail-aspect-ratio-calculator.manifest';
-import { influencerRateCalculatorManifest } from '@/lib/catalog/manifests/influencer-rate-calculator.manifest';
 import { cpmCalculatorManifest } from '@/lib/catalog/manifests/cpm-calculator.manifest';
 import { ctrCalculatorManifest } from '@/lib/catalog/manifests/ctr-calculator.manifest';
 import { roasCalculatorManifest } from '@/lib/catalog/manifests/roas-calculator.manifest';
@@ -283,12 +262,9 @@ import { profitForecastCalculatorManifest } from '@/lib/catalog/manifests/profit
 import { invoiceGeneratorManifest } from '@/lib/catalog/manifests/invoice-generator.manifest';
 import { quoteGeneratorManifest } from '@/lib/catalog/manifests/quote-generator.manifest';
 import { marksPercentageCalculatorManifest } from '@/lib/catalog/manifests/marks-percentage-calculator.manifest';
-import { rankPredictorManifest } from '@/lib/catalog/manifests/rank-predictor.manifest';
 import { proteinIntakeCalculatorManifest } from '@/lib/catalog/manifests/protein-intake-calculator.manifest';
 import { pregnancyWeekCalculatorManifest } from '@/lib/catalog/manifests/pregnancy-week-calculator.manifest';
 import { satelliteTrackerManifest } from '@/lib/catalog/manifests/satellite-tracker.manifest';
-import { lifeTimelineSimulatorManifest } from '@/lib/catalog/manifests/life-timeline-simulator.manifest';
-import { randomCuriosityGeneratorManifest } from '@/lib/catalog/manifests/random-curiosity-generator.manifest';
 import { howInternetWorksManifest } from '@/lib/catalog/manifests/how-internet-works.manifest';
 import { howHttpsWorksManifest } from '@/lib/catalog/manifests/how-https-works.manifest';
 import { howGpsWorksManifest } from '@/lib/catalog/manifests/how-gps-works.manifest';
@@ -296,23 +272,12 @@ import { howUpiWorksManifest } from '@/lib/catalog/manifests/how-upi-works.manif
 import { howCloudComputingWorksManifest } from '@/lib/catalog/manifests/how-cloud-computing-works.manifest';
 import { howBanksCreateMoneyManifest } from '@/lib/catalog/manifests/how-banks-create-money.manifest';
 import { birthdayUniverseExplorerManifest } from '@/lib/catalog/manifests/birthday-universe-explorer.manifest';
-import { skyAtYourBirthManifest } from '@/lib/catalog/manifests/sky-at-your-birth.manifest';
 import { solarSystemExplorerManifest } from '@/lib/catalog/manifests/solar-system-explorer.manifest';
-import { rocketLaunchSimulatorManifest } from '@/lib/catalog/manifests/rocket-launch-simulator.manifest';
 import { earthDayNightSimulatorManifest } from '@/lib/catalog/manifests/earth-day-night-simulator.manifest';
 import { antipodeFinderManifest } from '@/lib/catalog/manifests/antipode-finder.manifest';
 import { worldPopulationSimulatorManifest } from '@/lib/catalog/manifests/world-population-simulator.manifest';
 import { countryStatsManifest } from '@/lib/catalog/manifests/country-stats.manifest';
-import {
-  whatIfEarthStoppedSpinningManifest,
-  whatIfMoonDisappearedManifest,
-  whatIfGravityDoubledManifest,
-  whatIfEarthWasTwiceBiggerManifest,
-  whatIfHumansLived200YearsManifest,
-  whatIfDinosaursNeverWentExtinctManifest
-} from '@/lib/catalog/manifests/what-if-scenarios.manifest';
-import { humanBodyExplorerManifest } from '@/lib/catalog/manifests/human-body-explorer.manifest';
-import { earthHistoryTimelineManifest } from '@/lib/catalog/manifests/earth-history-timeline.manifest';
+import { pdfViewerManifest } from '@/lib/catalog/manifests/pdf-viewer.manifest';
 import { validateManifestRegistryOrThrow } from '@/lib/catalog/schemas';
 
 const defaultManifest: ToolManifest = {
@@ -350,17 +315,13 @@ const manifests: ToolManifest[] = [
   linkedinResizerManifest,
   twitterResizerManifest,
   imageToPdfManifest,
-  jsonArrayToolManifest,
   jsonCompareManifest,
   jsonEscapeManifest,
   jsonFlattenManifest,
   jsonFormatterManifest,
-  jsonKeyExtractorManifest,
   jsonMergeManifest,
   jsonMinifierManifest,
-  jsonPatchGeneratorManifest,
   jsonSchemaGeneratorManifest,
-  jsonSearchManifest,
   jsonToCsharpManifest,
   jsonToCsvManifest,
   jsonToExcelManifest,
@@ -396,15 +357,12 @@ const manifests: ToolManifest[] = [
   worldClockManifest,
   meetingTimezoneCoordinatorManifest,
   unixTimestampConverterManifest,
-  batchTimestampConverterManifest,
   businessDaysCalculatorManifest,
   daysCountdownTimerManifest,
   timeDurationCalculatorManifest,
   militaryTimeConverterManifest,
-  leapYearCheckerManifest,
   weekNumberFinderManifest,
   timecardCalculatorManifest,
-  flightJetlagOptimizerManifest,
   hijriGregorianConverterManifest,
   decimalTimeConverterManifest,
   landUnitConverterManifest,
@@ -445,8 +403,6 @@ const manifests: ToolManifest[] = [
   youtubeMoneyCalculatorManifest,
   fuelCostCalculatorManifest,
   cacLtvCalculatorManifest,
-  saasPricingCalculatorManifest,
-  businessValuationCalculatorManifest,
   lengthConverterManifest,
   weightConverterManifest,
   volumeConverterManifest,
@@ -465,7 +421,6 @@ const manifests: ToolManifest[] = [
   caseConverterManifest,
   removeDuplicateLinesManifest,
   textSorterManifest,
-  textReverserManifest,
   slugGeneratorManifest,
   characterCounterManifest,
   textDiffCheckerManifest,
@@ -493,7 +448,6 @@ const manifests: ToolManifest[] = [
   xmlValidatorManifest,
   yamlValidatorManifest,
   csvViewerManifest,
-  csvFormatterManifest,
   curlGeneratorManifest,
   apiRequestBuilderManifest,
   httpHeaderParserManifest,
@@ -503,15 +457,13 @@ const manifests: ToolManifest[] = [
   cssBoxShadowGeneratorManifest,
   cssGradientGeneratorManifest,
   glassmorphismGeneratorManifest,
-  neumorphismGeneratorManifest,
   flexboxPlaygroundManifest,
   cssGridGeneratorManifest,
   svgBlobGeneratorManifest,
   svgWaveGeneratorManifest,
-  cssAnimationGeneratorManifest,
-  cssButtonGeneratorManifest,
   imageCropperManifest,
   imageRotatorManifest,
+  annotateImageManifest,
   imageWatermarkToolManifest,
   imageBackgroundRemoverManifest,
   imageMetadataViewerManifest,
@@ -531,9 +483,7 @@ const manifests: ToolManifest[] = [
   pdfMetadataViewerManifest,
   pdfOcrToolManifest,
   pdfSignerManifest,
-  commitMessageGeneratorManifest,
   readmeGeneratorManifest,
-  userStoryGeneratorManifest,
   sqlQueryGeneratorManifest,
   bashCommandGeneratorManifest,
   excelFormulaGeneratorManifest,
@@ -544,8 +494,6 @@ const manifests: ToolManifest[] = [
   aiEmailWriterManifest,
   aiCoverLetterGeneratorManifest,
   aiJobDescriptionGeneratorManifest,
-  aiSopGeneratorManifest,
-  aiDocumentationGeneratorManifest,
   homeLoanEmiCalculatorManifest,
   propertyTaxCalculatorManifest,
   rentVsBuyCalculatorManifest,
@@ -568,7 +516,6 @@ const manifests: ToolManifest[] = [
   aggregateCalculatorManifest,
   solarPanelCalculatorManifest,
   batteryBackupCalculatorManifest,
-  upsCalculatorManifest,
   inverterCalculatorManifest,
   powerConsumptionCalculatorManifest,
   evChargingCostCalculatorManifest,
@@ -595,8 +542,6 @@ const manifests: ToolManifest[] = [
   instagramEngagementCalculatorManifest,
   tiktokEngagementCalculatorManifest,
   hashtagGeneratorManifest,
-  thumbnailAspectRatioCalculatorManifest,
-  influencerRateCalculatorManifest,
   cpmCalculatorManifest,
   ctrCalculatorManifest,
   roasCalculatorManifest,
@@ -605,12 +550,9 @@ const manifests: ToolManifest[] = [
   invoiceGeneratorManifest,
   quoteGeneratorManifest,
   marksPercentageCalculatorManifest,
-  rankPredictorManifest,
   proteinIntakeCalculatorManifest,
   pregnancyWeekCalculatorManifest,
   satelliteTrackerManifest,
-  lifeTimelineSimulatorManifest,
-  randomCuriosityGeneratorManifest,
   howInternetWorksManifest,
   howHttpsWorksManifest,
   howGpsWorksManifest,
@@ -618,22 +560,11 @@ const manifests: ToolManifest[] = [
   howCloudComputingWorksManifest,
   howBanksCreateMoneyManifest,
   birthdayUniverseExplorerManifest,
-  skyAtYourBirthManifest,
   solarSystemExplorerManifest,
-  rocketLaunchSimulatorManifest,
   earthDayNightSimulatorManifest,
   antipodeFinderManifest,
   worldPopulationSimulatorManifest,
   countryStatsManifest,
-  whatIfEarthStoppedSpinningManifest,
-  whatIfMoonDisappearedManifest,
-  whatIfGravityDoubledManifest,
-  whatIfEarthWasTwiceBiggerManifest,
-  whatIfHumansLived200YearsManifest,
-  whatIfDinosaursNeverWentExtinctManifest,
-  humanBodyExplorerManifest,
-  earthHistoryTimelineManifest,
-  screenshotMockupSuiteManifest,
   wordDocumentViewerManifest,
   imageDiffViewerManifest,
   aesEncryptionDecryptionManifest,
@@ -641,6 +572,7 @@ const manifests: ToolManifest[] = [
   imageToTextManifest,
   svgToPngManifest,
   imageUpscalerManifest,
+  pdfViewerManifest,
 ];
 validateManifestRegistryOrThrow(manifests);
 

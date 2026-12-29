@@ -2,7 +2,7 @@ name: ToolVines Mobile (Android candidate)
 on:
   pull_request:
     branches: [dev, main]
-    paths: ['apps/mobile/**', 'lib/image-processing/**', 'lib/local-work/**', '.github/workflows/toolvines-mobile.yml']
+    paths: ['apps/mobile/**', 'lib/image-processing/**', 'lib/local-work/**', 'lib/document/**', 'lib/pdf/**', '.github/workflows/toolvines-mobile.yml']
   push:
     branches: ['feat/mobile-android-*']
   workflow_dispatch:

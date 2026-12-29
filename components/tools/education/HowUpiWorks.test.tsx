@@ -1,7 +1,7 @@
 import { defineToolTests } from '@/test-utils/tool-test-factory';
-import HowUpiWorks from './HowUpiWorks';
+import HowItWorks from './HowItWorks';
 
 defineToolTests({
-  Component: HowUpiWorks,
+  Component: () => <HowItWorks id="how-upi-works" />,
   toolId: 'how-upi-works',
 });

@@ -6,7 +6,7 @@
  */
 import { Writable } from 'node:stream';
 import { renderToPipeableStream } from 'react-dom/server';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, describe, it, vi } from 'vitest';
 import { toolRenderers } from '@/components/tools/registry';
 import { tools as catalog } from '@/lib/catalog';
 

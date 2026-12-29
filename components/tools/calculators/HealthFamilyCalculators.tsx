@@ -320,14 +320,14 @@ export default function HealthFamilyCalculators({ tool }: ToolRendererProps) {
         {/* Left Inputs Panel */}
         <div className="lg:col-span-6 space-y-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
           <div className="flex justify-between items-center border-b border-slate-100 dark:border-slate-800 pb-3">
-            <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100 uppercase tracking-wider">Configure Inputs</h3>
+            <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100 uppercase tracking-wider">Your details</h3>
             {!isDateOnlyTab && (
               <div className="flex bg-slate-100 dark:bg-slate-800 p-0.5 rounded-lg text-xs font-semibold">
                 <button
                   type="button"
                   onClick={() => handleUnitChange('metric')}
                   className={`px-2 py-1 rounded-md cursor-pointer ${
-                    unitSystem === 'metric' ? 'bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-300 shadow-xs' : 'text-slate-500'
+                    unitSystem === 'metric' ? 'bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-300 shadow-xs' : 'text-slate-500 dark:text-slate-400'
                   }`}
                 >
                   Metric
@@ -336,7 +336,7 @@ export default function HealthFamilyCalculators({ tool }: ToolRendererProps) {
                   type="button"
                   onClick={() => handleUnitChange('imperial')}
                   className={`px-2 py-1 rounded-md cursor-pointer ${
-                    unitSystem === 'imperial' ? 'bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-300 shadow-xs' : 'text-slate-500'
+                    unitSystem === 'imperial' ? 'bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-300 shadow-xs' : 'text-slate-500 dark:text-slate-400'
                   }`}
                 >
                   Imperial
@@ -381,14 +381,14 @@ export default function HealthFamilyCalculators({ tool }: ToolRendererProps) {
               {/* Gender (Hidden on Water & Protein where not clinically primary) */}
               {!isWaterTab && !isProteinTab && (
                 <div>
-                  <span className="text-xs font-semibold text-slate-500 block mb-1.5">Gender</span>
+                  <span className="text-xs font-semibold text-slate-500 block mb-1.5 dark:text-slate-400">Gender</span>
                   <div className="flex gap-4">
                     <label htmlFor="gender-male" className="flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-200 cursor-pointer">
-                      <input id="gender-male" type="radio" name="gender" checked={gender === 'male'} onChange={() => setGender('male')} className="text-indigo-600" />
+                      <input id="gender-male" type="radio" name="gender" checked={gender === 'male'} onChange={() => setGender('male')} className="text-indigo-600 dark:text-indigo-400" />
                       Male
                     </label>
                     <label htmlFor="gender-female" className="flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-200 cursor-pointer">
-                      <input id="gender-female" type="radio" name="gender" checked={gender === 'female'} onChange={() => setGender('female')} className="text-indigo-600" />
+                      <input id="gender-female" type="radio" name="gender" checked={gender === 'female'} onChange={() => setGender('female')} className="text-indigo-600 dark:text-indigo-400" />
                       Female
                     </label>
                   </div>
@@ -436,8 +436,8 @@ export default function HealthFamilyCalculators({ tool }: ToolRendererProps) {
           {isProteinTab && (
             <div className="space-y-4">
               <div>
-                <label htmlFor="protein-goal-select" className="text-xs font-semibold text-slate-500 block mb-1.5">
-                  Fitness & Physique Goal
+                <label htmlFor="protein-goal-select" className="text-xs font-semibold text-slate-500 block mb-1.5 dark:text-slate-400">
+                  Your goal
                 </label>
                 <select
                   id="protein-goal-select"
@@ -452,7 +452,7 @@ export default function HealthFamilyCalculators({ tool }: ToolRendererProps) {
               </div>
               <div>
                 <div className="flex justify-between text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
-                  <label htmlFor="protein-meals-select">Daily Meals Split</label>
+                  <label htmlFor="protein-meals-select">Meals a day</label>
                   <span>{mealsPerDay} meals / day</span>
                 </div>
                 <select id="protein-meals-select" value={mealsPerDay} onChange={(e) => setMealsPerDay(Number(e.target.value))} className="tv-input">
@@ -468,7 +468,7 @@ export default function HealthFamilyCalculators({ tool }: ToolRendererProps) {
                 </label>
                 {useLeanMass && (
                   <div>
-                    <label htmlFor="protein-bf-input" className="block text-xs font-semibold text-slate-500 mb-1">Estimated Body Fat (%)</label>
+                    <label htmlFor="protein-bf-input" className="block text-xs font-semibold text-slate-500 mb-1 dark:text-slate-400">Estimated Body Fat (%)</label>
                     <input id="protein-bf-input" type="number" min={3} max={60} value={bodyFatInputPct} onChange={(e) => setBodyFatInputPct(Number(e.target.value))} className="tv-input" />
                   </div>
                 )}
@@ -479,7 +479,7 @@ export default function HealthFamilyCalculators({ tool }: ToolRendererProps) {
           {/* Calorie activity */}
           {activeTab === 'calorie' && (
             <div>
-              <label className="text-xs font-semibold text-slate-500 block mb-1.5" htmlFor="activity-select">Activity Level</label>
+              <label className="text-xs font-semibold text-slate-500 block mb-1.5 dark:text-slate-400" htmlFor="activity-select">Activity Level</label>
               <select id="activity-select" value={activity} onChange={(e) => setActivity(Number(e.target.value))} className="tv-input">
                 <option value="1.2">Sedentary (Little to no exercise)</option>
                 <option value="1.375">Lightly Active (1–3 days/week)</option>
@@ -525,8 +525,8 @@ export default function HealthFamilyCalculators({ tool }: ToolRendererProps) {
             <div className="space-y-4">
               {(activeTab === 'pregnancy-due-date' || activeTab === 'pregnancy-week') && (
                 <div>
-                  <label htmlFor="preg-method-select" className="text-xs font-semibold text-slate-500 block mb-1.5">
-                    Calculation Reference Method
+                  <label htmlFor="preg-method-select" className="text-xs font-semibold text-slate-500 block mb-1.5 dark:text-slate-400">
+                    Count from
                   </label>
                   <select
                     id="preg-method-select"
@@ -557,7 +557,7 @@ export default function HealthFamilyCalculators({ tool }: ToolRendererProps) {
                 <div>
                   <div className="flex justify-between text-xs font-semibold text-slate-600 dark:text-slate-300">
                     <label htmlFor="cycle-len-slider">Average Cycle Length (Days)</label>
-                    <span className="text-indigo-600 font-bold">{cycleLength} Days</span>
+                    <span className="text-indigo-600 font-bold dark:text-indigo-400">{cycleLength} Days</span>
                   </div>
                   <input id="cycle-len-slider" type="range" min="20" max="45" value={cycleLength} onChange={(e) => setCycleLength(Number(e.target.value))} className="w-full mt-2 accent-indigo-600" />
                 </div>
@@ -565,8 +565,8 @@ export default function HealthFamilyCalculators({ tool }: ToolRendererProps) {
               {activeTab === 'ovulation' && (
                 <div>
                   <div className="flex justify-between text-xs font-semibold text-slate-600 dark:text-slate-300">
-                    <label htmlFor="luteal-slider">Luteal Phase Duration (Days)</label>
-                    <span className="text-indigo-600 font-bold">{lutealPhase} Days</span>
+                    <label htmlFor="luteal-slider">Days from ovulation to next period</label>
+                    <span className="text-indigo-600 font-bold dark:text-indigo-400">{lutealPhase} Days</span>
                   </div>
                   <input id="luteal-slider" type="range" min="10" max="20" value={lutealPhase} onChange={(e) => setLutealPhase(Number(e.target.value))} className="w-full mt-2 accent-indigo-600" />
                 </div>
@@ -580,12 +580,12 @@ export default function HealthFamilyCalculators({ tool }: ToolRendererProps) {
               <div>
                 <div className="flex justify-between text-xs font-semibold text-slate-600 dark:text-slate-300">
                   <label htmlFor="water-ex-slider">Daily Exercise Time (Minutes)</label>
-                  <span className="text-indigo-600 font-bold">{exerciseTime} Mins</span>
+                  <span className="text-indigo-600 font-bold dark:text-indigo-400">{exerciseTime} Mins</span>
                 </div>
                 <input id="water-ex-slider" type="range" min="0" max="180" step="5" value={exerciseTime} onChange={(e) => setExerciseTime(Number(e.target.value))} className="w-full mt-2 accent-indigo-600" />
               </div>
               <div>
-                <label className="text-xs font-semibold text-slate-500 block mb-1.5" htmlFor="climate-select">Climate Type</label>
+                <label className="text-xs font-semibold text-slate-500 block mb-1.5 dark:text-slate-400" htmlFor="climate-select">Climate Type</label>
                 <select id="climate-select" value={climate} onChange={(e) => setClimate(e.target.value as 'cold' | 'temperate' | 'hot')} className="tv-input">
                   <option value="cold">Cold Climate</option>
                   <option value="temperate">Temperate Climate</option>
@@ -598,16 +598,16 @@ export default function HealthFamilyCalculators({ tool }: ToolRendererProps) {
 
         {/* Right Output Panel */}
         <div className="lg:col-span-6 space-y-6">
-          <div className="rounded-2xl border border-indigo-100 dark:border-indigo-900/60 bg-gradient-to-br from-indigo-50 to-violet-50 dark:from-slate-900 dark:to-indigo-950/30 p-6 shadow-xs">
+          <div className="rounded-2xl border border-indigo-100 dark:border-indigo-900/60 bg-gradient-to-br from-indigo-50 to-indigo-50 dark:from-slate-900 dark:to-indigo-950/30 p-6 shadow-xs">
             {activeTab === 'protein-intake' && (
               <div className="space-y-4">
                 {proteinResults.warning && <StatusBadge type="error">{proteinResults.warning}</StatusBadge>}
                 <div>
-                  <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block">Optimal Daily Protein Target</span>
-                  <span className="text-5xl font-black text-indigo-700 dark:text-indigo-300">
+                  <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest block">Protein you need each day</span>
+                  <span className="text-5xl font-bold text-indigo-700 dark:text-indigo-300">
                     {proteinResults.targetGrams} <span className="text-lg font-medium">g / day</span>
                   </span>
-                  <p className="text-xs text-slate-500 mt-1">
+                  <p className="text-xs text-slate-500 mt-1 dark:text-slate-400">
                     Recommended Range: <strong>{proteinResults.minGrams}–{proteinResults.maxGrams} g/day</strong> ({proteinResults.proteinCalories} kcal · {proteinResults.gramsPerKg} g/kg · {proteinResults.gramsPerLb} g/lb)
                   </p>
                 </div>
@@ -615,21 +615,21 @@ export default function HealthFamilyCalculators({ tool }: ToolRendererProps) {
                 <div className="grid grid-cols-2 gap-3 border-t border-indigo-100 dark:border-slate-800 pt-4 text-xs">
                   <div className="rounded-xl bg-white dark:bg-slate-900 p-3 border border-indigo-100 dark:border-slate-800">
                     <span className="text-[10px] text-slate-400 uppercase font-bold block">Per Meal ({mealsPerDay}×/day)</span>
-                    <span className="text-lg font-black text-emerald-600">{proteinResults.gramsPerMeal} g / meal</span>
+                    <span className="text-lg font-bold text-emerald-600 dark:text-emerald-400">{proteinResults.gramsPerMeal} g / meal</span>
                   </div>
                   <div className="rounded-xl bg-white dark:bg-slate-900 p-3 border border-indigo-100 dark:border-slate-800">
-                    <span className="text-[10px] text-slate-400 uppercase font-bold block">Reference Weight Base</span>
-                    <span className="text-lg font-black text-slate-800 dark:text-slate-100">{proteinResults.effectiveMassKg} kg {useLeanMass ? '(LBM)' : ''}</span>
+                    <span className="text-[10px] text-slate-400 uppercase font-bold block">Weight used</span>
+                    <span className="text-lg font-bold text-slate-800 dark:text-slate-100">{proteinResults.effectiveMassKg} kg {useLeanMass ? '(LBM)' : ''}</span>
                   </div>
                 </div>
 
                 <div className="rounded-xl bg-white dark:bg-slate-900 p-3.5 border border-indigo-100 dark:border-slate-800 text-xs space-y-1.5">
                   <span className="font-bold text-slate-700 dark:text-slate-200 block">Daily Whole-Food Equivalents (~{proteinResults.targetGrams}g):</span>
                   <div className="grid grid-cols-2 gap-1.5 text-[11px] text-slate-600 dark:text-slate-300">
-                    <span>🐔 Chicken Breast: <strong>{proteinResults.foodEquivalents.chickenBreastG} g</strong></span>
-                    <span>🧀 Paneer / Tofu: <strong>{proteinResults.foodEquivalents.paneerOrTofuG} g</strong></span>
-                    <span>🥚 Whole Eggs: <strong>{proteinResults.foodEquivalents.eggs} eggs</strong></span>
-                    <span>🥤 Whey Isolate: <strong>{proteinResults.foodEquivalents.wheyScoops} scoops</strong></span>
+                    <span>Chicken Breast: <strong>{proteinResults.foodEquivalents.chickenBreastG} g</strong></span>
+                    <span>Paneer / Tofu: <strong>{proteinResults.foodEquivalents.paneerOrTofuG} g</strong></span>
+                    <span>Whole Eggs: <strong>{proteinResults.foodEquivalents.eggs} eggs</strong></span>
+                    <span>Whey Isolate: <strong>{proteinResults.foodEquivalents.wheyScoops} scoops</strong></span>
                   </div>
                 </div>
               </div>
@@ -639,15 +639,15 @@ export default function HealthFamilyCalculators({ tool }: ToolRendererProps) {
               <div className="space-y-4">
                 {pregnancyDetails.warning && <StatusBadge type="error">{pregnancyDetails.warning}</StatusBadge>}
                 <div>
-                  <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block">
+                  <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest block">
                     {activeTab === 'pregnancy-week' ? 'Current Gestational Age' : 'Estimated Due Date'}
                   </span>
-                  <span className="text-4xl font-black text-indigo-700 dark:text-indigo-300 block mt-1">
+                  <span className="text-4xl font-bold text-indigo-700 dark:text-indigo-300 block mt-1">
                     {activeTab === 'pregnancy-week'
                       ? `${pregnancyDetails.weeks} Weeks, ${pregnancyDetails.days} Days`
                       : pregnancyDetails.dueDateStr}
                   </span>
-                  <span className="text-xs text-slate-500 mt-1 block">
+                  <span className="text-xs text-slate-500 mt-1 block dark:text-slate-400">
                     Trimester {pregnancyDetails.trimester} · {pregnancyDetails.daysRemaining} Days Remaining · Due {pregnancyDetails.dueDateStr}
                   </span>
                 </div>
@@ -666,14 +666,14 @@ export default function HealthFamilyCalculators({ tool }: ToolRendererProps) {
                 {/* Baby Size & Weekly Development Card */}
                 <div className="rounded-xl bg-white dark:bg-slate-900 p-4 border border-indigo-100 dark:border-slate-800 space-y-2 text-xs">
                   <div className="flex justify-between items-center">
-                    <span className="text-[10px] font-black uppercase text-pink-600 tracking-wider">Week {pregnancyDetails.weeks} Fetal Milestone</span>
+                    <span className="text-[10px] font-bold uppercase text-pink-600 tracking-wider dark:text-pink-400">Week {pregnancyDetails.weeks} Fetal Milestone</span>
                     <span className="px-2 py-0.5 rounded bg-pink-50 dark:bg-pink-950/40 text-pink-700 dark:text-pink-300 font-bold">
                       Size: {pregnancyDetails.milestone.fruit}
                     </span>
                   </div>
                   <div className="grid grid-cols-2 gap-2 text-[11px]">
-                    <span>📏 Est. Length: <strong>{pregnancyDetails.milestone.lengthCm}</strong></span>
-                    <span>⚖️ Est. Weight: <strong>{pregnancyDetails.milestone.weightG}</strong></span>
+                    <span>Est. Length: <strong>{pregnancyDetails.milestone.lengthCm}</strong></span>
+                    <span>Est. Weight: <strong>{pregnancyDetails.milestone.weightG}</strong></span>
                   </div>
                   <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed pt-1">{pregnancyDetails.milestone.highlight}</p>
                 </div>
@@ -683,28 +683,28 @@ export default function HealthFamilyCalculators({ tool }: ToolRendererProps) {
             {activeTab === 'calorie' && (
               <div className="space-y-4">
                 <div>
-                  <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block">Maintenance Energy Needs (TDEE)</span>
-                  <span className="text-5xl font-black text-indigo-700 dark:text-indigo-300">{calorieResults.tdee} <span className="text-lg font-medium">kcal/day</span></span>
+                  <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest block">Calories to keep your weight</span>
+                  <span className="text-5xl font-bold text-indigo-700 dark:text-indigo-300">{calorieResults.tdee} <span className="text-lg font-medium">kcal/day</span></span>
                 </div>
                 <div className="grid grid-cols-2 gap-4 border-t border-indigo-100 dark:border-slate-800 pt-4 text-xs">
-                  <div><span className="block text-slate-500">BMR</span><strong className="text-sm">{calorieResults.bmr} kcal</strong></div>
-                  <div><span className="block text-slate-500">Mild Loss (-250)</span><strong className="text-sm">{calorieResults.mildLoss} kcal</strong></div>
-                  <div><span className="block text-slate-500">Fat Loss (-500)</span><strong className="text-sm">{calorieResults.loss} kcal</strong></div>
-                  <div><span className="block text-slate-500">Muscle Gain (+500)</span><strong className="text-sm">{calorieResults.gain} kcal</strong></div>
+                  <div><span className="block text-slate-500 dark:text-slate-400">BMR</span><strong className="text-sm">{calorieResults.bmr} kcal</strong></div>
+                  <div><span className="block text-slate-500 dark:text-slate-400">Mild Loss (-250)</span><strong className="text-sm">{calorieResults.mildLoss} kcal</strong></div>
+                  <div><span className="block text-slate-500 dark:text-slate-400">Fat Loss (-500)</span><strong className="text-sm">{calorieResults.loss} kcal</strong></div>
+                  <div><span className="block text-slate-500 dark:text-slate-400">Muscle Gain (+500)</span><strong className="text-sm">{calorieResults.gain} kcal</strong></div>
                 </div>
                 <div className="rounded-xl bg-white dark:bg-slate-900 p-3 border border-indigo-100 dark:border-slate-800 text-xs">
-                  <span className="text-[10px] font-bold uppercase text-slate-500 block mb-1.5">Balanced Daily Macro Targets (30P / 40C / 30F)</span>
+                  <span className="text-[10px] font-bold uppercase text-slate-500 block mb-1.5 dark:text-slate-400">Balanced Daily Macro Targets (30P / 40C / 30F)</span>
                   <div className="grid grid-cols-3 gap-2 text-center">
                     <div className="rounded-lg bg-emerald-50 dark:bg-emerald-950/30 p-2">
-                      <span className="text-[10px] text-emerald-700 block">Protein</span>
+                      <span className="text-[10px] text-emerald-700 block dark:text-emerald-300">Protein</span>
                       <strong className="text-sm text-emerald-800 dark:text-emerald-300">{calorieResults.macros.proteinG}g</strong>
                     </div>
                     <div className="rounded-lg bg-indigo-50 dark:bg-indigo-950/30 p-2">
-                      <span className="text-[10px] text-indigo-700 block">Carbs</span>
+                      <span className="text-[10px] text-indigo-700 block dark:text-indigo-300">Carbs</span>
                       <strong className="text-sm text-indigo-800 dark:text-indigo-300">{calorieResults.macros.carbsG}g</strong>
                     </div>
                     <div className="rounded-lg bg-amber-50 dark:bg-amber-950/30 p-2">
-                      <span className="text-[10px] text-amber-700 block">Fats</span>
+                      <span className="text-[10px] text-amber-700 block dark:text-amber-300">Fats</span>
                       <strong className="text-sm text-amber-800 dark:text-amber-300">{calorieResults.macros.fatsG}g</strong>
                     </div>
                   </div>
@@ -715,8 +715,8 @@ export default function HealthFamilyCalculators({ tool }: ToolRendererProps) {
             {activeTab === 'bmr' && (
               <div className="space-y-4">
                 <div>
-                  <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block">Basal Metabolic Rate (Mifflin-St Jeor)</span>
-                  <span className="text-5xl font-black text-indigo-700 dark:text-indigo-300">{bmrResults.mifflin} <span className="text-lg font-medium">kcal/day</span></span>
+                  <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest block">Basal Metabolic Rate (Mifflin-St Jeor)</span>
+                  <span className="text-5xl font-bold text-indigo-700 dark:text-indigo-300">{bmrResults.mifflin} <span className="text-lg font-medium">kcal/day</span></span>
                 </div>
                 <div className="border-t border-indigo-100 dark:border-slate-800 pt-3 space-y-1.5 text-xs">
                   <div className="flex justify-between"><span>Revised Harris-Benedict:</span><strong>{bmrResults.harris} kcal</strong></div>
@@ -728,7 +728,7 @@ export default function HealthFamilyCalculators({ tool }: ToolRendererProps) {
                     ['Very Active (×1.725)', 1.725],
                     ['Athlete / Heavy Work (×1.9)', 1.9],
                   ].map(([lbl, mult]) => (
-                    <div key={lbl as string} className="flex justify-between text-slate-500"><span>{lbl}</span><strong>{Math.round(bmrResults.mifflin * (mult as number))} kcal</strong></div>
+                    <div key={lbl as string} className="flex justify-between text-slate-500 dark:text-slate-400"><span>{lbl}</span><strong>{Math.round(bmrResults.mifflin * (mult as number))} kcal</strong></div>
                   ))}
                 </div>
               </div>
@@ -738,14 +738,14 @@ export default function HealthFamilyCalculators({ tool }: ToolRendererProps) {
               <div className="space-y-4">
                 <div className="flex justify-between items-center">
                   <div>
-                    <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block">Body Fat %</span>
-                    <span className="text-5xl font-black text-indigo-700 dark:text-indigo-300">{bodyFatResults.percentage}%</span>
+                    <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest block">Body Fat %</span>
+                    <span className="text-5xl font-bold text-indigo-700 dark:text-indigo-300">{bodyFatResults.percentage}%</span>
                   </div>
-                  <span className="px-3 py-1.5 rounded-xl bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-black text-xs">{bodyFatResults.category}</span>
+                  <span className="px-3 py-1.5 rounded-xl bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-xs">{bodyFatResults.category}</span>
                 </div>
                 <div className="grid grid-cols-2 gap-3 text-xs border-t border-indigo-100 dark:border-slate-800 pt-3">
-                  <div><span className="block text-slate-500">Lean Mass</span><strong>{bodyFatResults.leanMass} {unitSystem === 'metric' ? 'kg' : 'lbs'}</strong></div>
-                  <div><span className="block text-slate-500">Fat Mass</span><strong>{bodyFatResults.fatMass} {unitSystem === 'metric' ? 'kg' : 'lbs'}</strong></div>
+                  <div><span className="block text-slate-500 dark:text-slate-400">Lean Mass</span><strong>{bodyFatResults.leanMass} {unitSystem === 'metric' ? 'kg' : 'lbs'}</strong></div>
+                  <div><span className="block text-slate-500 dark:text-slate-400">Fat Mass</span><strong>{bodyFatResults.fatMass} {unitSystem === 'metric' ? 'kg' : 'lbs'}</strong></div>
                 </div>
               </div>
             )}
@@ -754,13 +754,13 @@ export default function HealthFamilyCalculators({ tool }: ToolRendererProps) {
               <div className="space-y-4">
                 {idealWeightResults.under5Ft && <StatusBadge type="info">Heights below 5 ft (60 in) clamp Devine/Robinson baselines to the 5 ft minimum.</StatusBadge>}
                 <div>
-                  <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block">Ideal Body Weight (Devine)</span>
-                  <span className="text-5xl font-black text-indigo-700 dark:text-indigo-300">{idealWeightResults.devine} <span className="text-lg font-medium">{idealWeightResults.unit}</span></span>
+                  <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest block">Ideal Body Weight (Devine)</span>
+                  <span className="text-5xl font-bold text-indigo-700 dark:text-indigo-300">{idealWeightResults.devine} <span className="text-lg font-medium">{idealWeightResults.unit}</span></span>
                 </div>
                 <div className="grid grid-cols-2 gap-3 border-t border-indigo-100 dark:border-slate-800 pt-3 text-xs">
-                  <div><span className="block text-slate-500">Robinson</span><strong>{idealWeightResults.robinson} {idealWeightResults.unit}</strong></div>
-                  <div><span className="block text-slate-500">Miller</span><strong>{idealWeightResults.miller} {idealWeightResults.unit}</strong></div>
-                  <div className="col-span-2"><span className="block text-slate-500">Healthy BMI Weight Range</span><strong className="text-emerald-600">{idealWeightResults.normalRange}</strong></div>
+                  <div><span className="block text-slate-500 dark:text-slate-400">Robinson</span><strong>{idealWeightResults.robinson} {idealWeightResults.unit}</strong></div>
+                  <div><span className="block text-slate-500 dark:text-slate-400">Miller</span><strong>{idealWeightResults.miller} {idealWeightResults.unit}</strong></div>
+                  <div className="col-span-2"><span className="block text-slate-500 dark:text-slate-400">Healthy BMI Weight Range</span><strong className="text-emerald-600 dark:text-emerald-400">{idealWeightResults.normalRange}</strong></div>
                 </div>
               </div>
             )}
@@ -769,12 +769,12 @@ export default function HealthFamilyCalculators({ tool }: ToolRendererProps) {
               <div className="space-y-4">
                 {!ovulationResults.valid && <StatusBadge type="error">Cycle length must exceed luteal phase duration.</StatusBadge>}
                 <div>
-                  <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block">Next Projected Ovulation Day</span>
-                  <span className="text-3xl font-black text-indigo-700 dark:text-indigo-300">{ovulationResults.ovulationDay}</span>
+                  <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest block">Next Projected Ovulation Day</span>
+                  <span className="text-3xl font-bold text-indigo-700 dark:text-indigo-300">{ovulationResults.ovulationDay}</span>
                 </div>
                 <div className="border-t border-indigo-100 dark:border-slate-800 pt-3 text-xs space-y-2">
-                  <div><span className="block text-slate-500">Fertile Window (6 Days)</span><strong className="text-emerald-600">{ovulationResults.fertileStart} — {ovulationResults.fertileEnd}</strong></div>
-                  <div><span className="block text-slate-500">Next Expected Period</span><strong>{ovulationResults.nextPeriod}</strong></div>
+                  <div><span className="block text-slate-500 dark:text-slate-400">Fertile Window (6 Days)</span><strong className="text-emerald-600 dark:text-emerald-400">{ovulationResults.fertileStart} — {ovulationResults.fertileEnd}</strong></div>
+                  <div><span className="block text-slate-500 dark:text-slate-400">Next Expected Period</span><strong>{ovulationResults.nextPeriod}</strong></div>
                 </div>
               </div>
             )}
@@ -782,12 +782,12 @@ export default function HealthFamilyCalculators({ tool }: ToolRendererProps) {
             {isWaterTab && (
               <div className="space-y-4">
                 <div>
-                  <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block">Recommended Daily Hydration</span>
-                  <span className="text-5xl font-black text-indigo-700 dark:text-indigo-300">{waterResults.liters} <span className="text-lg font-medium">Liters/day</span></span>
+                  <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest block">Recommended Daily Hydration</span>
+                  <span className="text-5xl font-bold text-indigo-700 dark:text-indigo-300">{waterResults.liters} <span className="text-lg font-medium">Liters/day</span></span>
                 </div>
                 <div className="grid grid-cols-2 gap-4 border-t border-indigo-100 dark:border-slate-800 pt-3 text-xs">
-                  <div><span className="block text-slate-500">Fluid Ounces</span><strong>{waterResults.oz} fl oz</strong></div>
-                  <div><span className="block text-slate-500">Glasses (8 oz)</span><strong>~ {waterResults.cups} Cups</strong></div>
+                  <div><span className="block text-slate-500 dark:text-slate-400">Fluid Ounces</span><strong>{waterResults.oz} fl oz</strong></div>
+                  <div><span className="block text-slate-500 dark:text-slate-400">Glasses (8 oz)</span><strong>~ {waterResults.cups} Cups</strong></div>
                 </div>
               </div>
             )}

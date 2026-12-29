@@ -17,13 +17,12 @@ import { JsonSearchModal } from '@/components/tools/json/JsonSearch';
 import { JsonStats } from '@/components/tools/json/JsonStats';
 import { JsonTreeView } from '@/components/tools/json/JsonTreeView';
 import { JsonTypeGenerator } from '@/components/tools/json/JsonTypeGenerator';
-import { GitBranch, Search, FileCode2, Type, X, FileJson, Sun, Moon, ArrowLeftRight } from 'lucide-react';
+import { GitBranch, FileCode2, Type, FileJson, ArrowLeftRight } from 'lucide-react';
 import { formatJson } from '@/lib/json/formatter';
 import { flattenJson, unflattenJson } from '@/lib/json/flatten';
 import { minifyJson } from '@/lib/json/minifier';
 import { parseJsonInput } from '@/lib/json/parser';
 import { generateJsonSchema } from '@/lib/json/schema';
-import { searchJson } from '@/lib/json/search';
 import { validateJsonInput } from '@/lib/json/validator';
 import { csvToJson, jsonToCsv } from '@/lib/json/csv';
 import { jsonToXml, xmlToJson } from '@/lib/json/xml';
@@ -37,14 +36,12 @@ import {
   spreadsheetTextToJson,
   type ParsedExcelSheet,
 } from '@/lib/json/excel';
-import { diffJson, toJsonPatch } from '@/lib/json/diff';
+import { diffJson } from '@/lib/json/diff';
 import { validateLabelMe, yoloToLabelMe } from '@/lib/json/labelme';
 import { labelmeToYolo, validateYoloLabels, yoloToCoco } from '@/lib/json/yolo';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
 import { StickyActionBar } from '@/components/tools/shared/StickyActionBar';
 
-import { jsonFormatWorkerCode } from '@/src/workers/jsonFormat.worker';
-import { jsonValidateWorkerCode } from '@/src/workers/jsonValidate.worker';
 import { cocoValidateWorkerCode } from '@/src/workers/cocoValidate.worker';
 import { copyText } from '@/lib/clipboard';
 
@@ -60,14 +57,10 @@ type JsonWorkbenchMode =
   | 'minifier'
   | 'viewer'
   | 'compare'
-  | 'patch'
-  | 'search'
   | 'flatten'
   | 'unflatten'
   | 'escape'
   | 'unescape'
-  | 'keys'
-  | 'array'
   | 'schema'
   | 'typescript'
   | 'zod'
@@ -113,10 +106,6 @@ function downloadText(text: string, filename: string) {
   anchor.download = filename;
   anchor.click();
   URL.revokeObjectURL(url);
-}
-
-function stringifyFallback(value: unknown) {
-  return JSON.stringify(value, null, 2);
 }
 
 function toSnakeCase(str: string): string {
@@ -487,11 +476,6 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
   const [showSearchModal, setShowSearchModal] = useState(false);
   const [indentation, setIndentation] = useState<2 | 4 | 'tab'>(2);
   const [loading, setLoading] = useState(false);
-  const [beautifyOnPaste, setBeautifyOnPaste] = useState(true);
-
-  function toggleSecondaryPanel(id: string) {
-    setSecondaryPanel((prev) => (prev === id ? null : id));
-  }
 
   // Custom states
   const [sortKeys, setSortKeys] = useState(false);
@@ -501,14 +485,7 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
   const [errorColumn, setErrorColumn] = useState<number | null>(null);
 
   // Advanced Tool States
-  const [editorTheme, setEditorTheme] = useState<'github' | 'one_dark'>('github');
   const [yoloImageSize, setYoloImageSize] = useState({ width: 1920, height: 1080 });
-  const [arrayOp, setArrayOp] = useState<'dedupe' | 'sort' | 'filter' | 'pluck' | 'flatten' | 'uniqueByKey' | 'slice'>('dedupe');
-  const [arrayKey, setArrayKey] = useState('');
-  const [arraySortDir, setArraySortDir] = useState<'asc' | 'desc'>('asc');
-  const [arrayFilterVal, setArrayFilterVal] = useState('');
-  const [arraySliceOffset, setArraySliceOffset] = useState(0);
-  const [arraySliceLimit, setArraySliceLimit] = useState(10);
   const [mergeStrategy, setMergeStrategy] = useState<'deep' | 'shallow' | 'concat' | 'replace'>('deep');
   const [escapeTarget, setEscapeTarget] = useState<'json' | 'html' | 'sql' | 'js'>('json');
   const [stripQuotes, setStripQuotes] = useState(false);
@@ -533,6 +510,14 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
   }, [indentation, sortKeys, input, mode]);
 
   const inputEditorRef = useRef<any>(null);
+  // The full .xlsx workbook is built after the quick CSV preview; skip that late update if the tool has unmounted.
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
   const analytics = useToolAnalytics(tool!);
 
   // Compute the language mode for the output editor based on mode
@@ -635,7 +620,7 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
 
   // Beautify-on-paste: auto-format when user pastes into the input editor in formatter mode
   function handleBeautifyOnPaste(pastedValue: string) {
-    if (!beautifyOnPaste || mode !== 'formatter') return;
+    if (mode !== 'formatter') return;
     try {
       const res = formatJson(pastedValue, { indentation, sortKeys });
       if (res.ok) {
@@ -664,17 +649,10 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
     setShowValidationPanel(true);
     analytics.trackStarted();
 
-    if (mode === 'compare' || mode === 'patch') {
+    if (mode === 'compare') {
       const compared = diffJson(input, secondaryInput);
       if (!compared.ok) {
         setError(compared.error);
-        return;
-      }
-
-      if (mode === 'patch') {
-        const patch = toJsonPatch(compared.entries);
-        setOutput(JSON.stringify(patch, null, 2));
-        setSuccess(`Generated ${patch.length} patch operation(s).`);
         return;
       }
 
@@ -840,89 +818,6 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
       return;
     }
 
-    if (mode === 'keys') {
-      const parsed = parseJsonInput(input);
-      if (!parsed.ok) {
-        setError(parsed.error);
-        return;
-      }
-
-      const result = searchJson(input, '.', 'regex');
-      if (!result.ok) {
-        setError(result.error);
-        return;
-      }
-
-      const keys = Array.from(new Set(result.hits.map((hit) => hit.key).filter(Boolean))) as string[];
-      const paths = result.hits.map((hit) => hit.path);
-      setOutput(JSON.stringify({ totalKeys: keys.length, keys, paths }, null, 2));
-      setSuccess(`Extracted ${keys.length} unique keys.`);
-      return;
-    }
-
-    if (mode === 'array') {
-      const parsed = parseJsonInput(input);
-      if (!parsed.ok || !Array.isArray(parsed.value)) {
-        setError('Input must be a JSON array (e.g. [1, 2, 3] or [{"id": 1}]).');
-        return;
-      }
-
-      let res = parsed.value;
-      if (arrayOp === 'dedupe') {
-        res = Array.from(new Map(res.map((item) => [JSON.stringify(item), item])).values());
-        setSuccess(`Array deduplicated (${parsed.value.length} → ${res.length} items).`);
-      } else if (arrayOp === 'sort') {
-        res = [...res].sort((a, b) => {
-          let va = arrayKey && typeof a === 'object' && a !== null ? a[arrayKey] : a;
-          let vb = arrayKey && typeof b === 'object' && b !== null ? b[arrayKey] : b;
-          if (typeof va === 'string' && typeof vb === 'string') {
-            return arraySortDir === 'asc' ? va.localeCompare(vb) : vb.localeCompare(va);
-          }
-          return arraySortDir === 'asc' ? (va > vb ? 1 : -1) : (va < vb ? 1 : -1);
-        });
-        setSuccess(`Array sorted by ${arrayKey || 'value'} (${arraySortDir.toUpperCase()}).`);
-      } else if (arrayOp === 'filter') {
-        const query = arrayFilterVal.toLowerCase();
-        res = res.filter((item) => {
-          if (!query) return true;
-          if (arrayKey && typeof item === 'object' && item !== null) {
-            return String(item[arrayKey] ?? '').toLowerCase().includes(query);
-          }
-          return JSON.stringify(item).toLowerCase().includes(query);
-        });
-        setSuccess(`Array filtered (${parsed.value.length} → ${res.length} items).`);
-      } else if (arrayOp === 'pluck') {
-        if (!arrayKey) {
-          setError('Please specify a key to pluck.');
-          return;
-        }
-        res = res.map((item) => (typeof item === 'object' && item !== null ? item[arrayKey] : null));
-        setSuccess(`Plucked key "${arrayKey}" from ${res.length} items.`);
-      } else if (arrayOp === 'flatten') {
-        res = res.flat(Infinity);
-        setSuccess(`Array flattened (${res.length} items).`);
-      } else if (arrayOp === 'uniqueByKey') {
-        if (!arrayKey) {
-          setError('Please specify a key to deduplicate by.');
-          return;
-        }
-        const seen = new Set();
-        res = res.filter((item) => {
-          const val = typeof item === 'object' && item !== null ? item[arrayKey] : item;
-          if (seen.has(val)) return false;
-          seen.add(val);
-          return true;
-        });
-        setSuccess(`Deduplicated by key "${arrayKey}" (${parsed.value.length} → ${res.length} items).`);
-      } else if (arrayOp === 'slice') {
-        res = res.slice(arraySliceOffset, arraySliceOffset + arraySliceLimit);
-        setSuccess(`Sliced array items ${arraySliceOffset} to ${arraySliceOffset + arraySliceLimit}.`);
-      }
-
-      setOutput(JSON.stringify(res, null, 2));
-      return;
-    }
-
     if (mode === 'schema') {
       const schema = generateJsonSchema(input);
       if (!schema.ok) {
@@ -1005,7 +900,7 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
       setOutput(table.csv);
       setSuccess(`Generated spreadsheet (${table.rows.length} rows × ${table.headers.length} columns).`);
       void jsonToXlsxWorkbook(input, 'Export').then((res) => {
-        if (res.ok) {
+        if (res.ok && mountedRef.current) {
           setExcelPreviewTable({ headers: res.headers, rows: res.rows, blob: res.blob });
         }
       });
@@ -1176,19 +1071,6 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
       return;
     }
 
-    if (mode === 'search') {
-      const query = secondaryInput.trim() || 'id';
-      const result = searchJson(input, query, 'value');
-      if (!result.ok) {
-        setError(result.error);
-        return;
-      }
-
-      setOutput(JSON.stringify(result.hits, null, 2));
-      setSuccess(`Search found ${result.hits.length} matches for "${query}".`);
-      return;
-    }
-
     if (mode === 'typescript') {
       setSecondaryPanel('types');
       setSuccess('Type generator opened.');
@@ -1226,10 +1108,9 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
     setStatus({ type: 'info', text: 'Use tabs to explore tree, schema, search, and generated types.' });
   }
 
-  const isCompareMode = mode === 'compare' || mode === 'patch';
+  const isCompareMode = mode === 'compare';
   const isMergeMode = mode === 'merge' || mode === 'dataset-merger';
   const isDualInputMode = isCompareMode || isMergeMode;
-  const showIndentation = mode === 'formatter';
 
   const primaryActionLabel = (() => {
     switch (mode) {
@@ -1243,10 +1124,6 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
         return 'Minify';
       case 'compare':
         return 'Compare';
-      case 'patch':
-        return 'Generate Patch';
-      case 'search':
-        return 'Search';
       case 'schema':
         return 'Generate';
       case 'merge':
@@ -1262,12 +1139,12 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
 
   return (
     <div className="space-y-4 pb-20 md:pb-0" data-workbench-mode={mode}>
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900">
         {/* Left Side: Input Actions & Controls */}
         <div className="flex flex-wrap items-center gap-2">
           {/* Sample Preset Selector */}
           <select
-            aria-label="Load Sample JSON"
+            aria-label="Try a sample"
             onChange={(e) => {
               if (!e.target.value) return;
               if (e.target.value === 'mode-sample') {
@@ -1295,15 +1172,15 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
               }
               e.target.value = '';
             }}
-            className="inline-flex h-9 items-center justify-center rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-slate-700 hover:bg-slate-50 transition cursor-pointer select-none outline-none focus:border-indigo-500"
+            className="inline-flex h-9 items-center justify-center rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-slate-700 hover:bg-slate-50 transition cursor-pointer select-none outline-none focus:border-indigo-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
           >
-            <option value="">💡 Load Sample...</option>
+            <option value="">Try a sample</option>
             {['yaml-to-json', 'xml-to-json', 'csv-to-json', 'excel-to-json', 'yolo-to-coco', 'yolo-to-labelme', 'yolo-validator', 'coco-to-yolo', 'coco-validator', 'labelme-to-yolo'].includes(mode) && (
-              <option value="mode-sample">✨ Format-Specific Sample ({mode})</option>
+              <option value="mode-sample">Format-Specific Sample ({mode})</option>
             )}
-            <option value="object">💡 User Object</option>
-            <option value="array">📊 Products Array (4 items)</option>
-            <option value="nested">🏢 Nested API Response</option>
+            <option value="object">User Object</option>
+            <option value="array">Products Array (4 items)</option>
+            <option value="nested">Nested API Response</option>
           </select>
           
           <button
@@ -1315,12 +1192,12 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
               setStatus(null);
               setShowValidationPanel(false);
             }}
-            className="inline-flex h-9 items-center justify-center rounded-xl px-4 text-xs font-bold text-slate-600 hover:bg-slate-100 hover:text-slate-800 transition cursor-pointer select-none"
+            className="inline-flex h-9 items-center justify-center rounded-xl px-4 text-xs font-bold text-slate-600 hover:bg-slate-100 hover:text-slate-800 transition cursor-pointer select-none dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
           >
             Clear
           </button>
           {(mode === 'yolo-to-coco' || mode === 'yolo-to-labelme') && (
-            <div className="flex items-center gap-2 border-l border-slate-200 pl-3 text-xs font-bold text-slate-600">
+            <div className="flex items-center gap-2 border-l border-slate-200 pl-3 text-xs font-bold text-slate-600 dark:border-slate-800 dark:text-slate-400">
               <span>Image size (px)</span>
               {(['width', 'height'] as const).map((side) => (
                 <input
@@ -1333,16 +1210,16 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
                   onChange={(e) =>
                     setYoloImageSize((size) => ({ ...size, [side]: Math.max(1, Math.round(Number(e.target.value)) || 1) }))
                   }
-                  className="h-9 w-20 rounded-lg border border-slate-200 bg-white px-2 text-xs font-semibold text-slate-700 outline-none focus:border-indigo-500"
+                  className="h-9 w-20 rounded-lg border border-slate-200 bg-white px-2 text-xs font-semibold text-slate-700 outline-none focus:border-indigo-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
                 />
               ))}
             </div>
           )}
           {(mode === 'formatter' || mode === 'viewer') && (
-            <div className="flex items-center gap-3 border-l border-slate-200 pl-3">
+            <div className="flex items-center gap-3 border-l border-slate-200 pl-3 dark:border-slate-800">
               {/* Indent Dropdown */}
               <div className="flex items-center gap-1.5">
-                <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 select-none">Indents:</span>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 select-none dark:text-slate-400">Indents:</span>
                 <select
                   value={indentation}
                   onChange={(e) => {
@@ -1351,7 +1228,7 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
                     setIndentation(parsed);
                   }}
                   aria-label="Indentation spacing"
-                  className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-700 outline-none focus:border-indigo-500 cursor-pointer"
+                  className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-700 outline-none focus:border-indigo-500 cursor-pointer dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
                 >
                   <option value="2">2 Spaces</option>
                   <option value="4">4 Spaces</option>
@@ -1360,7 +1237,7 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
               </div>
 
               {/* Sort Keys Checkbox */}
-              <label className="flex cursor-pointer items-center gap-1.5 text-xs font-bold text-slate-600 select-none">
+              <label className="flex cursor-pointer items-center gap-1.5 text-xs font-bold text-slate-600 select-none dark:text-slate-400">
                 <input
                   type="checkbox"
                   checked={sortKeys}
@@ -1373,13 +1250,13 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
           )}
 
           {isMergeMode && (
-            <div className="flex items-center gap-1.5 border-l border-slate-200 pl-3">
-              <span className="text-[10px] font-black uppercase tracking-wider text-slate-500">Strategy:</span>
+            <div className="flex items-center gap-1.5 border-l border-slate-200 pl-3 dark:border-slate-800">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Strategy:</span>
               <select
                 aria-label="Merge Strategy"
                 value={mergeStrategy}
                 onChange={(e) => setMergeStrategy(e.target.value as MergeStrategy)}
-                className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-700"
+                className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
               >
                 <option value="deep">Deep Merge</option>
                 <option value="shallow">Shallow Override</option>
@@ -1390,8 +1267,8 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
           )}
 
           {mode === 'excel-to-json' && Object.keys(excelSheets).length > 0 && (
-            <div className="flex items-center gap-1.5 border-l border-slate-200 pl-3">
-              <span className="text-[10px] font-black uppercase tracking-wider text-slate-500">Worksheet:</span>
+            <div className="flex items-center gap-1.5 border-l border-slate-200 pl-3 dark:border-slate-800">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Worksheet:</span>
               <select
                 aria-label="Select Excel Worksheet"
                 value={activeSheetName}
@@ -1405,7 +1282,7 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
                     setSuccess(`Loaded sheet "${name}" (${sheet.rows.length} rows).`);
                   }
                 }}
-                className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-indigo-700"
+                className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-indigo-700 dark:border-slate-800 dark:bg-slate-900 dark:text-indigo-300"
               >
                 {Object.keys(excelSheets).map((sheetName) => (
                   <option key={sheetName} value={sheetName}>
@@ -1423,7 +1300,7 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
           </StickyActionBar>
 
           {mode === 'validator' && (
-            <label className="flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-slate-600 ml-2 select-none">
+            <label className="flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-slate-600 ml-2 select-none dark:text-slate-400">
               <input
                 type="checkbox"
                 checked={useSchemaValidation}
@@ -1439,7 +1316,7 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
             <button
               type="button"
               onClick={swapInputs}
-              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3 text-xs font-bold text-indigo-700 hover:bg-indigo-100 transition cursor-pointer select-none"
+              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3 text-xs font-bold text-indigo-700 hover:bg-indigo-100 transition cursor-pointer select-none dark:border-indigo-800 dark:bg-indigo-950/40 dark:text-indigo-300 dark:hover:bg-indigo-950/60"
               title="Swap Input A and Input B"
             >
               <ArrowLeftRight className="h-3.5 w-3.5" />
@@ -1447,78 +1324,14 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
             </button>
           )}
 
-          {/* Array Tool Options Bar */}
-          {mode === 'array' && (
-            <div className="flex flex-wrap items-center gap-2 border-l border-slate-200 pl-3">
-              <select aria-label="Array operation"
-                value={arrayOp}
-                onChange={(e) => setArrayOp(e.target.value as any)}
-                className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-bold text-slate-700 outline-none focus:border-indigo-500 cursor-pointer"
-              >
-                <option value="dedupe">✨ Deduplicate</option>
-                <option value="sort">🔀 Sort Array</option>
-                <option value="filter">🔍 Filter Items</option>
-                <option value="pluck">🎯 Pluck Key</option>
-                <option value="flatten">📦 Flatten Array</option>
-                <option value="uniqueByKey">🔑 Unique by Key</option>
-                <option value="slice">✂️ Slice / Paginate</option>
-              </select>
-
-              {(arrayOp === 'sort' || arrayOp === 'pluck' || arrayOp === 'uniqueByKey' || arrayOp === 'filter') && (
-                <input aria-label="Array field name"
-                  type="text"
-                  placeholder={arrayOp === 'filter' ? 'Search query...' : 'Object Key (e.g. id)'}
-                  value={arrayOp === 'filter' ? arrayFilterVal : arrayKey}
-                  onChange={(e) => arrayOp === 'filter' ? setArrayFilterVal(e.target.value) : setArrayKey(e.target.value)}
-                  className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs outline-none focus:border-indigo-500 w-32"
-                />
-              )}
-
-              {arrayOp === 'sort' && (
-                <select aria-label="Sort direction"
-                  value={arraySortDir}
-                  onChange={(e) => setArraySortDir(e.target.value as any)}
-                  className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-700"
-                >
-                  <option value="asc">Ascending (A → Z)</option>
-                  <option value="desc">Descending (Z → A)</option>
-                </select>
-              )}
-
-              {arrayOp === 'slice' && (
-                <div className="flex items-center gap-1 text-xs">
-                  <span className="text-[10px] font-bold text-slate-500">Offset:</span>
-                  <input aria-label="Offset"
-                    type="number" placeholder="0"
-                    min="0"
-                    value={arraySliceOffset === 0 ? '' : arraySliceOffset}
-                    onChange={(e) => setArraySliceOffset(Number(e.target.value))}
-                    className="w-14 rounded-lg border border-slate-200 bg-white px-1.5 py-1 text-xs"
-                  />
-                  <span className="text-[10px] font-bold text-slate-500">Limit:</span>
-                  <input aria-label="Limit"
-                    type="number"
-                    min="1"
-                    placeholder="10"
-                    value={arraySliceLimit || ''}
-                    onChange={(e) => setArraySliceLimit(e.target.value === '' ? 0 : Number(e.target.value))}
-                    onBlur={() => {
-                      if (!arraySliceLimit || arraySliceLimit < 1) setArraySliceLimit(10);
-                    }}
-                    className="w-14 rounded-lg border border-slate-200 bg-white px-1.5 py-1 text-xs"
-                  />
-                </div>
-              )}
-            </div>
-          )}
 
           {/* Escape Options */}
           {mode === 'escape' && (
-            <div className="flex items-center gap-2 border-l border-slate-200 pl-3">
+            <div className="flex items-center gap-2 border-l border-slate-200 pl-3 dark:border-slate-800">
               <select aria-label="Escape format"
                 value={escapeTarget}
                 onChange={(e) => setEscapeTarget(e.target.value as any)}
-                className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-bold text-slate-700"
+                className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-bold text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
               >
                 <option value="json">JSON String</option>
                 <option value="html">HTML Attribute</option>
@@ -1526,7 +1339,7 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
                 <option value="js">JS Template Literal</option>
               </select>
               {escapeTarget === 'json' && (
-                <label className="flex items-center gap-1 text-xs font-semibold text-slate-600 cursor-pointer select-none">
+                <label className="flex items-center gap-1 text-xs font-semibold text-slate-600 cursor-pointer select-none dark:text-slate-400">
                   <input
                     type="checkbox"
                     checked={stripQuotes}
@@ -1539,15 +1352,6 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
             </div>
           )}
 
-          {mode === 'search' && (
-            <input aria-label="Search query"
-              type="text"
-              value={secondaryInput}
-              onChange={(e) => setSecondaryInput(e.target.value)}
-              placeholder="Search query"
-              className="rounded-xl border border-slate-200 px-3 py-1.5 text-xs outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 w-full md:w-48 h-9"
-            />
-          )}
         </div>
 
         {/* Right Side: View Selector Tabs (for formatter/viewer/excel modes) & Utility Actions */}
@@ -1568,7 +1372,7 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
                     'inline-flex h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition-all duration-150 cursor-pointer select-none',
                     secondaryPanel === tab.id
                       ? 'border-indigo-500 bg-indigo-600 text-white shadow-sm'
-                      : 'border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700',
+                      : 'border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-indigo-950/40 dark:hover:text-indigo-300',
                   ].join(' ')}
                   title={tab.id ? `View as ${tab.label}` : 'Show formatted output'}
                 >
@@ -1587,7 +1391,7 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
                 className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition cursor-pointer ${
                   secondaryPanel === 'excel-table'
                     ? 'border-indigo-500 bg-indigo-600 text-white'
-                    : 'border-slate-200 bg-white text-slate-700 hover:border-indigo-300'
+                    : 'border-slate-200 bg-white text-slate-700 hover:border-indigo-300 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300'
                 }`}
               >
                 {secondaryPanel === 'excel-table' ? 'View CSV Text' : 'Spreadsheet Table'}
@@ -1596,7 +1400,7 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
           )}
 
           {output && (
-            <div className="flex items-center gap-1 border-l border-slate-200 pl-2">
+            <div className="flex items-center gap-1 border-l border-slate-200 pl-2 dark:border-slate-800">
               {mode === 'json-to-excel' && excelPreviewTable.blob && (
                 <button
                   type="button"
@@ -1636,7 +1440,7 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
                   const ext = extByMode[mode] || 'json';
                   downloadText(output, `${tool?.id || 'json'}-output.${ext}`);
                 }}
-                className="inline-flex h-9 items-center justify-center rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer select-none"
+                className="inline-flex h-9 items-center justify-center rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer select-none dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
                 title="Download Output"
               >
                 Download
@@ -1660,9 +1464,9 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
                     inputEditorRef.current.focus();
                   }
                 }}
-                className="text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg px-2.5 py-1 border border-indigo-150 transition"
+                className="text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg px-2.5 py-1 border border-indigo-150 transition dark:text-indigo-300 dark:bg-indigo-950/40 dark:hover:bg-indigo-950/60 dark:border-indigo-900"
               >
-                🔍 Jump to Error (Line {errorLine})
+                Jump to Error (Line {errorLine})
               </button>
             )}
           </div>
@@ -1682,7 +1486,6 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
             placeholder="Paste first JSON here (A)..."
             highlighted
             ariaLabel="Input A"
-            theme={editorTheme}
           />
           <JsonEditor
             value={secondaryInput}
@@ -1692,7 +1495,6 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
             placeholder="Paste second JSON here (B)..."
             highlighted
             ariaLabel="Input B"
-            theme={editorTheme}
           />
           {isCompareMode ? (
             <div className="lg:col-span-2">
@@ -1701,7 +1503,7 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
           ) : null}
           {mode !== 'compare' && output ? (
             <div className="lg:col-span-2">
-              <JsonEditor value={output} onChange={handleOutputChange} ariaLabel="Output" theme={editorTheme} />
+              <JsonEditor value={output} onChange={handleOutputChange} ariaLabel="Output" />
             </div>
           ) : null}
         </div>
@@ -1759,7 +1561,6 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
               highlighted
               ariaLabel={inputAriaLabel}
               editorInstanceRef={inputEditorRef}
-              theme={editorTheme}
             />
           </div>
           
@@ -1776,18 +1577,17 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
                 uploadLabel="Upload JSON Schema"
                 placeholder="Paste JSON Schema here…"
                 ariaLabel="JSON Schema (Rules)"
-                theme={editorTheme}
               />
             ) : (mode === 'formatter' || mode === 'viewer') && secondaryPanel === 'tree' ? (
-              <div className="min-h-96 overflow-hidden rounded-2xl border border-slate-200 bg-white">
+              <div className="min-h-96 overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
                 <JsonTreeView input={computedOutput || input} />
               </div>
             ) : (mode === 'formatter' || mode === 'viewer') && secondaryPanel === 'schema' ? (
-              <div className="min-h-96 overflow-hidden rounded-2xl border border-slate-200 bg-white">
+              <div className="min-h-96 overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
                 <JsonSchemaView input={computedOutput || input} />
               </div>
             ) : (mode === 'formatter' || mode === 'viewer' || mode === 'typescript' || mode === 'zod') && secondaryPanel === 'types' ? (
-              <div className="min-h-96 overflow-hidden rounded-2xl border border-slate-200 bg-white">
+              <div className="min-h-96 overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
                 <JsonTypeGenerator
                   key="formatter-types"
                   input={mode === 'formatter' || mode === 'viewer' ? (computedOutput || input) : input}
@@ -1795,12 +1595,12 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
                 />
               </div>
             ) : mode === 'json-to-excel' && secondaryPanel === 'excel-table' && excelPreviewTable.headers.length > 0 ? (
-              <div className="min-h-96 overflow-auto rounded-2xl border border-slate-200 bg-white">
+              <div className="min-h-96 overflow-auto rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
                 <table className="min-w-full divide-y divide-slate-200 text-xs">
-                  <thead className="bg-indigo-50">
+                  <thead className="bg-indigo-50 dark:bg-indigo-950/40">
                     <tr>
                       {excelPreviewTable.headers.map((h) => (
-                        <th key={h} className="px-3 py-2 text-left font-bold text-slate-800 whitespace-nowrap">
+                        <th key={h} className="px-3 py-2 text-left font-bold text-slate-800 whitespace-nowrap dark:text-slate-200">
                           {h}
                         </th>
                       ))}
@@ -1808,9 +1608,9 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     {excelPreviewTable.rows.map((row, rIdx) => (
-                      <tr key={rIdx} className={rIdx % 2 === 1 ? 'bg-slate-50/50' : ''}>
+                      <tr key={rIdx} className={rIdx % 2 === 1 ? 'bg-slate-50/50 dark:bg-slate-950/40' : ''}>
                         {excelPreviewTable.headers.map((h) => (
-                          <td key={h} className="px-3 py-2 whitespace-nowrap text-slate-700">
+                          <td key={h} className="px-3 py-2 whitespace-nowrap text-slate-700 dark:text-slate-300">
                             {String(row[h] ?? '')}
                           </td>
                         ))}
@@ -1828,7 +1628,6 @@ export default function JsonWorkbench({ tool, mode }: ToolRendererProps & { mode
                 placeholder="Output will appear here after running the action…"
                 language={outputLanguage}
                 ariaLabel="Output"
-                theme={editorTheme}
               />
             )}
           </div>

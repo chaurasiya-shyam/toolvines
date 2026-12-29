@@ -36,7 +36,7 @@ export async function handleOgSvg(request: Request): Promise<Response> {
   </defs>
   <rect width="1200" height="630" fill="url(#bg)"/>
   <circle cx="960" cy="120" r="240" fill="#10b981" fill-opacity="0.08"/>
-  <circle cx="240" cy="510" r="240" fill="#6366f1" fill-opacity="0.08"/>
+  <circle cx="240" cy="510" r="240" fill="#1b8a68" fill-opacity="0.08"/>
   <rect x="200" y="95" width="800" height="440" rx="28" fill="url(#card)" stroke="#334155" stroke-width="1.5"/>
   <rect x="260" y="145" width="44" height="44" rx="12" fill="#10b981"/>
   <text x="282" y="176" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="24" font-weight="900" fill="#020617">TV</text>

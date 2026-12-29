@@ -251,10 +251,10 @@ export default function CurrencyConverter() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-12">
-      <div className="lg:col-span-7 space-y-5 rounded-2xl border border-slate-200 bg-white p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+      <div className="lg:col-span-7 space-y-5 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 dark:border-slate-800">
           <div className="space-y-0.5">
-            <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider">
+            <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider dark:text-slate-200">
               Currency Converter ({sortedCodes.length} Currencies)
             </h3>
             {ratesStatus === 'live' && lastUpdated && (
@@ -267,7 +267,7 @@ export default function CurrencyConverter() {
             <button
               type="button"
               onClick={() => setRefreshTick((t) => t + 1)}
-              className="inline-flex items-center gap-1 rounded-full border border-slate-200 px-2.5 py-1 text-[11px] font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-full border border-slate-200 px-2.5 py-1 text-[11px] font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer dark:border-slate-800 dark:text-slate-400 dark:hover:bg-slate-800"
               aria-label="Refresh exchange rates"
             >
               <RefreshCw className="h-3 w-3" /> Refresh
@@ -275,10 +275,10 @@ export default function CurrencyConverter() {
             <span
               className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${
                 ratesStatus === 'live'
-                  ? 'text-emerald-700 bg-emerald-50'
+                  ? 'text-emerald-700 bg-emerald-50 dark:text-emerald-300 dark:bg-emerald-950/40'
                   : ratesStatus === 'error'
-                    ? 'text-rose-700 bg-rose-50'
-                    : 'text-slate-500 bg-slate-100'
+                    ? 'text-rose-700 bg-rose-50 dark:text-rose-300 dark:bg-rose-950/40'
+                    : 'text-slate-500 bg-slate-100 dark:text-slate-400 dark:bg-slate-800'
               }`}
             >
               {ratesStatus === 'live' ? 'Live Rates' : ratesStatus === 'error' ? 'Offline Fallback' : 'Static / Syncing'}
@@ -287,7 +287,7 @@ export default function CurrencyConverter() {
         </div>
 
         {ratesError && (
-          <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-800">
+          <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-800 dark:bg-amber-950/40 dark:border-amber-900 dark:text-amber-200">
             Notice: {ratesError}
           </div>
         )}
@@ -329,7 +329,7 @@ export default function CurrencyConverter() {
               type="button"
               onClick={swapCurrencies}
               aria-label="Swap currencies"
-              className="self-center sm:mb-0.5 rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 cursor-pointer shrink-0"
+              className="self-center sm:mb-0.5 rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 cursor-pointer shrink-0 dark:border-slate-800 dark:bg-slate-950/40 dark:text-slate-400 dark:hover:bg-indigo-950/40 dark:hover:text-indigo-300"
             >
               <ArrowLeftRight className="h-4 w-4" />
             </button>
@@ -385,21 +385,21 @@ export default function CurrencyConverter() {
       </div>
 
       <div className="lg:col-span-5 space-y-5">
-        <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-xs space-y-4">
+        <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-indigo-50 p-6 shadow-xs space-y-4 dark:border-indigo-900 dark:from-indigo-950/40 dark:to-indigo-950/40">
           <div>
-            <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block">
+            <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest block">
               Converted Amount
             </span>
-            <span className="text-3xl sm:text-4xl font-black text-indigo-700 block mt-2 break-all">
+            <span className="text-3xl sm:text-4xl font-bold text-indigo-700 block mt-2 break-all dark:text-indigo-300">
               {formattedOutput}
             </span>
-            <p className="text-xs text-slate-600 mt-2 font-mono">
+            <p className="text-xs text-slate-600 mt-2 font-mono dark:text-slate-400">
               1 {fromUnit} = {effectiveUnitRate.toFixed(4)} {toUnit} · 1 {toUnit} = {(1 / effectiveUnitRate).toFixed(4)} {fromUnit}
             </p>
           </div>
 
-          <div className="border-t border-indigo-100 pt-3">
-            <span className="text-[10px] font-bold text-slate-500 uppercase block mb-2">
+          <div className="border-t border-indigo-100 pt-3 dark:border-indigo-900">
+            <span className="text-[10px] font-bold text-slate-500 uppercase block mb-2 dark:text-slate-400">
               Quick Multi-Currency Matrix ({numericAmount} {fromUnit})
             </span>
             <div className="grid grid-cols-2 gap-1.5 text-xs">
@@ -408,16 +408,16 @@ export default function CurrencyConverter() {
                   key={item.code}
                   type="button"
                   onClick={() => setToUnit(item.code)}
-                  className="flex justify-between rounded-lg bg-white/80 border border-indigo-100 px-2.5 py-1.5 hover:border-indigo-300 cursor-pointer text-left"
+                  className="flex justify-between rounded-lg bg-white/80 border border-indigo-100 px-2.5 py-1.5 hover:border-indigo-300 cursor-pointer text-left dark:bg-slate-900 dark:border-indigo-900"
                 >
-                  <span className="font-bold text-slate-700">{item.code}</span>
-                  <span className="font-mono text-indigo-700">{item.val.toLocaleString('en-US', { maximumFractionDigits: 2 })}</span>
+                  <span className="font-bold text-slate-700 dark:text-slate-300">{item.code}</span>
+                  <span className="font-mono text-indigo-700 dark:text-indigo-300">{item.val.toLocaleString('en-US', { maximumFractionDigits: 2 })}</span>
                 </button>
               ))}
             </div>
           </div>
 
-          <div className="flex justify-end border-t border-indigo-100/50 pt-3">
+          <div className="flex justify-end border-t border-indigo-100/50 pt-3 dark:border-indigo-900">
             <CopyBtn value={copyText} />
           </div>
         </div>

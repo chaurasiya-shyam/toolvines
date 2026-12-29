@@ -1,22 +1,35 @@
 import type { Metadata } from "next";
 import { LocalWork } from "@/components/local-work/LocalWork";
+const shareDescription =
+  "Prepare photos, PDFs and application files, and run everyday calculations on your device.";
 export const metadata: Metadata = {
-  title: "Local work: photo, PDF, application files and calculators",
+  title: "Photo, PDF and application file workspace",
   description:
-    "Prepare images to specified KB and pixel dimensions, prepare application photos and signatures, join or extract PDF pages, and calculate land units, age, GST and EMI.",
+    "Resize photos to an exact KB or pixel size, prepare application photos and signatures, join or extract PDF pages, and work out land units, age, GST and EMI.",
   alternates: {
     canonical: "/local-work",
     languages: {
-      "hi-IN": "/hi",
-      "en-IN": "/local-work",
+      hi: "/hi",
+      en: "/local-work",
       "x-default": "/local-work",
     },
   },
   openGraph: {
     title: "Local work | ToolVines",
-    description: "Prepare images and land calculations on your device.",
+    description: shareDescription,
     locale: "en_IN",
     url: "/local-work",
+    siteName: "ToolVines",
+    type: "website",
+    images: [
+      { url: "/og-image.png", width: 1200, height: 630, alt: "ToolVines local workspace" },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Local work | ToolVines",
+    description: shareDescription,
+    images: ["/og-image.png"],
   },
 };
 export default function LocalWorkPage() {

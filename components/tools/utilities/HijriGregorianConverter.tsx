@@ -149,14 +149,14 @@ export default function HijriGregorianConverter() {
 
   return (
     <div className="space-y-4">
-      <div className="flex overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+      <div className="flex overflow-hidden rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-950/40">
         {(['greg-to-hijri', 'hijri-to-greg'] as const).map((m) => (
           <button
             key={m}
             type="button"
             onClick={() => setMode(m)}
             className={`flex-1 py-2.5 text-sm font-semibold transition-all cursor-pointer ${
-              mode === m ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-500 hover:text-slate-700'
+              mode === m ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
             }`}
           >
             {m === 'greg-to-hijri' ? 'Gregorian → Hijri' : 'Hijri → Gregorian'}
@@ -165,7 +165,7 @@ export default function HijriGregorianConverter() {
       </div>
 
       {/* Calendar Options Bar */}
-      <div className="grid gap-3 sm:grid-cols-2 rounded-2xl border border-slate-200 bg-white p-4">
+      <div className="grid gap-3 sm:grid-cols-2 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
         <div>
           <label htmlFor="hijri-method" className="tv-label text-xs">Calendar Algorithm</label>
           <select
@@ -194,13 +194,13 @@ export default function HijriGregorianConverter() {
       </div>
 
       {mode === 'greg-to-hijri' ? (
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4 dark:border-slate-800 dark:bg-slate-900">
           <div className="flex items-center justify-between">
             <label className="tv-label mb-0" htmlFor="greg-date-input">Gregorian Date</label>
             <button
               type="button"
               onClick={() => setGregDate(toLocalDateValue(new Date()))}
-              className="text-xs font-bold text-indigo-600 hover:underline cursor-pointer"
+              className="text-xs font-bold text-indigo-600 hover:underline cursor-pointer dark:text-indigo-400"
             >
               Today
             </button>
@@ -210,15 +210,15 @@ export default function HijriGregorianConverter() {
           {gregState.error ? (
             <StatusBadge type="error">{gregState.error}</StatusBadge>
           ) : gregState.hijri ? (
-            <div className="rounded-2xl border border-teal-100 bg-gradient-to-br from-teal-50 to-emerald-50 p-6">
+            <div className="rounded-2xl border border-teal-100 bg-gradient-to-br from-teal-50 to-emerald-50 p-6 dark:border-teal-900 dark:from-teal-950/40 dark:to-emerald-950/40">
               <div className="flex items-center justify-between">
-                <p className="text-xs font-medium text-teal-600 uppercase tracking-wide">Hijri Date ({gregState.usedUmmAlQura ? 'Umm al-Qura' : 'Tabular'})</p>
-                <span className="text-xs font-bold text-teal-700 bg-white/80 rounded-full px-2.5 py-0.5">{gregState.weekday}</span>
+                <p className="text-xs font-medium text-teal-600 uppercase tracking-wide dark:text-teal-400">Hijri Date ({gregState.usedUmmAlQura ? 'Umm al-Qura' : 'Tabular'})</p>
+                <span className="text-xs font-bold text-teal-700 bg-white/80 rounded-full px-2.5 py-0.5 dark:bg-slate-900 dark:text-teal-300">{gregState.weekday}</span>
               </div>
-              <p className="mt-2 text-3xl sm:text-4xl font-black text-teal-700">
+              <p className="mt-2 text-3xl sm:text-4xl font-bold text-teal-700 dark:text-teal-300">
                 {gregState.hijri.day} {HIJRI_MONTHS[gregState.hijri.month - 1]}
               </p>
-              <p className="mt-1 text-xl font-bold text-teal-600">{gregState.hijri.year} AH</p>
+              <p className="mt-1 text-xl font-bold text-teal-600 dark:text-teal-400">{gregState.hijri.year} AH</p>
               <p className="mt-1 text-sm text-teal-500">
                 {pad2(gregState.hijri.day)}/{pad2(gregState.hijri.month)}/{gregState.hijri.year}
               </p>
@@ -227,7 +227,7 @@ export default function HijriGregorianConverter() {
           ) : null}
         </div>
       ) : (
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4 dark:border-slate-800 dark:bg-slate-900">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="tv-label mb-0">Hijri Date Input</p>
             <div className="flex flex-wrap gap-1.5">
@@ -244,7 +244,7 @@ export default function HijriGregorianConverter() {
                     setHMonth(preset.m);
                     setHDay(preset.d);
                   }}
-                  className="rounded-lg border border-indigo-100 bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-100 cursor-pointer"
+                  className="rounded-lg border border-indigo-100 bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-100 cursor-pointer dark:border-indigo-900 dark:bg-indigo-950/40 dark:text-indigo-300 dark:hover:bg-indigo-950/60"
                 >
                   {preset.label}
                 </button>
@@ -274,15 +274,15 @@ export default function HijriGregorianConverter() {
           {hijriState.error ? (
             <StatusBadge type="error">{hijriState.error}</StatusBadge>
           ) : hijriState.greg ? (
-            <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6">
+            <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-indigo-50 p-6 dark:border-indigo-900 dark:from-indigo-950/40 dark:to-indigo-950/40">
               <div className="flex items-center justify-between">
                 <p className="text-xs font-medium text-indigo-500 uppercase tracking-wide">Gregorian Date</p>
-                <span className="text-xs font-bold text-indigo-700 bg-white/80 rounded-full px-2.5 py-0.5">{hijriState.weekday}</span>
+                <span className="text-xs font-bold text-indigo-700 bg-white/80 rounded-full px-2.5 py-0.5 dark:text-indigo-300 dark:bg-slate-900">{hijriState.weekday}</span>
               </div>
-              <p className="mt-2 text-3xl sm:text-4xl font-black text-indigo-700">
+              <p className="mt-2 text-3xl sm:text-4xl font-bold text-indigo-700 dark:text-indigo-300">
                 {hijriState.greg.day} {GREG_MONTHS[hijriState.greg.month - 1]}
               </p>
-              <p className="mt-1 text-xl font-bold text-indigo-600">{hijriState.greg.year}</p>
+              <p className="mt-1 text-xl font-bold text-indigo-600 dark:text-indigo-400">{hijriState.greg.year}</p>
               <p className="mt-1 text-sm text-indigo-500">
                 {pad2(hijriState.greg.year)}-{pad2(hijriState.greg.month)}-{pad2(hijriState.greg.day)}
               </p>
@@ -292,7 +292,7 @@ export default function HijriGregorianConverter() {
         </div>
       )}
 
-      <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-600">
+      <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-600 dark:border-slate-800 dark:bg-slate-950/40 dark:text-slate-400">
         Lunar months start at evening crescent sighting and can vary by ±1–2 days locally — use the <strong>Moon Sighting Adjustment</strong> selector above to match regional announcements.
       </div>
     </div>

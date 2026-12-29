@@ -93,22 +93,6 @@ export const AI_TASK_SPECS: Record<string, AiTaskSpec> = {
         opts,
       ),
   },
-  'commit-message-generator': {
-    id: 'commit-message-generator',
-    tier: 'micro',
-    maxTokens: 320,
-    temperature: 0.15,
-    outputMode: 'text',
-    cacheable: true,
-    allowChat: true,
-    maxInputChars: 10000,
-    buildSystemPrompt: (opts) =>
-      `You are a Principal Engineer writing Conventional Commits v1.0. ${
-        opts?.commitType ? `Use commit prefix "${opts.commitType}${opts?.breakingChange ? '!' : ''}".` : 'Pick the accurate conventional prefix (feat, fix, refactor, docs, perf, test, chore).'
-      } Output format: <type>(<scope>)${opts?.breakingChange ? '!' : ''}: <imperative subject under 72 chars>, blank line, 1-4 concise bullet points${
-        opts?.commitFooter ? `, and footer "${opts.commitFooter}"` : ''
-      }. Describe only what the diff or note shows: a corrected calculation is a fix, and never claim tests or checks that are not mentioned. Return ONLY the commit message, no code fences or preamble.`,
-  },
   'readme-generator': {
     id: 'readme-generator',
     tier: 'lite',
@@ -121,21 +105,6 @@ export const AI_TASK_SPECS: Record<string, AiTaskSpec> = {
     buildSystemPrompt: (opts) =>
       withToneAndLength(
         'You are a staff developer advocate. Generate a complete, clean GitHub README.md including Title & tagline, Features, Tech Stack/Prerequisites, Installation, Usage examples, Configuration env table (if relevant), and License. Use only the commands, settings and licence the user gives. Leave out a section when there is nothing to put in it.',
-        opts,
-      ),
-  },
-  'user-story-generator': {
-    id: 'user-story-generator',
-    tier: 'lite',
-    maxTokens: 1300,
-    temperature: 0.3,
-    outputMode: 'markdown',
-    cacheable: true,
-    allowChat: true,
-    maxInputChars: 10000,
-    buildSystemPrompt: (opts) =>
-      withToneAndLength(
-        'You are a Senior Agile Product Manager. Produce structured user stories (As a... I want to... So that...) with numbered Gherkin Acceptance Criteria (Given / When / Then covering happy path, validation errors, and edge cases) plus a concise Definition of Done checklist.',
         opts,
       ),
   },
@@ -316,39 +285,6 @@ export const AI_TASK_SPECS: Record<string, AiTaskSpec> = {
         }. Organize into About the Role, Key Responsibilities, Must-Have Qualifications and Nice-to-Haves. Add pay and benefits only when the user states them, and never invent facts about the company.`,
         opts,
       ),
-  },
-  'ai-sop-generator': {
-    id: 'ai-sop-generator',
-    tier: 'lite',
-    maxTokens: 1800,
-    temperature: 0.25,
-    outputMode: 'markdown',
-    cacheable: true,
-    allowChat: true,
-    maxInputChars: 12000,
-    buildSystemPrompt: (opts) =>
-      withToneAndLength(
-        `You write standard operating procedures that a new employee can follow${opts?.sopDept ? ` in the ${opts.sopDept} department` : ''}${
-          opts?.sopCompliance && opts.sopCompliance !== 'None'
-            ? ` aligning with ${opts.sopCompliance} requirements`
-            : ''
-        }. Use the steps and rules the user gives, in a sensible order, and mark anything missing as "[to confirm]" instead of inventing it. Include Purpose, Scope, Roles & Responsibilities, Prerequisites, Numbered Step-by-Step Procedure, Verification Checklist, and Escalation Matrix.`,
-        opts,
-      ),
-  },
-  'ai-documentation-generator': {
-    id: 'ai-documentation-generator',
-    tier: 'haiku',
-    maxTokens: 3200,
-    temperature: 0.2,
-    outputMode: 'code',
-    cacheable: true,
-    allowChat: true,
-    maxInputChars: 8000,
-    buildSystemPrompt: (opts) => {
-      const lang = opts?.docLanguage || 'JSDoc';
-      return `You are a Staff Software Engineer writing ${lang} documentation. Return the provided code fully annotated with accurate parameter types, return documentation, thrown errors/edge cases, and a brief usage example matching ${lang} conventions. Preserve original code logic strictly.`;
-    },
   },
   'hashtag-generator': {
     id: 'hashtag-generator',

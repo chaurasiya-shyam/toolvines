@@ -1,8 +1,7 @@
 'use client';
 
 import { useState, useMemo, useRef } from 'react';
-import { Download, Sliders, Info, Check, FileText } from 'lucide-react';
-import { ActionBtn } from '@/components/tools/shared/ActionBtn';
+import { Download, Sliders, Info } from 'lucide-react';
 import { useToast } from '@/lib/hooks/useToast';
 import { exportOutputFile } from '@/lib/tool-utils';
 import { trackDownload, trackSuccess, trackError } from '@/lib/analytics/tool-events';
@@ -544,31 +543,31 @@ export default function BarcodeGenerator({ tool }: ToolRendererProps) {
     <div className="space-y-6">
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Settings panel */}
-        <div className="lg:col-span-5 space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-slate-700 border-b border-slate-100 pb-3">
-            Barcode Settings
+        <div className="lg:col-span-5 space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <h2 className="text-sm font-bold uppercase tracking-wider text-slate-700 border-b border-slate-100 pb-3 dark:text-slate-300 dark:border-slate-800">
+            Your barcode
           </h2>
 
           {/* Format selector */}
           <div>
-            <label className="tv-label" htmlFor="barcode-format-select">Barcode Format</label>
+            <label className="tv-label" htmlFor="barcode-format-select">Type</label>
             <select
               id="barcode-format-select"
               value={barcodeType}
               onChange={(e) => handleTypeChange(e.target.value as BarcodeType)}
               className="tv-input mt-1"
             >
-              <option value="code128">Code-128 (General alphanumeric)</option>
-              <option value="code39">Code-39 (Industrial alphanumeric)</option>
-              <option value="ean13">EAN-13 (Standard retail - 12 digits)</option>
-              <option value="upca">UPC-A (Standard retail US - 11 digits)</option>
-              <option value="upce">UPC-E (Compressed retail US - 6 digits)</option>
+              <option value="code128">Code 128 (letters and numbers)</option>
+              <option value="code39">Code 39 (letters and numbers)</option>
+              <option value="ean13">EAN-13 (shop products, 12 digits)</option>
+              <option value="upca">UPC-A (US shops, 11 digits)</option>
+              <option value="upce">UPC-E (small US products, 6 digits)</option>
             </select>
           </div>
 
           {/* Data input */}
           <div>
-            <label className="tv-label" htmlFor="barcode-data-input">Barcode Code / Data</label>
+            <label className="tv-label" htmlFor="barcode-data-input">Number or text</label>
             <input
               id="barcode-data-input"
               type="text"
@@ -579,7 +578,7 @@ export default function BarcodeGenerator({ tool }: ToolRendererProps) {
               className="tv-input mt-1 font-mono text-xs uppercase"
             />
             {validationError && (
-              <p id="barcode-validation-error" role="alert" className="mt-1 text-xs text-rose-600 font-medium">
+              <p id="barcode-validation-error" role="alert" className="mt-1 text-xs text-rose-600 font-medium dark:text-rose-400">
                 {validationError}
               </p>
             )}
@@ -587,7 +586,7 @@ export default function BarcodeGenerator({ tool }: ToolRendererProps) {
 
           {/* Top label */}
           <div>
-            <label className="tv-label" htmlFor="barcode-top-label-input">Top Label / Tag (Optional)</label>
+            <label className="tv-label" htmlFor="barcode-top-label-input">Text on top (optional)</label>
             <input
               id="barcode-top-label-input"
               type="text"
@@ -599,15 +598,15 @@ export default function BarcodeGenerator({ tool }: ToolRendererProps) {
           </div>
 
           {/* Sizing */}
-          <div className="border-t border-slate-100 pt-4 space-y-4">
+          <div className="border-t border-slate-100 pt-4 space-y-4 dark:border-slate-800">
             <div className="flex items-center gap-2">
               <Sliders className="h-4 w-4 text-slate-400" />
-              <span className="text-xs font-black uppercase tracking-wider text-slate-500">Sizing &amp; Text</span>
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Size and text</span>
             </div>
 
             <div>
-              <div className="flex justify-between text-xs font-bold text-slate-600">
-                <span id="barcode-height-label">Barcode Height (px)</span>
+              <div className="flex justify-between text-xs font-bold text-slate-600 dark:text-slate-400">
+                <span id="barcode-height-label">Height (px)</span>
                 <span className="font-mono">{barHeight}px</span>
               </div>
               <input
@@ -615,7 +614,7 @@ export default function BarcodeGenerator({ tool }: ToolRendererProps) {
                 onChange={(e) => setBarHeight(Number(e.target.value))}
                 aria-label="Barcode Height in pixels"
                 aria-describedby="barcode-height-label"
-                className="w-full h-1.5 bg-slate-100 rounded-lg appearance-none cursor-pointer mt-1 accent-indigo-600"
+                className="w-full h-1.5 bg-slate-100 rounded-lg appearance-none cursor-pointer mt-1 accent-indigo-600 dark:bg-slate-800"
               />
             </div>
 
@@ -625,10 +624,10 @@ export default function BarcodeGenerator({ tool }: ToolRendererProps) {
                 type="checkbox"
                 checked={showText}
                 onChange={(e) => setShowText(e.target.checked)}
-                className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 h-4 w-4"
+                className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 h-4 w-4 dark:border-slate-700 dark:text-indigo-400"
               />
-              <label className="text-xs font-semibold text-slate-600" htmlFor="barcode-text-check">
-                Render human-readable text labels underneath
+              <label className="text-xs font-semibold text-slate-600 dark:text-slate-400" htmlFor="barcode-text-check">
+                Show the number under the bars
               </label>
             </div>
           </div>
@@ -636,9 +635,9 @@ export default function BarcodeGenerator({ tool }: ToolRendererProps) {
 
         {/* Preview + downloads */}
         <div className="lg:col-span-7 flex flex-col gap-4">
-          <div className="flex-1 flex flex-col items-center justify-center rounded-2xl border border-slate-200 bg-slate-50/50 p-6 min-h-[350px]">
-            <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 mb-4 block">
-              Vector Barcode Preview (Scalable)
+          <div className="flex-1 flex flex-col items-center justify-center rounded-2xl border border-slate-200 bg-slate-50/50 p-6 min-h-[350px] dark:border-slate-800 dark:bg-slate-950/40">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-4 block">
+              Your barcode
             </span>
 
             {barcodeSvg ? (
@@ -646,15 +645,15 @@ export default function BarcodeGenerator({ tool }: ToolRendererProps) {
                 {/* max-w-full + overflow-x-auto so wide barcodes scroll rather than overflow */}
                 <div
                   ref={containerRef}
-                  className="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/50 w-full max-w-full overflow-x-auto"
+                  className="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/50 w-full max-w-full overflow-x-auto dark:bg-slate-900 dark:border-slate-800"
                   role="img"
                   aria-label={`Generated barcode representing ${inputText}`}
                   dangerouslySetInnerHTML={{ __html: barcodeSvg }}
                   style={{ lineHeight: 0 }} // prevents extra whitespace under inline SVG
                 />
-                <div className="mt-4 p-3 bg-slate-100 rounded-xl border border-slate-200 text-xs w-full max-w-sm text-left" aria-live="polite">
-                  <span className="font-bold text-slate-700 block mb-1">Encoded Content:</span>
-                  <p className="font-mono text-slate-800 break-all select-all">{inputText}</p>
+                <div className="mt-4 p-3 bg-slate-100 rounded-xl border border-slate-200 text-xs w-full max-w-sm text-left dark:bg-slate-800 dark:border-slate-800" aria-live="polite">
+                  <span className="font-bold text-slate-700 block mb-1 dark:text-slate-300">It contains:</span>
+                  <p className="font-mono text-slate-800 break-all select-all dark:text-slate-200">{inputText}</p>
                 </div>
               </>
             ) : (
@@ -677,14 +676,14 @@ export default function BarcodeGenerator({ tool }: ToolRendererProps) {
                   <button
                     type="button"
                     onClick={handleExportSvg}
-                    className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white py-2 text-xs font-bold text-slate-600 hover:bg-slate-50 transition"
+                    className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white py-2 text-xs font-bold text-slate-600 hover:bg-slate-50 transition dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400 dark:hover:bg-slate-800"
                   >
                     Save SVG
                   </button>
                   <button
                     type="button"
                     onClick={handleExportPdf}
-                    className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white py-2 text-xs font-bold text-slate-600 hover:bg-slate-50 transition"
+                    className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white py-2 text-xs font-bold text-slate-600 hover:bg-slate-50 transition dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400 dark:hover:bg-slate-800"
                   >
                     Save PDF
                   </button>

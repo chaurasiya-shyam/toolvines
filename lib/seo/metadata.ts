@@ -33,7 +33,8 @@ export function buildPageMetadata({ title, description, canonicalPath, ogAlt, op
     title: cleanTitle,
     description,
     keywords,
-    robots,
+    // An undefined value would remove the site-wide robots tag instead of inheriting it.
+    ...(robots ? { robots } : {}),
     alternates: {
       canonical: canonicalPath,
       languages: {

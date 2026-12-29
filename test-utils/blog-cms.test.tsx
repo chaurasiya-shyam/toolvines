@@ -4,6 +4,8 @@ import React from 'react';
 
 import { BookPromoCard } from '@/components/blog/BookPromoCard';
 import { blogPosts } from '@/lib/blog-posts';
+import { tools } from '@/lib/catalog';
+import { getDataHandling } from '@/lib/catalog/data-handling';
 import {
   extractAndEnsureHeadingIds,
   renderMarkdownToHtml,
@@ -11,6 +13,24 @@ import {
 } from '@/lib/blog/markdown';
 import { resetBlogStoreForTests } from '@/lib/blog/store';
 import { createApiApp } from '@/services/api/src/app';
+
+describe('Built-in blog posts', () => {
+  const ids = new Set(tools.map((tool) => tool.id));
+
+  test('every tool a post links to exists', () => {
+    for (const post of blogPosts) {
+      for (const [, id] of post.content.matchAll(/href="\/tools\/([a-z0-9-]+)"/g)) expect(ids.has(id!), `${post.slug} links to ${id}`).toBe(true);
+    }
+  });
+
+  test('posts have their own day, and the tool counts in the news post are true', () => {
+    expect(blogPosts.length).toBeGreaterThanOrEqual(10);
+    expect(new Set(blogPosts.map((post) => post.date)).size).toBe(blogPosts.length);
+    const news = blogPosts.find((post) => post.slug === 'toolvines-2-0')!;
+    expect(news.content).toContain(`has ${tools.length} free tools`);
+    expect(news.content).toContain(`${tools.filter((tool) => getDataHandling(tool).kind === 'local').length} of them`);
+  });
+});
 
 describe('Blog CMS, Markdown Renderer & NeelStack Books', () => {
   const originalEnv = { ...process.env };
@@ -186,7 +206,7 @@ describe('Blog CMS, Markdown Renderer & NeelStack Books', () => {
     expect(ssrNewHtml).toContain('Scalable Web Systems Handbook');
     expect(ssrNewHtml).toContain('https://neelstack.com/books/scalable-web-systems');
     expect(ssrNewHtml).toContain('/tools/json-formatter');
-    expect(ssrNewHtml).toContain('On This Page');
+    expect(ssrNewHtml).toContain('On this page');
     expect(ssrNewHtml).toContain('<meta name="robots" content="index, follow" />');
 
     // Verify staging cloudfront preview domain marks blog noindex

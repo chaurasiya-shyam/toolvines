@@ -9,16 +9,12 @@ import { getLocalCurrencySymbol, numberLocale } from '@/lib/currency-detection';
 type BusinessTab =
   | 'youtube'
   | 'fuel'
-  | 'cac-ltv'
-  | 'saas'
-  | 'valuation';
+  | 'cac-ltv';
 
 const SCREEN_BY_TOOL: Record<string, BusinessTab> = {
   'youtube-money-calculator': 'youtube',
   'fuel-cost-calculator': 'fuel',
   'cac-ltv-calculator': 'cac-ltv',
-  'saas-pricing-calculator': 'saas',
-  'business-valuation-calculator': 'valuation',
 };
 
 export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) {
@@ -50,22 +46,8 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
   const [churnRate, setChurnRate] = useState<number>(15); // % annual churn
   const [marginPct, setMarginPct] = useState<number>(70); // gross margin %
 
-  // SaaS Pricing State
-  const [saasSubscribers, setSaasSubscribers] = useState<number>(500);
-  const [pricePerSeat, setPricePerSeat] = useState<number>(29);
-  const [annualChurn, setAnnualChurn] = useState<number>(8);
-
-  // Business Valuation State
-  const [annualRevenue, setAnnualRevenue] = useState<number>(12000000); // 1.2 Crore
-  const [ebitdaMargin, setEbitdaMargin] = useState<number>(20); // 20%
-  const [industryMultiple, setIndustryMultiple] = useState<number>(6); // EBITDA multiple
-  const [valuationGrowthPct, setValuationGrowthPct] = useState<number>(5);
-  const [valuationDiscountPct, setValuationDiscountPct] = useState<number>(10);
-  const [terminalGrowthPct, setTerminalGrowthPct] = useState<number>(3);
-
   useRupeeDefaults(() => {
     setRpm(60);
-    setPricePerSeat(999);
   });
 
   // 1. YouTube Earnings
@@ -115,46 +97,6 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
     };
   }, [marketingSpend, acquiredCustomers, arpu, churnRate, marginPct]);
 
-  // 7. SaaS Pricing (Monthly pricePerSeat * 12 months * 100/annualChurn)
-  const saasResults = useMemo(() => {
-    const mrr = saasSubscribers * pricePerSeat;
-    const arr = mrr * 12;
-    const lifespanMonths = annualChurn > 0 ? (100 / annualChurn) * 12 : 0;
-    const ltv = annualChurn > 0 ? pricePerSeat * lifespanMonths : 0;
-    return {
-      mrr: Math.round(mrr),
-      arr: Math.round(arr),
-      ltv: Math.round(ltv),
-      monthlyChurnPct: parseFloat((annualChurn / 12).toFixed(2)),
-    };
-  }, [saasSubscribers, pricePerSeat, annualChurn]);
-
-  // 8. Business Valuation
-  const valuationResults = useMemo(() => {
-    const ebitda = annualRevenue * (ebitdaMargin / 100);
-    const multipleValuation = ebitda * industryMultiple;
-
-    const discountRate = Math.max(0.02, valuationDiscountPct / 100);
-    const growthRate = valuationGrowthPct / 100;
-    const safeTerminalGrowth = Math.min(discountRate - 0.01, terminalGrowthPct / 100);
-
-    let dcfValuation = 0;
-    let cf = ebitda;
-    for (let i = 1; i <= 5; i++) {
-      cf = cf * (1 + growthRate);
-      dcfValuation += cf / Math.pow(1 + discountRate, i);
-    }
-    const terminalValue = (cf * (1 + safeTerminalGrowth)) / (discountRate - safeTerminalGrowth);
-    dcfValuation += terminalValue / Math.pow(1 + discountRate, 5);
-
-    return {
-      ebitda: Math.round(ebitda),
-      multipleValuation: Math.round(multipleValuation),
-      dcfValuation: Math.round(dcfValuation),
-      effectiveTerminalPct: parseFloat((safeTerminalGrowth * 100).toFixed(1)),
-    };
-  }, [annualRevenue, ebitdaMargin, industryMultiple, valuationGrowthPct, valuationDiscountPct, terminalGrowthPct]);
-
   const copyText = useMemo(() => {
     switch (activeTab) {
       case 'youtube':
@@ -163,29 +105,25 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
         return `Fuel Cost Breakup\nTrip Distance: ${tripDistance} km\nTotal Fuel Needed: ${fuelResults.fuelNeeded} L\nTotal Trip Cost: ${currencySymbol}${fuelResults.totalCost}\nSplit Cost per traveler: ${currencySymbol}${fuelResults.splitCost}`;
       case 'cac-ltv':
         return `LTV:CAC Metrics Dashboard\nCAC: ${currencySymbol}${cacLtvResults.cac}\nCustomer LTV: ${currencySymbol}${cacLtvResults.ltv}\nPayback: ${cacLtvResults.paybackMonths} months\nLTV:CAC Ratio: ${cacLtvResults.ratio}x (${cacLtvResults.health})`;
-      case 'saas':
-        return `SaaS Revenue Projections\nMRR: ${currencySymbol}${saasResults.mrr}\nARR: ${currencySymbol}${saasResults.arr}\nAvg Customer LTV: ${currencySymbol}${saasResults.ltv}`;
-      case 'valuation':
-        return `Business Valuation Projections\nEBITDA: ${currencySymbol}${valuationResults.ebitda}\nMultiple Valuation: ${currencySymbol}${valuationResults.multipleValuation}\nDCF Valuation: ${currencySymbol}${valuationResults.dcfValuation}`;
     }
-  }, [activeTab, youtubeResults, fuelResults, cacLtvResults, saasResults, valuationResults, tripDistance, currencySymbol]);
+  }, [activeTab, youtubeResults, fuelResults, cacLtvResults, tripDistance, currencySymbol]);
 
   return (
     <div className="space-y-6">
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Left Inputs block */}
-        <div className="lg:col-span-6 space-y-5 rounded-2xl border border-slate-200 bg-white p-5">
-          <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider border-b border-slate-100 pb-3">
-            Configure Inputs
+        <div className="lg:col-span-6 space-y-5 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+          <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider border-b border-slate-100 pb-3 dark:text-slate-200 dark:border-slate-800">
+            Your details
           </h3>
 
           {/* YouTube inputs */}
           {activeTab === 'youtube' && (
             <div className="space-y-4">
               <div>
-                <div className="flex justify-between text-xs font-semibold text-slate-600">
+                <div className="flex justify-between text-xs font-semibold text-slate-600 dark:text-slate-400">
                   <label htmlFor="yt-views-input">Daily Video Views</label>
-                  <span className="text-indigo-600 font-bold">{dailyViews.toLocaleString(numberLocale(currencySymbol))} Views</span>
+                  <span className="text-indigo-600 font-bold dark:text-indigo-400">{dailyViews.toLocaleString(numberLocale(currencySymbol))} Views</span>
                 </div>
                 <input
                   aria-label="Daily views slider"
@@ -208,9 +146,9 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
               </div>
 
               <div>
-                <div className="flex justify-between text-xs font-semibold text-slate-600">
+                <div className="flex justify-between text-xs font-semibold text-slate-600 dark:text-slate-400">
                   <label htmlFor="yt-rpm-input">Expected RPM ({currencySymbol} per 1,000 views)</label>
-                  <span className="text-indigo-600 font-bold">{currencySymbol}{rpm}</span>
+                  <span className="text-indigo-600 font-bold dark:text-indigo-400">{currencySymbol}{rpm}</span>
                 </div>
                 <input
                   aria-label="Expected RPM slider"
@@ -241,9 +179,9 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
           {activeTab === 'fuel' && (
             <div className="space-y-4">
               <div>
-                <div className="flex justify-between text-xs font-semibold text-slate-600">
+                <div className="flex justify-between text-xs font-semibold text-slate-600 dark:text-slate-400">
                   <span>Travel Distance</span>
-                  <span className="text-indigo-600 font-bold">{tripDistance} km</span>
+                  <span className="text-indigo-600 font-bold dark:text-indigo-400">{tripDistance} km</span>
                 </div>
                 <input aria-label="Travel Distance"
                   type="range"
@@ -297,7 +235,7 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
             <div className="space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="tv-label" htmlFor="sales-spend-input">Sales & Marketing Spend</label>
+                  <label className="tv-label" htmlFor="sales-spend-input">Money spent on sales and marketing</label>
                   <input
                     id="sales-spend-input"
                     type="number" placeholder="0"
@@ -320,7 +258,7 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
 
               <div className="grid gap-4 sm:grid-cols-3">
                 <div>
-                  <label className="tv-label" htmlFor="arpu-input">ARPU (Annual)</label>
+                  <label className="tv-label" htmlFor="arpu-input">Yearly income per customer</label>
                   <input
                     id="arpu-input"
                     type="number" placeholder="0"
@@ -330,7 +268,7 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
                   />
                 </div>
                 <div>
-                  <label className="tv-label" htmlFor="churn-rate-input">Annual Churn (%)</label>
+                  <label className="tv-label" htmlFor="churn-rate-input">Customers lost each year (%)</label>
                   <input
                     id="churn-rate-input"
                     type="number" placeholder="0"
@@ -353,155 +291,33 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
             </div>
           )}
 
-          {/* SaaS Pricing inputs */}
-          {activeTab === 'saas' && (
-            <div className="space-y-4">
-              <div>
-                <div className="flex justify-between text-xs font-semibold text-slate-600">
-                  <span>SaaS Subscribers</span>
-                  <span className="text-indigo-600 font-bold">{saasSubscribers} Members</span>
-                </div>
-                <input aria-label="SaaS Subscribers"
-                  type="range"
-                  min="50"
-                  max="10000"
-                  step="50"
-                  value={saasSubscribers}
-                  onChange={(e) => setSaasSubscribers(Number(e.target.value))}
-                  className="w-full mt-2 accent-indigo-600"
-                />
-              </div>
 
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="tv-label" htmlFor="price-seat-input">Price Per Seat ({currencySymbol})</label>
-                  <input
-                    id="price-seat-input"
-                    type="number" placeholder="0"
-                    value={pricePerSeat === 0 ? '' : pricePerSeat}
-                    onChange={(e) => setPricePerSeat(Number(e.target.value))}
-                    className="tv-input"
-                  />
-                </div>
-                <div>
-                  <label className="tv-label" htmlFor="annual-churn-input">Annual Churn (%)</label>
-                  <input
-                    id="annual-churn-input"
-                    type="number" placeholder="0"
-                    value={annualChurn === 0 ? '' : annualChurn}
-                    onChange={(e) => setAnnualChurn(Number(e.target.value))}
-                    className="tv-input"
-                  />
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Business Valuation inputs */}
-          {activeTab === 'valuation' && (
-            <div className="space-y-4">
-              <div>
-                <label className="tv-label" htmlFor="annual-revenue-input">Annual Revenue ({currencySymbol})</label>
-                <input
-                  id="annual-revenue-input"
-                  type="number"
-                  placeholder="0"
-                  value={annualRevenue === 0 ? '' : annualRevenue}
-                  onChange={(e) => setAnnualRevenue(Math.max(0, Number(e.target.value)))}
-                  className="tv-input"
-                />
-              </div>
-
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="tv-label" htmlFor="ebitda-margin-input">EBITDA Margin (%)</label>
-                  <input
-                    id="ebitda-margin-input"
-                    type="number"
-                    placeholder="0"
-                    value={ebitdaMargin === 0 ? '' : ebitdaMargin}
-                    onChange={(e) => setEbitdaMargin(Number(e.target.value))}
-                    className="tv-input"
-                  />
-                </div>
-                <div>
-                  <label className="tv-label" htmlFor="ind-multiple-input">Industry EBITDA Multiple</label>
-                  <input
-                    id="ind-multiple-input"
-                    type="number"
-                    placeholder="0"
-                    step="0.5"
-                    value={industryMultiple === 0 ? '' : industryMultiple}
-                    onChange={(e) => setIndustryMultiple(Math.max(0, Number(e.target.value)))}
-                    className="tv-input"
-                  />
-                </div>
-              </div>
-
-              <div className="grid gap-4 sm:grid-cols-3 border-t border-slate-100 pt-3">
-                <div>
-                  <label className="tv-label" htmlFor="val-growth-input">5Y Growth (%)</label>
-                  <input
-                    id="val-growth-input"
-                    type="number"
-                    step="0.5"
-                    value={valuationGrowthPct}
-                    onChange={(e) => setValuationGrowthPct(Number(e.target.value))}
-                    className="tv-input"
-                  />
-                </div>
-                <div>
-                  <label className="tv-label" htmlFor="val-discount-input">WACC / Discount (%)</label>
-                  <input
-                    id="val-discount-input"
-                    type="number"
-                    min="2"
-                    step="0.5"
-                    value={valuationDiscountPct}
-                    onChange={(e) => setValuationDiscountPct(Math.max(2, Number(e.target.value)))}
-                    className="tv-input"
-                  />
-                </div>
-                <div>
-                  <label className="tv-label" htmlFor="val-terminal-input">Terminal Growth (%)</label>
-                  <input
-                    id="val-terminal-input"
-                    type="number"
-                    step="0.5"
-                    value={terminalGrowthPct}
-                    onChange={(e) => setTerminalGrowthPct(Number(e.target.value))}
-                    className="tv-input"
-                  />
-                </div>
-              </div>
-            </div>
-          )}
         </div>
 
         {/* Right Outputs block */}
         <div className="lg:col-span-6 space-y-6">
-          <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-xs">
+          <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-indigo-50 p-6 shadow-xs dark:border-indigo-900 dark:from-indigo-950/40 dark:to-indigo-950/40">
             {activeTab === 'youtube' && (
               <div className="space-y-4">
                 <div>
-                  <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block">
+                  <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest block">
                     Estimated Monthly Earnings
                   </span>
-                  <span className="text-5xl font-black text-indigo-700">
+                  <span className="text-5xl font-bold text-indigo-700 dark:text-indigo-300">
                     {currencySymbol}{youtubeResults.monthly.toLocaleString(numberLocale(currencySymbol))}
                   </span>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4 border-t border-indigo-100 pt-4 text-xs">
+                <div className="grid grid-cols-2 gap-4 border-t border-indigo-100 pt-4 text-xs dark:border-indigo-900">
                   <div>
-                    <span className="block text-slate-500 font-sans">Daily Projected Revenue</span>
-                    <span className="text-sm font-bold text-slate-800">
+                    <span className="block text-slate-500 font-sans dark:text-slate-400">Daily Projected Revenue</span>
+                    <span className="text-sm font-bold text-slate-800 dark:text-slate-200">
                       {currencySymbol}{youtubeResults.daily.toLocaleString(numberLocale(currencySymbol))}
                     </span>
                   </div>
                   <div>
-                    <span className="block text-slate-500 font-sans">Annual Projected Revenue</span>
-                    <span className="text-sm font-bold text-slate-800">
+                    <span className="block text-slate-500 font-sans dark:text-slate-400">Annual Projected Revenue</span>
+                    <span className="text-sm font-bold text-slate-800 dark:text-slate-200">
                       {currencySymbol}{youtubeResults.annual.toLocaleString(numberLocale(currencySymbol))}
                     </span>
                   </div>
@@ -514,24 +330,24 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
             {activeTab === 'fuel' && (
               <div className="space-y-4">
                 <div>
-                  <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block">
+                  <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest block">
                     Split Cost Per Traveler
                   </span>
-                  <span className="text-5xl font-black text-indigo-700">
+                  <span className="text-5xl font-bold text-indigo-700 dark:text-indigo-300">
                     {currencySymbol} {fuelResults.splitCost.toLocaleString(numberLocale(currencySymbol))}
                   </span>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4 border-t border-indigo-100 pt-4 text-xs">
+                <div className="grid grid-cols-2 gap-4 border-t border-indigo-100 pt-4 text-xs dark:border-indigo-900">
                   <div>
-                    <span className="block text-slate-500 font-sans">Total Journey Fuel Required</span>
-                    <span className="text-sm font-bold text-slate-800">
+                    <span className="block text-slate-500 font-sans dark:text-slate-400">Total Journey Fuel Required</span>
+                    <span className="text-sm font-bold text-slate-800 dark:text-slate-200">
                       {fuelResults.fuelNeeded} Liters
                     </span>
                   </div>
                   <div>
-                    <span className="block text-slate-500 font-sans">Total Fuel Bill</span>
-                    <span className="text-sm font-bold text-slate-800">
+                    <span className="block text-slate-500 font-sans dark:text-slate-400">Total Fuel Bill</span>
+                    <span className="text-sm font-bold text-slate-800 dark:text-slate-200">
                       {currencySymbol} {fuelResults.totalCost.toLocaleString(numberLocale(currencySymbol))}
                     </span>
                   </div>
@@ -543,36 +359,36 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
             {activeTab === 'cac-ltv' && (
               <div className="space-y-4">
                 <div>
-                  <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block">
+                  <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest block">
                     LTV : CAC Health Ratio
                   </span>
-                  <span className="text-5xl font-black text-indigo-700">
+                  <span className="text-5xl font-bold text-indigo-700 dark:text-indigo-300">
                     {cacLtvResults.ratio} x
                   </span>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4 border-t border-indigo-100 pt-4 text-xs">
+                <div className="grid grid-cols-2 gap-4 border-t border-indigo-100 pt-4 text-xs dark:border-indigo-900">
                   <div>
-                    <span className="block text-slate-500 font-sans">CAC Cost per User</span>
-                    <span className="text-sm font-bold text-slate-800">
+                    <span className="block text-slate-500 font-sans dark:text-slate-400">CAC Cost per User</span>
+                    <span className="text-sm font-bold text-slate-800 dark:text-slate-200">
                       {currencySymbol} {cacLtvResults.cac.toLocaleString(numberLocale(currencySymbol))}
                     </span>
                   </div>
                   <div>
-                    <span className="block text-slate-500 font-sans">Projected Customer LTV</span>
-                    <span className="text-sm font-bold text-emerald-700">
+                    <span className="block text-slate-500 font-sans dark:text-slate-400">Projected Customer LTV</span>
+                    <span className="text-sm font-bold text-emerald-700 dark:text-emerald-300">
                       {currencySymbol} {cacLtvResults.ltv.toLocaleString(numberLocale(currencySymbol))}
                     </span>
                   </div>
                   <div>
-                    <span className="block text-slate-500 font-sans">CAC Payback Period</span>
-                    <span className="text-sm font-bold text-slate-800">
+                    <span className="block text-slate-500 font-sans dark:text-slate-400">CAC Payback Period</span>
+                    <span className="text-sm font-bold text-slate-800 dark:text-slate-200">
                       {cacLtvResults.paybackMonths} Months
                     </span>
                   </div>
                   <div>
-                    <span className="block text-slate-500 font-sans">Health Evaluation</span>
-                    <span className="text-sm font-bold text-indigo-700">
+                    <span className="block text-slate-500 font-sans dark:text-slate-400">Health Evaluation</span>
+                    <span className="text-sm font-bold text-indigo-700 dark:text-indigo-300">
                       {cacLtvResults.health}
                     </span>
                   </div>
@@ -580,71 +396,9 @@ export default function BusinessCreatorCalculators({ tool }: ToolRendererProps) 
               </div>
             )}
 
-            {activeTab === 'saas' && (
-              <div className="space-y-4">
-                <div>
-                  <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block">
-                    Monthly Recurring Revenue (MRR)
-                  </span>
-                  <span className="text-5xl font-black text-indigo-700">
-                    {currencySymbol}{saasResults.mrr.toLocaleString(numberLocale(currencySymbol))}
-                  </span>
-                </div>
 
-                <div className="grid grid-cols-3 gap-3 border-t border-indigo-100 pt-4 text-xs">
-                  <div>
-                    <span className="block text-slate-500 font-sans">Annual ARR</span>
-                    <span className="text-sm font-bold text-slate-800">
-                      {currencySymbol}{saasResults.arr.toLocaleString(numberLocale(currencySymbol))}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="block text-slate-500 font-sans">Customer LTV</span>
-                    <span className="text-sm font-bold text-emerald-700">
-                      {currencySymbol}{saasResults.ltv.toLocaleString(numberLocale(currencySymbol))}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="block text-slate-500 font-sans">Monthly Churn</span>
-                    <span className="text-sm font-bold text-slate-800">
-                      {saasResults.monthlyChurnPct}%
-                    </span>
-                  </div>
-                </div>
-              </div>
-            )}
 
-            {activeTab === 'valuation' && (
-              <div className="space-y-4">
-                <div>
-                  <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest block">
-                    EBITDA Multiplier Valuation
-                  </span>
-                  <span className="text-4xl font-black text-indigo-700">
-                    {currencySymbol} {valuationResults.multipleValuation.toLocaleString(numberLocale(currencySymbol))}
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-2 gap-4 border-t border-indigo-100 pt-4 text-xs">
-                  <div>
-                    <span className="block text-slate-500 font-sans">Annual EBITDA Earnings</span>
-                    <span className="text-sm font-bold text-slate-800">
-                      {currencySymbol} {valuationResults.ebitda.toLocaleString(numberLocale(currencySymbol))}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="block text-slate-500 font-sans">
-                      5Y DCF Valuation ({valuationDiscountPct}% WACC / {valuationResults.effectiveTerminalPct}% Term)
-                    </span>
-                    <span className="text-sm font-bold text-indigo-700">
-                      {currencySymbol} {valuationResults.dcfValuation.toLocaleString(numberLocale(currencySymbol))}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            <div className="mt-5 flex justify-end border-t border-indigo-100/50 pt-4">
+            <div className="mt-5 flex justify-end border-t border-indigo-100/50 pt-4 dark:border-indigo-900">
               <CopyBtn value={copyText} />
             </div>
           </div>

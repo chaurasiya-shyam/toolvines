@@ -1,12 +1,12 @@
 'use client';
 
+import { useRevealResult } from '@/lib/hooks/useRevealResult';
 import { useState, useCallback, useRef } from 'react';
-import Link from 'next/link';
-import { ImageIcon, Download, AlertCircle, CheckCircle, ArrowRight } from 'lucide-react';
+import { ImageIcon, Download, ArrowRight } from 'lucide-react';
 import { DropZone } from '@/components/tools/shared/DropZone';
 import { ActionBtn } from '@/components/tools/shared/ActionBtn';
 import { useToast } from '@/lib/hooks/useToast';
-import { exportOutputFile, formatBytes } from '@/lib/tool-utils';
+import { triggerDownload, formatBytes } from '@/lib/tool-utils';
 import { trackUpload, trackDownload, trackSuccess, trackError } from '@/lib/analytics/tool-events';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
 
@@ -37,6 +37,8 @@ export default function SvgToPng({ tool }: ToolRendererProps) {
 
   const [isConverting, setIsConverting] = useState(false);
   const [previewSrc, setPreviewSrc] = useState('');
+  const outputRef = useRef<Blob | null>(null);
+  const resultRef = useRevealResult(previewSrc);
   const [outputSize, setOutputSize] = useState(0);
   const [outputDims, setOutputDims] = useState({ w: 0, h: 0 });
 
@@ -111,6 +113,7 @@ export default function SvgToPng({ tool }: ToolRendererProps) {
           canvas.toBlob((resultBlob) => {
             if (!resultBlob) { reject(new Error('Conversion failed')); return; }
             setOutputSize(resultBlob.size);
+            outputRef.current = resultBlob;
             setOutputDims({ w: targetW, h: targetH });
             const previewUrl = URL.createObjectURL(resultBlob);
             setPreviewSrc(previewUrl);
@@ -151,8 +154,6 @@ export default function SvgToPng({ tool }: ToolRendererProps) {
           accept={['image/svg+xml', '.svg']}
           multiple={false}
           onFiles={handleFiles}
-          label="Drop your SVG file here or click to browse"
-          sublabel="SVG files only · Rendered locally, no upload"
           icon={<ImageIcon className="h-5 w-5" />}
         />
       </div>
@@ -169,7 +170,7 @@ export default function SvgToPng({ tool }: ToolRendererProps) {
             {/* ORIGINAL */}
             <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs">
               <div className="flex items-center justify-between px-3 py-2 border-b border-slate-100 dark:border-slate-800/60">
-                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Original SVG</span>
+                <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Original SVG</span>
                 <span className="text-xs font-bold text-slate-700 dark:text-slate-350 tabular-nums">{formatBytes(svgFile.size)}</span>
               </div>
               <div className="flex items-center justify-center bg-slate-50 dark:bg-slate-950 p-4 h-64 border-b border-slate-100 dark:border-slate-800/60 [background-image:radial-gradient(#cbd5e1_1px,transparent_1px)] dark:[background-image:radial-gradient(#334155_1px,transparent_1px)] [background-size:12px_12px]">
@@ -193,7 +194,7 @@ export default function SvgToPng({ tool }: ToolRendererProps) {
               previewSrc ? 'border-emerald-250 dark:border-emerald-950 bg-emerald-50/5 dark:bg-emerald-950/5' : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900'
             }`}>
               <div className="flex items-center justify-between px-3 py-2 border-b border-slate-100 dark:border-slate-800/60">
-                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Converted</span>
+                <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Converted</span>
                 {previewSrc ? (
                   <span className="text-xs font-bold text-emerald-700 dark:text-emerald-450 tabular-nums">{formatBytes(outputSize)}</span>
                 ) : (
@@ -203,8 +204,8 @@ export default function SvgToPng({ tool }: ToolRendererProps) {
               <div className="flex items-center justify-center bg-slate-50 dark:bg-slate-950 p-4 h-64 border-b border-slate-100 dark:border-slate-800/60 [background-image:radial-gradient(#cbd5e1_1px,transparent_1px)] dark:[background-image:radial-gradient(#334155_1px,transparent_1px)] [background-size:12px_12px]">
                 {isConverting ? (
                   <div className="flex flex-col items-center justify-center gap-2">
-                    <div className="h-8 w-8 rounded-full border-[3px] border-indigo-200 border-t-indigo-650 animate-spin" />
-                    <span className="text-xs text-slate-500">Converting...</span>
+                    <div className="h-8 w-8 rounded-full border-[3px] border-indigo-200 border-t-indigo-650 animate-spin dark:border-indigo-800" />
+                    <span className="text-xs text-slate-500 dark:text-slate-400">Converting…</span>
                   </div>
                 ) : previewSrc ? (
                   /* eslint-disable-next-line @next/next/no-img-element */
@@ -212,7 +213,7 @@ export default function SvgToPng({ tool }: ToolRendererProps) {
                 ) : (
                   <div className="text-center px-4">
                     <ImageIcon className="h-8 w-8 text-slate-350 dark:text-slate-700 mx-auto mb-2" />
-                    <p className="text-xs text-slate-400 font-semibold">Click Convert SVG to preview</p>
+                    <p className="text-xs text-slate-400 font-semibold">Press Convert SVG to see it</p>
                   </div>
                 )}
               </div>
@@ -231,17 +232,14 @@ export default function SvgToPng({ tool }: ToolRendererProps) {
 
           {/* Workflow Chain / Results action */}
           {previewSrc && !isConverting && (
-            <div className="rounded-2xl border border-indigo-100 dark:border-indigo-900 bg-white dark:bg-slate-900 p-4 space-y-3 shadow-xs">
-              <h3 className="text-xs font-black uppercase tracking-wider text-slate-550 dark:text-slate-400">Ready to save?</h3>
+            <div ref={resultRef} className="scroll-mt-24 rounded-2xl border border-indigo-100 dark:border-indigo-900 bg-white dark:bg-slate-900 p-4 space-y-3 shadow-xs">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-550 dark:text-slate-400">Your picture is ready</h3>
               <div className="flex flex-wrap items-center gap-2.5">
                 <ActionBtn
                   onClick={() => {
                     const ext = FORMAT_OPTIONS.find((f) => f.value === format)?.ext ?? 'png';
                     const filename = (svgFile.name.replace(/\.svg$/i, '') ?? 'converted') + '.' + ext;
-                    const a = document.createElement('a');
-                    a.href = previewSrc;
-                    a.download = filename;
-                    a.click();
+                    if (outputRef.current) triggerDownload(outputRef.current, filename);
                     trackDownload(tool.id, filename, outputSize);
                   }}
                   variant="primary"
@@ -259,7 +257,7 @@ export default function SvgToPng({ tool }: ToolRendererProps) {
         <div className="min-w-0 space-y-4 order-1 lg:order-2">
           <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-4 shadow-xs">
             <div className="flex items-center justify-between pb-1 border-b border-slate-100 dark:border-slate-800/60">
-              <h2 className="text-sm font-bold text-slate-800 dark:text-white">Output Settings</h2>
+              <h2 className="text-sm font-bold text-slate-800 dark:text-white">Options</h2>
               <button
                 type="button"
                 onClick={reset}
@@ -271,7 +269,7 @@ export default function SvgToPng({ tool }: ToolRendererProps) {
 
             {/* Size scale preset options */}
             <div className="space-y-1.5">
-              <label className="text-[10px] font-black uppercase tracking-wider text-slate-400">Scale / Size</label>
+              <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Size</label>
               <div className="flex flex-wrap gap-1.5">
                 {SCALE_OPTIONS.map((s) => (
                   <button
@@ -341,7 +339,7 @@ export default function SvgToPng({ tool }: ToolRendererProps) {
 
             {/* Output formats preset pills */}
             <div className="space-y-1.5">
-              <label className="text-[10px] font-black uppercase tracking-wider text-slate-400">Format</label>
+              <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Format</label>
               <div className="grid grid-cols-3 gap-1.5">
                 {FORMAT_OPTIONS.map((f) => (
                   <button
@@ -363,7 +361,7 @@ export default function SvgToPng({ tool }: ToolRendererProps) {
             {/* Background Color selector */}
             {format !== 'image/png' && (
               <div className="space-y-1.5">
-                <label htmlFor="svg-bg-2" className="text-[10px] font-black uppercase tracking-wider text-slate-400 block">
+                <label htmlFor="svg-bg-2" className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
                   Background Color
                 </label>
                 <div className="flex items-center gap-2">
@@ -374,7 +372,7 @@ export default function SvgToPng({ tool }: ToolRendererProps) {
                     onChange={(e) => { setBgColor(e.target.value); setPreviewSrc(''); }}
                     className="h-9 w-12 cursor-pointer rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-0.5"
                   />
-                  <span className="text-xs font-mono text-slate-500">{bgColor}</span>
+                  <span className="text-xs font-mono text-slate-500 dark:text-slate-400">{bgColor}</span>
                 </div>
               </div>
             )}
@@ -382,7 +380,7 @@ export default function SvgToPng({ tool }: ToolRendererProps) {
             {/* Quality control slider */}
             {format !== 'image/png' && (
               <div className="space-y-1.5">
-                <div className="flex justify-between items-center text-[10px] font-black uppercase tracking-wider text-slate-400">
+                <div className="flex justify-between items-center text-[10px] font-bold uppercase tracking-wider text-slate-400">
                   <span>Quality</span>
                   <span className="text-slate-650 dark:text-slate-350 text-xs">{Math.round(quality * 100)}%</span>
                 </div>
@@ -402,7 +400,7 @@ export default function SvgToPng({ tool }: ToolRendererProps) {
               size="md"
               icon={<ArrowRight className="h-4 w-4" />}
             >
-              {isConverting ? 'Converting...' : 'Convert SVG'}
+              {isConverting ? 'Converting…' : 'Convert SVG'}
             </ActionBtn>
           </div>
         </div>

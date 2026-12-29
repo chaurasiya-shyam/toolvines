@@ -107,24 +107,6 @@ const rawDeveloperTools: Tool[] = [
     keywords: ['json merge', 'deep merge json', 'combine json files'],
   }),
   createDeveloperTool({
-    id: 'json-patch-generator',
-    name: 'JSON Patch Generator',
-    description: 'Generate RFC6902 JSON Patch operations from old and new JSON versions in one workflow.',
-    fullDescription:
-      'Produce machine-friendly patch operations between baseline and target JSON states, then copy or export the JSON Patch output for APIs and deployment scripts.',
-    icon: '🩹',
-    keywords: ['json patch', 'rfc6902', 'json change operations'],
-  }),
-  createDeveloperTool({
-    id: 'json-search',
-    name: 'JSON Search',
-    description: 'Search JSON keys and values with regex support, path matches, and highlighted hit lists.',
-    fullDescription:
-      'Search deeply nested JSON by key, value or regular expression and see the full path to every match.',
-    icon: '🔎',
-    keywords: ['json search', 'jsonpath search', 'find in json'],
-  }),
-  createDeveloperTool({
     id: 'json-flatten',
     name: 'JSON Flatten',
     description: 'Flatten nested JSON objects into dot-notation paths for mapping and transformation tasks.',
@@ -159,24 +141,6 @@ const rawDeveloperTools: Tool[] = [
       'Turn an escaped JSON string back into readable text. Handy for reading API logs and stored messages.',
     icon: '🔓',
     keywords: ['unescape json', 'decode json string', 'json string parser'],
-  }),
-  createDeveloperTool({
-    id: 'json-key-extractor',
-    name: 'JSON Key Extractor',
-    description: 'Extract all JSON keys and paths with unique key summaries for schema and audit workflows.',
-    fullDescription:
-      'List every key in a JSON document with its full path, and see how many different keys there are.',
-    icon: '🗂️',
-    keywords: ['json key extractor', 'extract json keys', 'json paths list'],
-  }),
-  createDeveloperTool({
-    id: 'json-array-tool',
-    name: 'JSON Array Tool',
-    description: 'Process JSON arrays with deduplicate, sort-ready workflows, and selectable field handling.',
-    fullDescription:
-      'Manipulate JSON arrays with common operations such as deduplication and field-level shaping to prepare clean records for APIs and reporting tools.',
-    icon: '🧮',
-    keywords: ['json array tool', 'deduplicate json array', 'json record processing'],
   }),
   createDeveloperTool({
     id: 'json-schema-generator',
@@ -714,28 +678,6 @@ const rawDeveloperTools: Tool[] = [
     ],
   },
   {
-    id: 'csv-formatter',
-    name: 'CSV Formatter and Cleaner',
-    description: 'Clean and format CSV columns, adjusting field separators and enclosures.',
-    fullDescription: 'CSV Formatter and Cleaner formats tabular data outputs, setting custom field limits, formatting separators, and trimming spacing from fields.',
-    categoryId: 'developer-tools',
-    category: 'Developer Tools',
-    family: 'developer',
-    icon: '📋',
-    available: true,
-    keywords: ['csv formatter', 'format csv separator', 'clean csv columns data', 'csv layout formatter'],
-    howToSteps: [
-      { name: 'Input Messy CSV or Delimited Data', text: 'Paste comma, semicolon, pipe, or tab-separated rows or upload a file from disk.' },
-      { name: 'Select Output Format Style', text: 'Choose Clean RFC-4180 CSV for valid re-quoting, Aligned Columns View for monospace inspection, or Markdown Table for documentation.' },
-      { name: 'Copy or Download Clean File', text: 'Copy formatted rows or download valid .csv / .md files directly.' },
-    ],
-    faq: [
-      { question: 'Will Clean RFC-4180 CSV escape commas inside values properly?', answer: 'Yes. Fields containing delimiters, quotes, or newlines are automatically quoted and internal quotes doubled according to RFC-4180.' },
-      { question: 'Can I turn a CSV sheet into a Markdown table for GitHub?', answer: 'Yes. Set Output Format to Markdown Table to convert rows immediately into GFM pipe tables and download as .md.' },
-      { question: 'Does Auto-detect find semicolons and tabs automatically?', answer: 'Yes. European semicolon CSVs and Excel tab-delimited copies are detected automatically when Auto-detect is active.' },
-    ],
-  },
-  {
     id: 'curl-generator',
     name: 'CURL Command Line Generator',
     description: 'Generate CURL commands by selecting request methods, headers, and bodies.',
@@ -844,18 +786,6 @@ const rawDeveloperTools: Tool[] = [
     keywords: ['glassmorphism generator', 'css glass styles', 'backdrop filter blur', 'modern ui styles'],
   },
   {
-    id: 'neumorphism-generator',
-    name: 'CSS Neumorphism Generator',
-    description: 'Create neumorphic card styles visually, adjusting color and shadow bounds.',
-    fullDescription: 'CSS Neumorphism Generator builds soft card interfaces, adjusting light offsets, blur curves, border radius, and outputting CSS properties.',
-    categoryId: 'developer-tools',
-    category: 'Developer Tools',
-    family: 'developer',
-    icon: '📱',
-    available: true,
-    keywords: ['neumorphism generator', 'soft shadow css', 'neumorphic UI builder', 'flat layout card styles'],
-  },
-  {
     id: 'flexbox-playground',
     name: 'CSS Flexbox Layout Playground',
     description: 'Visualize CSS flex alignments, directions, and spacing interactively.',
@@ -903,30 +833,6 @@ const rawDeveloperTools: Tool[] = [
     available: true,
     keywords: ['svg wave generator', 'vector waves divider', 'page curve header', 'generate svg wave'],
   },
-  {
-    id: 'css-animation-generator',
-    name: 'CSS Keyframe Animation Builder',
-    description: 'Create keyframe animations visually, exporting @keyframes CSS code.',
-    fullDescription: 'Build a CSS keyframe animation. Change the duration, repeat and easing, watch it play, then copy the CSS.',
-    categoryId: 'developer-tools',
-    category: 'Developer Tools',
-    family: 'developer',
-    icon: '🎬',
-    available: true,
-    keywords: ['css animation generator', 'keyframe builder tool', 'animate components online', 'css transitions exporter'],
-  },
-  {
-    id: 'css-button-generator',
-    name: 'CSS Button Style Generator',
-    description: 'Design interactive buttons visually, exporting complete CSS property blocks.',
-    fullDescription: 'Design a button with your own size, border, hover effect and shadow, then copy the CSS.',
-    categoryId: 'developer-tools',
-    category: 'Developer Tools',
-    family: 'developer',
-    icon: '🔘',
-    available: true,
-    keywords: ['css button generator', 'button styles builder', 'generate ui buttons', 'button design code'],
-  },
 ];
 
 export const developerTools: Tool[] = rawDeveloperTools.map(withSeoEnrichment);
@@ -948,9 +854,9 @@ const rawUtilityTools: Tool[] = [
   {
     id: 'world-clock',
     name: 'World Clock',
-    description: 'Live real-time clocks across 10 global business hubs, updating every second.',
+    description: 'See the time in any city, how far ahead or behind you it is, and slide to check another time of day.',
     fullDescription:
-      'Track the current time across New York, London, Tokyo, Dubai, San Francisco, Mumbai, Sydney, Singapore, Paris, and São Paulo — all in one clean live dashboard.',
+      'Add the cities you care about and see their time, date and difference from yours, with a map of day and night. Move the slider to see what time it will be everywhere when you want to call. Your list is saved on this device.',
     categoryId: 'utilities',
     category: 'Utilities',
     family: 'utility',
@@ -982,18 +888,6 @@ const rawUtilityTools: Tool[] = [
     icon: '🔢',
     featured: true,
     keywords: ['unix timestamp converter', 'epoch converter', 'unix to date', 'timestamp to iso', 'epoch to datetime', 'unix time', 'system time', 'posix time'],
-  },
-  {
-    id: 'batch-timestamp-converter',
-    name: 'Batch Timestamp Converter',
-    description: 'Paste up to 100 Unix timestamps and convert them all to readable dates at once.',
-    fullDescription:
-      'Save time processing logs or exports — paste a raw list of Unix epoch integers and convert all of them to ISO or human-readable calendar dates in one click.',
-    categoryId: 'utilities',
-    category: 'Utilities',
-    family: 'utility',
-    icon: '📋',
-    keywords: ['batch timestamp converter', 'bulk unix to date', 'timestamp list converter', 'log timestamp parser', 'epoch', 'log parser', 'bulk converter'],
   },
   {
     id: 'business-days-calculator',
@@ -1045,18 +939,6 @@ const rawUtilityTools: Tool[] = [
     keywords: ['military time converter', '24 hour time', '12 to 24 hour', 'army time', 'military clock'],
   },
   {
-    id: 'leap-year-checker',
-    name: 'Leap Year Checker',
-    description: 'Check instantly if any year is a leap year with the full mathematical rule explained.',
-    fullDescription:
-      'Enter any year — past or future — and instantly see whether it is a leap year, along with a clear step-by-step breakdown of the divisibility rule used to determine it.',
-    categoryId: 'utilities',
-    category: 'Utilities',
-    family: 'utility',
-    icon: '🗓️',
-    keywords: ['leap year checker', 'is it a leap year', 'leap year calculator', 'leap year rule'],
-  },
-  {
     id: 'week-number-finder',
     name: 'Week Number Finder',
     description: 'Find the ISO week number for any date, or check what week number today falls on.',
@@ -1079,18 +961,6 @@ const rawUtilityTools: Tool[] = [
     family: 'utility',
     icon: '🧾',
     keywords: ['timecard calculator', 'timesheet calculator', 'weekly hours calculator', 'freelancer pay calculator', 'timesheet', 'overtime', 'pay calculator', 'freelancer card', 'wage tracker'],
-  },
-  {
-    id: 'flight-jetlag-optimizer',
-    name: 'Flight & Jet Lag Optimizer',
-    description: 'Visualize how your biological clock shifts based on departure timezone and flight duration.',
-    fullDescription:
-      'Input your home timezone, destination timezone, and flight duration to see how many hours your internal clock shifts and get practical sleep tips for minimizing jet lag.',
-    categoryId: 'utilities',
-    category: 'Utilities',
-    family: 'utility',
-    icon: '✈️',
-    keywords: ['jet lag calculator', 'flight timezone calculator', 'biological clock shift', 'travel time converter', 'jetlag', 'sleep shift', 'travel sleep'],
   },
   {
     id: 'hijri-gregorian-converter',
@@ -1348,18 +1218,6 @@ const rawUtilityTools: Tool[] = [
     icon: '💵',
     available: true,
     keywords: ['currency converter', 'usd to eur', 'exchange rate calculator', 'currency conversion', 'money', 'forex', 'forex rates', 'exchange rate', 'cash'],
-  },
-  {
-    id: 'random-curiosity-generator',
-    name: 'Random Curiosity Generator',
-    description: 'Get random curious facts and links to related tools.',
-    fullDescription: 'Random Curiosity Generator displays daily deterministic facts or random curiosity facts, offering instant internal linking to tools on our platform.',
-    categoryId: 'utilities',
-    category: 'Utilities',
-    family: 'utility',
-    icon: '💡',
-    available: true,
-    keywords: ['random curiosity generator', 'daily curiosity', 'fun facts', 'did you know facts'],
   },
 ];
 

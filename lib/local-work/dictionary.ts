@@ -72,7 +72,7 @@ const en = {
   chooseNew: "Choose another or change settings to try again.",
   dimensions: "Leave both blank to keep original dimensions.",
   limits:
-    "Up to 20 MiB, 24 megapixels input and 16 megapixels output. Tiny target sizes may be impossible.",
+    "Up to 20 MiB, 52 megapixels input and 16 megapixels output. Tiny target sizes may be impossible.",
   preview: "Prepared image preview",
   close: "Clear task text",
   units: {

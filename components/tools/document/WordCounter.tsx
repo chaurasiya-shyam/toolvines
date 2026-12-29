@@ -2,24 +2,7 @@
 
 import { useMemo, useState, useRef, useEffect } from 'react';
 import { sanitizeUserText, TEXT_LIMITS } from '@/lib/validation';
-import {
-  FileText,
-  Copy,
-  Trash2,
-  Upload,
-  Download,
-  Volume2,
-  VolumeX,
-  Target,
-  Sparkles,
-  BarChart3,
-  BookOpen,
-  Clock,
-  Zap,
-  CheckCircle2,
-  Search,
-  RotateCcw,
-} from 'lucide-react';
+import { Copy, Trash2, Upload, Download, Volume2, VolumeX, Target, BarChart3, BookOpen, CheckCircle2, Search } from 'lucide-react';
 import { copyText } from '@/lib/clipboard';
 
 // Common English Stop Words for Keyword Density Filtering
@@ -285,36 +268,36 @@ export default function WordCounter() {
       <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4 lg:grid-cols-8">
         {/* Words */}
         <div className="relative overflow-hidden rounded-2xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-md bg-white/80 dark:bg-slate-900/70 p-3.5 shadow-xs text-center">
-          <span className="block text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">Words</span>
-          <span className="mt-1 block text-2xl font-black text-indigo-600 dark:text-indigo-400">{analytics.wordCount}</span>
+          <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Words</span>
+          <span className="mt-1 block text-2xl font-bold text-indigo-600 dark:text-indigo-400">{analytics.wordCount}</span>
           <span className="mt-0.5 block text-[9px] font-bold text-slate-500 dark:text-slate-400">{analytics.uniqueWordCount} unique</span>
         </div>
 
         {/* Characters */}
         <div className="relative overflow-hidden rounded-2xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-md bg-white/80 dark:bg-slate-900/70 p-3.5 shadow-xs text-center">
-          <span className="block text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">Characters</span>
-          <span className="mt-1 block text-2xl font-black text-cyan-600 dark:text-cyan-400">{analytics.charCount}</span>
+          <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Characters</span>
+          <span className="mt-1 block text-2xl font-bold text-cyan-600 dark:text-cyan-400">{analytics.charCount}</span>
           <span className="mt-0.5 block text-[9px] font-bold text-slate-500 dark:text-slate-400">{analytics.charNoSpaces} no spaces</span>
         </div>
 
         {/* Sentences */}
         <div className="relative overflow-hidden rounded-2xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-md bg-white/80 dark:bg-slate-900/70 p-3.5 shadow-xs text-center">
-          <span className="block text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">Sentences</span>
-          <span className="mt-1 block text-2xl font-black text-emerald-600 dark:text-emerald-400">{analytics.sentenceCount}</span>
+          <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Sentences</span>
+          <span className="mt-1 block text-2xl font-bold text-emerald-600 dark:text-emerald-400">{analytics.sentenceCount}</span>
           <span className="mt-0.5 block text-[9px] font-bold text-slate-500 dark:text-slate-400">Avg {analytics.avgSentenceLength} w/s</span>
         </div>
 
         {/* Paragraphs */}
         <div className="relative overflow-hidden rounded-2xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-md bg-white/80 dark:bg-slate-900/70 p-3.5 shadow-xs text-center">
-          <span className="block text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">Paragraphs</span>
-          <span className="mt-1 block text-2xl font-black text-amber-600 dark:text-amber-400">{analytics.paragraphCount}</span>
+          <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Paragraphs</span>
+          <span className="mt-1 block text-2xl font-bold text-amber-600 dark:text-amber-400">{analytics.paragraphCount}</span>
           <span className="mt-0.5 block text-[9px] font-bold text-slate-500 dark:text-slate-400">{analytics.lineCount} lines</span>
         </div>
 
         {/* Reading Time */}
         <div className="relative overflow-hidden rounded-2xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-md bg-white/80 dark:bg-slate-900/70 p-3.5 shadow-xs text-center">
-          <span className="block text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">Read Time</span>
-          <span className="mt-1 block text-lg font-black text-purple-600 dark:text-purple-400">
+          <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Read Time</span>
+          <span className="mt-1 block text-lg font-bold text-purple-600 dark:text-purple-400">
             {analytics.readingMin}m {analytics.readingSec}s
           </span>
           <span className="mt-0.5 block text-[9px] font-bold text-slate-500 dark:text-slate-400">@ 200 WPM</span>
@@ -322,8 +305,8 @@ export default function WordCounter() {
 
         {/* Speaking Time */}
         <div className="relative overflow-hidden rounded-2xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-md bg-white/80 dark:bg-slate-900/70 p-3.5 shadow-xs text-center">
-          <span className="block text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">Speak Time</span>
-          <span className="mt-1 block text-lg font-black text-pink-600 dark:text-pink-400">
+          <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Speak Time</span>
+          <span className="mt-1 block text-lg font-bold text-pink-600 dark:text-pink-400">
             {analytics.speakingMin}m {analytics.speakingSec}s
           </span>
           <span className="mt-0.5 block text-[9px] font-bold text-slate-500 dark:text-slate-400">@ 140 WPM</span>
@@ -331,15 +314,15 @@ export default function WordCounter() {
 
         {/* Readability Score */}
         <div className="relative overflow-hidden rounded-2xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-md bg-white/80 dark:bg-slate-900/70 p-3.5 shadow-xs text-center">
-          <span className="block text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">Readability</span>
-          <span className="mt-1 block text-xl font-black text-indigo-600 dark:text-indigo-400">{analytics.fleschScore}/100</span>
+          <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Readability</span>
+          <span className="mt-1 block text-xl font-bold text-indigo-600 dark:text-indigo-400">{analytics.fleschScore}/100</span>
           <span className="mt-0.5 block text-[9px] font-bold text-slate-500 dark:text-slate-400 truncate">{analytics.gradeLevelStr.split(' ')[0]}</span>
         </div>
 
         {/* Lexical Diversity */}
         <div className="relative overflow-hidden rounded-2xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-md bg-white/80 dark:bg-slate-900/70 p-3.5 shadow-xs text-center">
-          <span className="block text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">Diversity</span>
-          <span className="mt-1 block text-2xl font-black text-teal-600 dark:text-teal-400">{analytics.lexicalDiversity}%</span>
+          <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Diversity</span>
+          <span className="mt-1 block text-2xl font-bold text-teal-600 dark:text-teal-400">{analytics.lexicalDiversity}%</span>
           <span className="mt-0.5 block text-[9px] font-bold text-slate-500 dark:text-slate-400">unique ratio</span>
         </div>
       </div>
@@ -348,14 +331,14 @@ export default function WordCounter() {
       <div className="relative overflow-hidden rounded-2xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-md bg-white/80 dark:bg-slate-900/70 p-4 shadow-xs">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3 w-full sm:w-auto">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-md shrink-0">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-md shrink-0">
               <Target className="h-5 w-5" />
             </div>
             <div>
-              <span className="text-xs font-black text-slate-900 dark:text-white flex items-center gap-1.5">
+              <span className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                 Target Word Count Goal
                 {targetProgress >= 100 && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-900/60 px-2 py-0.5 text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-900/60 px-2 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
                     <CheckCircle2 className="h-3 w-3" /> Goal Met!
                   </span>
                 )}
@@ -366,14 +349,14 @@ export default function WordCounter() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 w-full sm:w-auto">
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
             <span className="text-xs font-bold text-slate-500 dark:text-slate-400 shrink-0">Goal:</span>
             {[250, 500, 1000, 2000].map((goal) => (
               <button
                 key={goal}
                 type="button"
                 onClick={() => setTargetWordCount(goal)}
-                className={`min-h-8 rounded-lg px-2.5 py-1 text-xs font-extrabold transition-all cursor-pointer ${
+                className={`min-h-8 rounded-lg px-2.5 py-1 text-xs font-semibold transition-all cursor-pointer ${
                   targetWordCount === goal
                     ? 'bg-indigo-600 text-white shadow-xs'
                     : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'
@@ -407,7 +390,7 @@ export default function WordCounter() {
             className={`h-full transition-all duration-300 ${
               targetProgress >= 100
                 ? 'bg-gradient-to-r from-emerald-500 to-teal-400'
-                : 'bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-500'
+                : 'bg-gradient-to-r from-indigo-600 via-indigo-600 to-cyan-500'
             }`}
             style={{ width: `${targetProgress}%` }}
           />
@@ -432,7 +415,7 @@ export default function WordCounter() {
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="inline-flex items-center gap-1.5 min-h-8 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1 text-xs font-extrabold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-750 transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 min-h-8 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-750 transition cursor-pointer"
                 title="Upload Text File"
               >
                 <Upload className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
@@ -443,7 +426,7 @@ export default function WordCounter() {
                 type="button"
                 onClick={handleCopy}
                 disabled={!input}
-                className="inline-flex items-center gap-1.5 min-h-8 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1 text-xs font-extrabold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-750 disabled:opacity-50 transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 min-h-8 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-750 disabled:opacity-50 transition cursor-pointer"
               >
                 <Copy className="h-3.5 w-3.5 text-cyan-600 dark:text-cyan-400" />
                 {copied ? 'Copied!' : 'Copy'}
@@ -453,7 +436,7 @@ export default function WordCounter() {
                 type="button"
                 onClick={handleDownload}
                 disabled={!input}
-                className="inline-flex items-center gap-1.5 min-h-8 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1 text-xs font-extrabold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-750 disabled:opacity-50 transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 min-h-8 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-750 disabled:opacity-50 transition cursor-pointer"
               >
                 <Download className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
                 Export
@@ -463,10 +446,10 @@ export default function WordCounter() {
                 type="button"
                 onClick={toggleSpeech}
                 disabled={!input}
-                className={`inline-flex items-center gap-1.5 min-h-8 rounded-xl border px-3 py-1 text-xs font-extrabold transition cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 min-h-8 rounded-xl border px-3 py-1 text-xs font-semibold transition cursor-pointer ${
                   isSpeaking
-                    ? 'border-red-300 bg-red-50 text-red-600 animate-pulse'
-                    : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100'
+                    ? 'border-red-300 bg-red-50 text-red-600 animate-pulse dark:bg-red-950/40 dark:text-red-400'
+                    : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                 }`}
               >
                 {isSpeaking ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5 text-purple-600 dark:text-purple-400" />}
@@ -476,7 +459,7 @@ export default function WordCounter() {
               <button
                 type="button"
                 onClick={() => setShowSearch(!showSearch)}
-                className="inline-flex items-center gap-1.5 min-h-8 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1 text-xs font-extrabold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-750 transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 min-h-8 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-750 transition cursor-pointer"
               >
                 <Search className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
                 Find & Replace
@@ -487,7 +470,7 @@ export default function WordCounter() {
               type="button"
               onClick={handleClear}
               disabled={!input}
-              className="inline-flex items-center gap-1.5 min-h-8 rounded-xl border border-rose-200 dark:border-rose-900/50 bg-rose-50 dark:bg-rose-950/30 px-3 py-1 text-xs font-extrabold text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-900/50 disabled:opacity-40 transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 min-h-8 rounded-xl border border-rose-200 dark:border-rose-900/50 bg-rose-50 dark:bg-rose-950/30 px-3 py-1 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-900/50 disabled:opacity-40 transition cursor-pointer"
             >
               <Trash2 className="h-3.5 w-3.5" />
               Clear
@@ -514,7 +497,7 @@ export default function WordCounter() {
               <button
                 type="button"
                 onClick={handleSearchReplace}
-                className="h-9 px-4 rounded-xl bg-amber-600 text-white font-extrabold text-xs shadow-xs hover:bg-amber-500 transition cursor-pointer shrink-0"
+                className="h-9 px-4 rounded-xl bg-amber-600 text-white font-semibold text-xs shadow-xs hover:bg-amber-500 transition cursor-pointer shrink-0"
               >
                 Replace All
               </button>
@@ -523,7 +506,7 @@ export default function WordCounter() {
 
           {/* Quick Case Converter Toolbar */}
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[10px] font-black uppercase text-slate-400 dark:text-slate-500 mr-1">Case:</span>
+            <span className="text-[10px] font-bold uppercase text-slate-400 dark:text-slate-500 mr-1">Case:</span>
             {[
               { label: 'Title Case', type: 'title' as const },
               { label: 'UPPERCASE', type: 'upper' as const },
@@ -536,7 +519,7 @@ export default function WordCounter() {
                 type="button"
                 onClick={() => transformCase(c.type)}
                 disabled={!input}
-                className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/60 px-2.5 py-1 text-[11px] font-extrabold text-slate-700 dark:text-slate-300 hover:border-indigo-400 hover:text-indigo-600 disabled:opacity-40 transition cursor-pointer"
+                className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/60 px-2.5 py-1 text-[11px] font-semibold text-slate-700 dark:text-slate-300 hover:border-indigo-400 hover:text-indigo-600 disabled:opacity-40 transition cursor-pointer dark:hover:text-indigo-400"
               >
                 {c.label}
               </button>
@@ -544,7 +527,7 @@ export default function WordCounter() {
           </div>
 
           {/* Textarea Editor */}
-          <div className="relative rounded-3xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl bg-white/80 dark:bg-slate-900/70 p-4 shadow-md focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/20 transition-all">
+          <div className="relative rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/20 transition-all">
             <textarea
               value={input}
               onChange={(e) => setInput(sanitizeUserText(e.target.value, TEXT_LIMITS.maxInputChars))}
@@ -564,9 +547,9 @@ export default function WordCounter() {
         {/* Right Analytics Column (5 cols) */}
         <div className="lg:col-span-5 space-y-5">
           {/* Keyword Density Card */}
-          <div className="relative overflow-hidden rounded-3xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl bg-white/80 dark:bg-slate-900/70 p-5 shadow-md">
+          <div className="relative overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
             <div className="flex items-center justify-between gap-2 mb-4">
-              <h3 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
                 <BarChart3 className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
                 Keyword Density & Frequency
               </h3>
@@ -578,10 +561,10 @@ export default function WordCounter() {
                     key={t}
                     type="button"
                     onClick={() => setDensityTab(t)}
-                    className={`px-2.5 py-0.5 text-[10px] font-extrabold rounded-lg transition-all cursor-pointer ${
+                    className={`px-2.5 py-0.5 text-[10px] font-semibold rounded-lg transition-all cursor-pointer ${
                       densityTab === t
                         ? 'bg-indigo-600 text-white shadow-2xs'
-                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
                     }`}
                   >
                     {t} W
@@ -617,13 +600,13 @@ export default function WordCounter() {
                         <span className="text-slate-800 dark:text-slate-200 truncate max-w-[180px]" title={item.phrase}>
                           {item.phrase}
                         </span>
-                        <span className="text-slate-500 dark:text-slate-400 font-extrabold text-[11px]">
+                        <span className="text-slate-500 dark:text-slate-400 font-semibold text-[11px]">
                           {item.count} ({item.percentage}%)
                         </span>
                       </div>
                       <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
                         <div
-                          className="h-full bg-gradient-to-r from-indigo-600 to-purple-600 rounded-full transition-all duration-300"
+                          className="h-full bg-indigo-600 rounded-full transition-all duration-300"
                           style={{ width: `${Math.min(100, (item.count / maxCount) * 100)}%` }}
                         />
                       </div>
@@ -635,8 +618,8 @@ export default function WordCounter() {
           </div>
 
           {/* Text Structure & Readability Details Card */}
-          <div className="relative overflow-hidden rounded-3xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl bg-white/80 dark:bg-slate-900/70 p-5 shadow-md space-y-4">
-            <h3 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
+          <div className="relative overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+            <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <BookOpen className="h-4 w-4 text-purple-600 dark:text-purple-400" />
               Detailed Text Insights
             </h3>
@@ -644,23 +627,23 @@ export default function WordCounter() {
             <div className="space-y-2.5 text-xs font-medium text-slate-700 dark:text-slate-300">
               <div className="flex justify-between py-1.5 border-b border-slate-100 dark:border-slate-800/60">
                 <span className="text-slate-500 dark:text-slate-400">Reading Level Score:</span>
-                <span className="font-extrabold text-indigo-600 dark:text-indigo-400">{analytics.fleschScore} ({analytics.gradeLevelStr})</span>
+                <span className="font-semibold text-indigo-600 dark:text-indigo-400">{analytics.fleschScore} ({analytics.gradeLevelStr})</span>
               </div>
               <div className="flex justify-between py-1.5 border-b border-slate-100 dark:border-slate-800/60">
                 <span className="text-slate-500 dark:text-slate-400">Average Word Length:</span>
-                <span className="font-extrabold text-slate-900 dark:text-white">{analytics.avgWordLength} characters</span>
+                <span className="font-semibold text-slate-900 dark:text-white">{analytics.avgWordLength} characters</span>
               </div>
               <div className="flex justify-between py-1.5 border-b border-slate-100 dark:border-slate-800/60">
                 <span className="text-slate-500 dark:text-slate-400">Average Sentence Length:</span>
-                <span className="font-extrabold text-slate-900 dark:text-white">{analytics.avgSentenceLength} words</span>
+                <span className="font-semibold text-slate-900 dark:text-white">{analytics.avgSentenceLength} words</span>
               </div>
               <div className="flex justify-between py-1.5 border-b border-slate-100 dark:border-slate-800/60">
                 <span className="text-slate-500 dark:text-slate-400">Longest Word:</span>
-                <span className="font-extrabold text-indigo-600 dark:text-indigo-400 truncate max-w-[150px]">{analytics.longestWord}</span>
+                <span className="font-semibold text-indigo-600 dark:text-indigo-400 truncate max-w-[150px]">{analytics.longestWord}</span>
               </div>
               <div className="flex justify-between py-1.5">
                 <span className="text-slate-500 dark:text-slate-400">Estimated Handwriting Time:</span>
-                <span className="font-extrabold text-slate-900 dark:text-white">{analytics.handwritingMin} minutes</span>
+                <span className="font-semibold text-slate-900 dark:text-white">{analytics.handwritingMin} minutes</span>
               </div>
             </div>
           </div>

@@ -76,18 +76,12 @@ export const moneyBusinessGuides: ToolGuideMap = {
   "break-even-calculator": { how: "Break-even units = fixed costs / (price − variable cost per unit). With ₹1,00,000 of fixed costs, a price of ₹500 and a cost of ₹300 each, you need to sell 500 units before you make a profit.", faq: [
     ["What counts as a fixed cost?", "Costs you pay even if you sell nothing: rent, salaries, software and insurance. Materials, packing and commissions are variable."],
     ["How can I break even sooner?", "Raise the price, lower the cost of each unit or cut fixed costs. A small price rise often has the largest effect."]] },
-  "business-valuation-calculator": { how: "A multiple values a business as its yearly profit (EBITDA) or sales times a number typical for its industry. The DCF method adds up future cash flows after reducing them for time and risk.", faq: [
-    ["Which method should a small business use?", "Buyers of small businesses mostly use a multiple of yearly profit, often 2 to 5 times. DCF suits companies with steady, predictable cash."],
-    ["Is this enough for a sale or a tax filing?", "No. It gives a starting range. For a sale, a funding round or a tax matter, get a registered valuer."]] },
   "burn-rate-calculator": { how: "Gross burn is everything you spend in a month. Net burn takes away the money coming in. If you spend ₹8 lakh and earn ₹3 lakh, gross burn is ₹8 lakh and net burn is ₹5 lakh.", faq: [
     ["Which number do investors ask for?", "Net burn, because it shows how fast cash falls. They also compare it with new revenue to see how well the money is used."],
     ["Should yearly bills be included?", "Yes. Spread insurance, licences and tax over 12 months so the average is honest."]] },
   "cac-ltv-calculator": { how: "CAC is all sales and marketing cost divided by new customers. LTV is the gross profit from an average customer over the time they stay: monthly revenue × gross margin / monthly churn.", faq: [
     ["What is a good LTV to CAC ratio?", "About 3 to 1 is the usual goal. Below 1 you lose money on each customer. Far above 5 may mean you could spend more to grow."],
     ["What is payback time?", "The months needed for a customer's gross profit to cover their CAC. Under 12 months is healthy for most software companies."]] },
-  "saas-pricing-calculator": { how: "Monthly recurring revenue is the number of subscribers in each plan times its price. Each month, new sign-ups are added and churned customers are taken away, which gives the growth line.", faq: [
-    ["Why does growth flatten over time?", "Churn is a share of all customers. As the base grows, you lose more people each month, until losses equal new sign-ups."],
-    ["Does a small change in churn matter?", "Yes. Cutting monthly churn from 5% to 2.5% doubles how long an average customer stays, from 20 months to 40."]] },
   "profit-forecast-calculator": { how: "The forecast grows your income and costs by the monthly rates you enter and takes one from the other. A 5% monthly rise compounds to about 80% in a year, so small changes in the rate matter a lot.", faq: [
     ["How do I choose a growth rate?", "Use your own last six to twelve months. Then make a careful case and a hopeful case next to the expected one."],
     ["Is profit the same as cash?", "No. Customers may pay late while your bills are due now. Keep a separate cash plan."]] },
@@ -136,12 +130,6 @@ export const moneyBusinessGuides: ToolGuideMap = {
   "hashtag-generator": { how: "Type your topic and the AI suggests a mix of broad and narrow hashtags. Narrow tags have less competition, so a small account has a better chance of being seen there.", faq: [
     ["How many hashtags should I use?", "Three to five that match the post work better than a long list. Instagram has said the same in its advice to creators."],
     ["Are these hashtags checked for popularity?", "No. They are suggestions based on your words, not live search numbers. Search each one in the app before you use it."]] },
-  "thumbnail-aspect-ratio-calculator": { how: "Aspect ratio is width divided by height in its simplest form. 1920 × 1080 is 16:9. Enter one side and the ratio, and the tool gives the other side.", faq: [
-    ["Which sizes are most used?", "1280 × 720 (16:9) for YouTube, 1080 × 1350 (4:5) for an Instagram post, and 1080 × 1920 (9:16) for Reels, Shorts and Stories."],
-    ["What if my picture has the wrong ratio?", "Crop it, or place it on a larger background. Stretching it makes people and text look wrong."]] },
-  "influencer-rate-calculator": { how: "The estimate starts from follower count, adjusts for engagement and then for the type of post. Video usually costs more than a photo, and a story costs less.", faq: [
-    ["Is there a standard price for a sponsored post?", "No. A common starting point abroad is $10 per 1,000 followers, but rates in India are often lower and depend on the topic."],
-    ["What should be agreed in writing?", "The number of posts, how long they stay up, whether the brand may reuse the content, payment dates, and that the post is marked as an ad."]] },
   "cpm-calculator": { how: "CPM is the cost of 1,000 ad views: cost / impressions × 1,000. Spending ₹12,000 for 4 lakh impressions is a CPM of ₹30. Enter any two values to find the third.", faq: [
     ["Is a low CPM always good?", "No. Cheap views are wasted if nobody clicks or buys. Look at CPM together with click rate and sales."],
     ["When should I pay per click instead?", "Use CPM to make people aware of a brand. Use cost per click when you want visits or sales."]] },

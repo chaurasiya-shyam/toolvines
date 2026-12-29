@@ -1,5 +1,6 @@
 'use client';
 
+import { dayString } from '@/lib/today';
 import { useRupeeDefaults } from '@/lib/hooks/useRupeeDefaults';
 import { useMemo, useState, useSyncExternalStore } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
@@ -19,8 +20,6 @@ import {
   CHANNEL_CTR_BENCHMARKS,
   compareMarketplaces,
   extractYouTubeVideoId,
-  type CreatorNiche,
-  type CreatorPlatform,
   type CpmSolveTarget,
   type DimUnitSystem,
   type FlipkartTier,
@@ -29,13 +28,11 @@ import {
 } from '@/lib/calculators/ecommerce-creator-math';
 import {
   calculateAmazonFees,
-  calculateAspectRatio,
   calculateBurnRate,
   calculateBreakEven,
   calculateCommission,
   calculateCpmMetrics,
   calculateEngagementMetrics,
-  calculateInfluencerRates,
   calculateMarginAndShopify,
   calculateRoiAndCagr,
   calculateSellingPrice,
@@ -48,8 +45,8 @@ type EcommerceCreatorTab =
   | 'break-even-calculator' | 'roi-calculator' | 'selling-price-calculator' | 'commission-calculator'
   | 'shipping-cost-calculator' | 'marketplace-fee-calculator' | 'youtube-thumbnail-downloader'
   | 'youtube-tag-generator' | 'youtube-title-generator' | 'instagram-engagement-calculator'
-  | 'tiktok-engagement-calculator' | 'hashtag-generator' | 'thumbnail-aspect-ratio-calculator'
-  | 'influencer-rate-calculator' | 'cpm-calculator' | 'burn-rate-calculator' | 'profit-forecast-calculator'
+  | 'tiktok-engagement-calculator' | 'hashtag-generator'
+  | 'cpm-calculator' | 'burn-rate-calculator' | 'profit-forecast-calculator'
   | 'invoice-generator' | 'quote-generator' | 'ctr-calculator' | 'roas-calculator';
 
 interface InvoiceLineItem {
@@ -123,10 +120,10 @@ function MiniSvgChart({
       </div>
       <svg viewBox={`0 0 ${w} ${h}`} className="w-full h-32 overflow-visible" role="img" aria-label={title}>
         <line x1={padX} y1={toY(0)} x2={w - padX} y2={toY(0)} stroke="#cbd5e1" strokeDasharray="3 3" strokeWidth="1" />
-        <polyline fill="none" stroke="#6366f1" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" points={polyA} />
+        <polyline fill="none" stroke="#0ea5e9" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" points={polyA} />
         <polyline fill="none" stroke="#10b981" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" points={polyB} />
         {seriesA.map((v, i) => (
-          <circle key={`a-${i}`} cx={toX(i)} cy={toY(v)} r="2.8" fill="#6366f1" />
+          <circle key={`a-${i}`} cx={toX(i)} cy={toY(v)} r="2.8" fill="#0ea5e9" />
         ))}
         {seriesB.map((v, i) => (
           <circle key={`b-${i}`} cx={toX(i)} cy={toY(v)} r="2.8" fill="#10b981" />
@@ -220,22 +217,17 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
   const [commentsCount, setCommentsCount] = useState<number>(150);
   const [sharesCount, setSharesCount] = useState<number>(75);
   const [viewsCount, setViewsCount] = useState<number>(45000);
-  const [creatorPlatform, setCreatorPlatform] = useState<CreatorPlatform>('instagram');
-  const [creatorNiche, setCreatorNiche] = useState<CreatorNiche>('tech');
-  const [includeUsageRights, setIncludeUsageRights] = useState<boolean>(false);
   const [ytUrl, setYtUrl] = useState<string>('');
-  const [aspectWidth, setAspectWidth] = useState<number>(1920);
-  const [aspectHeight, setAspectHeight] = useState<number>(1080);
 
   // Invoice / Quote Generator (Multi-line items)
   const [senderName, setSenderName] = useState<string>('');
   const [clientName, setClientName] = useState<string>('');
   const [invoiceNumber, setInvoiceNumber] = useState<string>('');
-  const [issueDate, setIssueDate] = useState<string>(() => new Date().toISOString().split('T')[0]);
+  const [issueDate, setIssueDate] = useState<string>(() => dayString());
   const [dueDate, setDueDate] = useState<string>(() => {
     const d = new Date();
     d.setDate(d.getDate() + 14);
-    return d.toISOString().split('T')[0];
+    return dayString(d);
   });
   const [lineItems, setLineItems] = useState<InvoiceLineItem[]>([{ id: 1, desc: 'Software Architecture & UI UX Design', qty: 10, rate: 120 }]);
   const [nextLineId, setNextLineId] = useState<number>(2);
@@ -410,17 +402,6 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
           momGrowthPct,
           monthlyChurnPct,
         });
-      case 'influencer-rate-calculator':
-        return calculateInfluencerRates({
-          followers: followersCount,
-          likes: likesCount,
-          comments: commentsCount,
-          shares: sharesCount,
-          platform: creatorPlatform,
-          niche: creatorNiche,
-          includeUsageRights,
-          currencySymbol,
-        });
       case 'instagram-engagement-calculator':
       case 'tiktok-engagement-calculator':
         return calculateEngagementMetrics({
@@ -432,8 +413,6 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
           views: viewsCount,
           currencySymbol,
         });
-      case 'thumbnail-aspect-ratio-calculator':
-        return calculateAspectRatio(aspectWidth, aspectHeight);
       default:
         return { metrics: [] as FormattedMetricRow[] };
     }
@@ -496,12 +475,7 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
     likesCount,
     commentsCount,
     sharesCount,
-    creatorPlatform,
-    creatorNiche,
-    includeUsageRights,
     viewsCount,
-    aspectWidth,
-    aspectHeight,
   ]);
 
   // Creator non-numeric tabs
@@ -585,7 +559,7 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
         {/* Left Inputs Panel */}
         <div className="lg:col-span-6 space-y-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
           <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100 uppercase tracking-wider border-b border-slate-100 dark:border-slate-800 pb-3">
-            Calculator Inputs
+            Your details
           </h3>
 
           <div className="space-y-4">
@@ -659,7 +633,7 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
                   <div className="grid grid-cols-2 gap-3">
                     <div>
                       <label htmlFor="fulfillment-mode-select" className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
-                        Fulfillment Mode
+                        Who ships it?
                       </label>
                       <select
                         id="fulfillment-mode-select"
@@ -704,7 +678,7 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label htmlFor="flipkart-tier-select" className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
-                      Shipping Zone Tier
+                      Delivery area
                     </label>
                     <select
                       id="flipkart-tier-select"
@@ -754,7 +728,7 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
               <>
                 {activeTab === 'shopify-profit-calculator' && (
                   <div className="space-y-2">
-                    <span className="text-[11px] font-bold text-slate-500">Shopify Plan Payment Gateway Preset</span>
+                    <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">Your Shopify plan</span>
                     <div className="flex flex-wrap gap-1.5">
                       {SHOPIFY_PLANS.map((plan) => (
                         <button
@@ -886,7 +860,7 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
                     ['dim-hgt', dimUnitSystem === 'imperial' ? 'H (in)' : 'H (cm)', packageHeight, setPackageHeight],
                   ] as const).map(([id, lbl, val, setter]) => (
                     <div key={id}>
-                      <label htmlFor={id} className="block text-[10px] font-semibold text-slate-500 mb-1">{lbl}</label>
+                      <label htmlFor={id} className="block text-[10px] font-semibold text-slate-500 mb-1 dark:text-slate-400">{lbl}</label>
                       <input
                         id={id}
                         type="number"
@@ -1011,7 +985,7 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
             )}
 
             {/* Creator Engagement & Sponsor Rates */}
-            {['instagram-engagement-calculator', 'tiktok-engagement-calculator', 'influencer-rate-calculator'].includes(activeTab) && (
+            {['instagram-engagement-calculator', 'tiktok-engagement-calculator'].includes(activeTab) && (
               <>
                 <RangeNumberField id="followers-input" label="Followers / Audience Size" value={followersCount} onChange={setFollowersCount} min={100} sliderMax={5000000} step={500} allowDecimal={false} />
                 <RangeNumberField id="likes-input" label="Average Likes / Post" value={likesCount} onChange={setLikesCount} min={0} sliderMax={500000} step={50} allowDecimal={false} />
@@ -1021,44 +995,6 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
                 </div>
                 {activeTab === 'tiktok-engagement-calculator' && (
                   <RangeNumberField id="tiktok-views-input" label="Average Video Views" value={viewsCount} onChange={setViewsCount} min={0} sliderMax={5000000} step={500} allowDecimal={false} />
-                )}
-                {activeTab === 'influencer-rate-calculator' && (
-                  <div className="grid grid-cols-2 gap-3 pt-1">
-                    <div>
-                      <label htmlFor="creator-plat-select" className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Platform</label>
-                      <select
-                        id="creator-plat-select"
-                        value={creatorPlatform}
-                        onChange={(e) => setCreatorPlatform(e.target.value as CreatorPlatform)}
-                        className="w-full text-xs border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 rounded-lg p-2"
-                      >
-                        <option value="instagram">Instagram</option>
-                        <option value="tiktok">TikTok</option>
-                        <option value="youtube">YouTube</option>
-                        <option value="x">X / Twitter</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label htmlFor="creator-niche-select" className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Niche</label>
-                      <select
-                        id="creator-niche-select"
-                        value={creatorNiche}
-                        onChange={(e) => setCreatorNiche(e.target.value as CreatorNiche)}
-                        className="w-full text-xs border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 rounded-lg p-2"
-                      >
-                        <option value="general">Lifestyle / General</option>
-                        <option value="tech">Tech / SaaS</option>
-                        <option value="finance">Finance / Investing</option>
-                        <option value="beauty">Beauty / Fashion</option>
-                        <option value="education">Education</option>
-                        <option value="gaming">Gaming</option>
-                      </select>
-                    </div>
-                    <label className="col-span-2 flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">
-                      <input type="checkbox" checked={includeUsageRights} onChange={(e) => setIncludeUsageRights(e.target.checked)} className="rounded accent-indigo-600" />
-                      Include 90-Day Paid Usage / Whitelisting Rights (+30%)
-                    </label>
-                  </div>
                 )}
               </>
             )}
@@ -1073,7 +1009,7 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
                   <button
                     type="button"
                     onClick={() => setYtUrl('https://www.youtube.com/watch?v=dQw4w9WgXcQ')}
-                    className="text-[11px] font-bold text-indigo-600 hover:underline cursor-pointer"
+                    className="text-[11px] font-bold text-indigo-600 hover:underline cursor-pointer dark:text-indigo-400"
                   >
                     Use Example
                   </button>
@@ -1109,92 +1045,56 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
               </div>
             )}
 
-            {/* Thumbnail Aspect Ratio */}
-            {activeTab === 'thumbnail-aspect-ratio-calculator' && (
-              <div className="space-y-3">
-                <div className="flex flex-wrap gap-1.5">
-                  {[
-                    ['16:9 YouTube', 1920, 1080],
-                    ['9:16 Reels', 1080, 1920],
-                    ['4:5 IG Post', 1080, 1350],
-                    ['1:1 Square', 1080, 1080],
-                    ['OG Card', 1200, 630],
-                  ].map(([lbl, w, h]) => (
-                    <button
-                      key={lbl as string}
-                      type="button"
-                      onClick={() => {
-                        setAspectWidth(w as number);
-                        setAspectHeight(h as number);
-                      }}
-                      className="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 text-[10px] font-bold text-slate-700 dark:text-slate-200 cursor-pointer"
-                    >
-                      {lbl}
-                    </button>
-                  ))}
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label htmlFor="aspect-width-input" className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Width (px)</label>
-                    <input id="aspect-width-input" type="number" value={aspectWidth} onChange={(e) => setAspectWidth(Number(e.target.value))} className="w-full text-xs border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 rounded-lg p-2" />
-                  </div>
-                  <div>
-                    <label htmlFor="aspect-height-input" className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Height (px)</label>
-                    <input id="aspect-height-input" type="number" value={aspectHeight} onChange={(e) => setAspectHeight(Number(e.target.value))} className="w-full text-xs border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 rounded-lg p-2" />
-                  </div>
-                </div>
-              </div>
-            )}
 
             {/* Invoice / Quote Multi-line Builder (Stray Selling Price slider REMOVED!) */}
             {['invoice-generator', 'quote-generator'].includes(activeTab) && (
               <div className="space-y-3">
                 <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
-                  <span className="text-[11px] font-bold text-slate-500 uppercase">
+                  <span className="text-[11px] font-bold text-slate-500 uppercase dark:text-slate-400">
                     {activeTab === 'quote-generator' ? 'Quotation Header & Line Items' : 'Invoice Header & Line Items'}
                   </span>
                   <div className="flex gap-2">
-                    <button type="button" onClick={loadInvoiceExample} className="px-2 py-1 rounded bg-indigo-50 text-indigo-700 text-[11px] font-bold cursor-pointer">
+                    <button type="button" onClick={loadInvoiceExample} className="px-2 py-1 rounded bg-indigo-50 text-indigo-700 text-[11px] font-bold cursor-pointer dark:bg-indigo-950/40 dark:text-indigo-300">
                       Use Example
                     </button>
-                    <button type="button" onClick={clearInvoiceInputs} className="px-2 py-1 rounded text-rose-600 text-[11px] font-semibold cursor-pointer">
+                    <button type="button" onClick={clearInvoiceInputs} className="px-2 py-1 rounded text-rose-600 text-[11px] font-semibold cursor-pointer dark:text-rose-400">
                       Clear
                     </button>
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-2.5">
                   <div>
-                    <label htmlFor="invoice-number-input" className="block text-[10px] font-semibold text-slate-500 mb-1">
+                    <label htmlFor="invoice-number-input" className="block text-[10px] font-semibold text-slate-500 mb-1 dark:text-slate-400">
                       {activeTab === 'quote-generator' ? 'Quote #' : 'Invoice #'}
                     </label>
                     <input id="invoice-number-input" type="text" placeholder="INV-2026-001" value={invoiceNumber} onChange={(e) => setInvoiceNumber(e.target.value)} className="w-full text-xs border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 rounded-lg p-2" />
                   </div>
                   <div>
-                    <label htmlFor="invoice-due-input" className="block text-[10px] font-semibold text-slate-500 mb-1">
+                    <label htmlFor="invoice-due-input" className="block text-[10px] font-semibold text-slate-500 mb-1 dark:text-slate-400">
                       {activeTab === 'quote-generator' ? 'Valid Until' : 'Due Date'}
                     </label>
                     <input id="invoice-due-input" type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} className="w-full text-xs border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 rounded-lg p-2" />
                   </div>
                   <div>
-                    <label htmlFor="sender-name-input" className="block text-[10px] font-semibold text-slate-500 mb-1">From (Business)</label>
+                    <label htmlFor="sender-name-input" className="block text-[10px] font-semibold text-slate-500 mb-1 dark:text-slate-400">From (Business)</label>
                     <input id="sender-name-input" type="text" placeholder="Your Business" value={senderName} onChange={(e) => setSenderName(e.target.value)} className="w-full text-xs border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 rounded-lg p-2" />
                   </div>
                   <div>
-                    <label htmlFor="client-name-input" className="block text-[10px] font-semibold text-slate-500 mb-1">To (Client)</label>
+                    <label htmlFor="client-name-input" className="block text-[10px] font-semibold text-slate-500 mb-1 dark:text-slate-400">To (Client)</label>
                     <input id="client-name-input" type="text" placeholder="Client Name" value={clientName} onChange={(e) => setClientName(e.target.value)} className="w-full text-xs border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 rounded-lg p-2" />
                   </div>
                 </div>
 
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-bold text-slate-500">Line Items ({lineItems.length})</span>
+                    <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">Line Items ({lineItems.length})</span>
                     <button
                       type="button"
                       onClick={() => {
                         setLineItems((prev) => [...prev, { id: nextLineId, desc: '', qty: 1, rate: 0 }]);
                         setNextLineId((n) => n + 1);
                       }}
-                      className="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-600 hover:underline cursor-pointer"
+                      className="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-600 hover:underline cursor-pointer dark:text-indigo-400"
                     >
                       <Plus className="h-3 w-3" /> Add Item
                     </button>
@@ -1229,7 +1129,7 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
                         aria-label={`Remove item ${idx + 1}`}
                         disabled={lineItems.length <= 1}
                         onClick={() => setLineItems((prev) => prev.filter((r) => r.id !== item.id))}
-                        className="col-span-1 flex justify-center text-slate-400 hover:text-rose-600 disabled:opacity-30 cursor-pointer"
+                        className="col-span-1 flex justify-center text-slate-400 hover:text-rose-600 disabled:opacity-30 cursor-pointer dark:hover:text-rose-400"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -1248,10 +1148,10 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
 
         {/* Right Output Panel */}
         <div className="lg:col-span-6 space-y-4">
-          <div className="rounded-2xl border border-indigo-100 dark:border-indigo-900/60 bg-gradient-to-br from-indigo-50 to-violet-50 dark:from-slate-900 dark:to-indigo-950/30 p-6 shadow-xs h-full flex flex-col justify-between gap-4">
+          <div className="rounded-2xl border border-indigo-100 dark:border-indigo-900/60 bg-gradient-to-br from-indigo-50 to-indigo-50 dark:from-slate-900 dark:to-indigo-950/30 p-6 shadow-xs h-full flex flex-col justify-between gap-4">
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">Calculation Output</span>
+                <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest">Result</span>
                 {metricsList.length > 0 && (
                   <button
                     type="button"
@@ -1273,14 +1173,14 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
                   <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
                     <div className="flex justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
                       <div>
-                        <span className="text-lg font-black text-slate-900 dark:text-white uppercase">
+                        <span className="text-lg font-bold text-slate-900 dark:text-white uppercase">
                           {activeTab === 'quote-generator' ? 'QUOTATION' : 'INVOICE'}
                         </span>
-                        <div className="text-xs font-mono text-slate-500">
+                        <div className="text-xs font-mono text-slate-500 dark:text-slate-400">
                           #{invoiceNumber || (activeTab === 'quote-generator' ? 'QT-2026-001' : 'INV-2026-001')}
                         </div>
                       </div>
-                      <div className="text-right text-[11px] text-slate-500">
+                      <div className="text-right text-[11px] text-slate-500 dark:text-slate-400">
                         <div>Issue: {issueDate}</div>
                         <div>{activeTab === 'quote-generator' ? 'Valid Until' : 'Due'}: {dueDate}</div>
                       </div>
@@ -1294,7 +1194,7 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
                         <tr className="border-b border-slate-200 dark:border-slate-800 text-left text-[10px] uppercase text-slate-400">
                           <th className="py-1.5">Description</th>
                           <th className="py-1.5 text-center">Qty</th>
-                          <th className="py-1.5 text-right">Amount</th>
+                          <th className="py-1.5 pl-3 text-right">Amount</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -1309,9 +1209,9 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
                     </table>
                     <div className="border-t border-slate-200 dark:border-slate-800 pt-2 text-xs space-y-1">
                       <div className="flex justify-between"><span>Subtotal</span><span>{currencySymbol}{money(invoiceSummary.rawSub)}</span></div>
-                      {invoiceSummary.discAmt > 0 && <div className="flex justify-between text-emerald-600"><span>Discount ({invoiceDiscountPct}%)</span><span>-{currencySymbol}{money(invoiceSummary.discAmt)}</span></div>}
+                      {invoiceSummary.discAmt > 0 && <div className="flex justify-between text-emerald-600 dark:text-emerald-400"><span>Discount ({invoiceDiscountPct}%)</span><span>-{currencySymbol}{money(invoiceSummary.discAmt)}</span></div>}
                       {invoiceSummary.taxAmt > 0 && <div className="flex justify-between"><span>Tax ({invoiceTaxPct}%)</span><span>{currencySymbol}{money(invoiceSummary.taxAmt)}</span></div>}
-                      <div className="flex justify-between font-black text-sm pt-1 border-t border-slate-100 dark:border-slate-800">
+                      <div className="flex justify-between font-bold text-sm pt-1 border-t border-slate-100 dark:border-slate-800">
                         <span>Grand Total</span>
                         <span className="text-indigo-600 dark:text-indigo-400">{currencySymbol}{money(invoiceSummary.grandTotal)}</span>
                       </div>
@@ -1331,7 +1231,7 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
                     <img
                       src={`https://img.youtube.com/vi/${ytVideoId}/maxresdefault.jpg`}
                       alt="YouTube Thumbnail Preview"
-                      className="w-full aspect-video object-cover rounded-lg border border-slate-200"
+                      className="w-full aspect-video object-cover rounded-lg border border-slate-200 dark:border-slate-800"
                       onError={(e) => {
                         (e.target as HTMLImageElement).src = `https://img.youtube.com/vi/${ytVideoId}/hqdefault.jpg`;
                       }}
@@ -1378,9 +1278,9 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
                   {youtubeTitles.map((item) => (
                     <div key={item.kind} className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 flex items-center justify-between gap-2 text-xs">
                       <div>
-                        <div className="flex items-center gap-2 text-[10px] font-bold text-indigo-600 uppercase">
+                        <div className="flex items-center gap-2 text-[10px] font-bold text-indigo-600 uppercase dark:text-indigo-400">
                           <span>{item.kind}</span>
-                          <span className={item.title.length > 60 ? 'text-amber-600' : 'text-emerald-600'}>({item.title.length}/60 SERP chars)</span>
+                          <span className={item.title.length > 60 ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'}>({item.title.length}/60 SERP chars)</span>
                         </div>
                         <div className="font-bold text-slate-800 dark:text-slate-100 mt-0.5">{item.title}</div>
                       </div>
@@ -1391,9 +1291,9 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
               ) : activeTab === 'hashtag-generator' ? (
                 <div className="space-y-3">
                   {[
-                    ['🔥 Viral & High Reach', hashtagBuckets.viralTags],
-                    ['🎯 Niche & Keyword Focused', hashtagBuckets.nicheTags],
-                    ['🌱 Community & Low Competition', [...hashtagBuckets.communityTags, ...hashtagBuckets.lowCompTags]],
+                    ['Viral & High Reach', hashtagBuckets.viralTags],
+                    ['Niche & Keyword Focused', hashtagBuckets.nicheTags],
+                    ['Community & Low Competition', [...hashtagBuckets.communityTags, ...hashtagBuckets.lowCompTags]],
                   ].map(([title, tags]) => (
                     <div key={title as string} className="rounded-xl border border-indigo-100 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 space-y-2">
                       <div className="flex items-center justify-between text-[11px] font-bold">
@@ -1451,7 +1351,7 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
                             <tr key={r.channel} className={r.isBest ? 'bg-emerald-50/60 dark:bg-emerald-950/20 font-bold' : ''}>
                               <td className="py-1.5">{r.channel} {r.isBest ? '★' : ''}</td>
                               <td className="py-1.5 text-right">{currencySymbol}{r.totalFees}</td>
-                              <td className={`py-1.5 text-right ${r.netProfit >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>{currencySymbol}{r.netProfit}</td>
+                              <td className={`py-1.5 text-right ${r.netProfit >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>{currencySymbol}{r.netProfit}</td>
                               <td className="py-1.5 text-right">{r.netMarginPct}%</td>
                             </tr>
                           ))}
@@ -1489,7 +1389,7 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
                                   <td className="py-1 font-mono">{s.label}</td>
                                   <td className="py-1 text-right">{s.orders.toLocaleString(numberLocale(currencySymbol))}</td>
                                   <td className="py-1 text-right">{currencySymbol}{s.revenue.toLocaleString(numberLocale(currencySymbol))}</td>
-                                  <td className={`py-1 text-right font-bold ${s.netProfit >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>{currencySymbol}{s.netProfit.toLocaleString(numberLocale(currencySymbol))}</td>
+                                  <td className={`py-1 text-right font-bold ${s.netProfit >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>{currencySymbol}{s.netProfit.toLocaleString(numberLocale(currencySymbol))}</td>
                                 </tr>
                               ))}
                             </tbody>
@@ -1514,24 +1414,6 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
                     );
                   })()}
 
-                  {/* Aspect Ratio Proportional Frame */}
-                  {activeTab === 'thumbnail-aspect-ratio-calculator' && 'scaledW' in computed && (() => {
-                    const arRes = computed as ReturnType<typeof calculateAspectRatio>;
-                    return (
-                      <div className="rounded-xl border border-indigo-100 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 flex flex-col items-center gap-2">
-                        <span className="text-[10px] font-bold uppercase text-slate-400">Proportional Canvas Preview ({arRes.ratioStr})</span>
-                        <div
-                          className="border-2 border-indigo-500 bg-indigo-50 dark:bg-indigo-950/50 rounded-lg flex items-center justify-center text-xs font-bold text-indigo-700 dark:text-indigo-300"
-                          style={{
-                            width: `${Math.min(180, Math.max(48, (arRes.scaledW / Math.max(arRes.scaledW, arRes.scaledH)) * 160))}px`,
-                            height: `${Math.min(140, Math.max(48, (arRes.scaledH / Math.max(arRes.scaledW, arRes.scaledH)) * 140))}px`,
-                          }}
-                        >
-                          {arRes.ratioStr}
-                        </div>
-                      </div>
-                    );
-                  })()}
                 </>
               )}
 
@@ -1553,7 +1435,7 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
                   </div>
                   {aiError && <StatusBadge type="error">{aiError}</StatusBadge>}
                   {isGenerating && (
-                    <div className="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-500 animate-pulse">
+                    <div className="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-500 animate-pulse dark:text-slate-400">
                       Analyzing topic &quot;{nicheTopic}&quot; for {activeTab.replace(/-/g, ' ')}...
                     </div>
                   )}
@@ -1581,7 +1463,7 @@ export default function EcommerceCreatorCalculators({ tool }: ToolRendererProps)
                     setClicksCount(2000);
                     setImpressionsCount(100000);
                   }}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-indigo-600 cursor-pointer"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-indigo-600 cursor-pointer dark:text-slate-400 dark:hover:text-indigo-400"
                 >
                   <RotateCcw className="h-3.5 w-3.5" /> Reset Defaults
                 </button>

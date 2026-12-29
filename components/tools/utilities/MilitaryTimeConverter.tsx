@@ -113,25 +113,25 @@ export default function MilitaryTimeConverter() {
     <div className="space-y-4">
       {/* Live clock banner */}
       <div className="grid grid-cols-2 gap-3">
-        <div className="rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50 to-orange-50 p-4 text-center">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-amber-600 mb-1">Now — 12-Hour</p>
-          <p className="font-mono text-2xl font-black text-amber-700">{nowCivil || '—'}</p>
+        <div className="rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50 to-orange-50 p-4 text-center dark:border-amber-900 dark:from-amber-950/40 dark:to-orange-950/40">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-amber-600 mb-1 dark:text-amber-400">Now — 12-Hour</p>
+          <p className="font-mono text-2xl font-bold text-amber-700 dark:text-amber-300">{nowCivil || '—'}</p>
           <p className="text-[10px] text-amber-400 mt-1">Standard AM/PM</p>
         </div>
-        <div className="rounded-2xl border border-indigo-200 bg-gradient-to-br from-indigo-50 to-violet-50 p-4 text-center">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-indigo-600 mb-1">Now — 24-Hour</p>
-          <p className="font-mono text-2xl font-black text-indigo-700">{nowMilitary || '—'}</p>
+        <div className="rounded-2xl border border-indigo-200 bg-gradient-to-br from-indigo-50 to-indigo-50 p-4 text-center dark:border-indigo-800 dark:from-indigo-950/40 dark:to-indigo-950/40">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-indigo-600 mb-1 dark:text-indigo-400">Now — 24-Hour</p>
+          <p className="font-mono text-2xl font-bold text-indigo-700 dark:text-indigo-300">{nowMilitary || '—'}</p>
           <p className="text-[10px] text-indigo-400 mt-1">Military Time</p>
         </div>
       </div>
 
       {/* Converter */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5">
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
         <div className="grid gap-4 md:grid-cols-[1fr_auto_1fr] md:items-start">
           {/* 12-Hour side */}
-          <div className="rounded-xl border border-slate-100 bg-gradient-to-b from-slate-50 to-white p-4">
+          <div className="rounded-xl border border-slate-100 bg-gradient-to-b from-slate-50 to-white p-4 dark:border-slate-800 dark:from-slate-900 dark:to-slate-900">
             <div className="mb-3 flex items-center gap-2">
-              <span className="rounded-lg bg-amber-100 px-2 py-1 text-xs font-bold text-amber-700">12-HOUR</span>
+              <span className="rounded-lg bg-amber-100 px-2 py-1 text-xs font-bold text-amber-700 dark:text-amber-300 dark:bg-amber-950/40">12-HOUR</span>
               <span className="text-xs text-slate-400">Standard AM/PM</span>
             </div>
             <input
@@ -149,11 +149,11 @@ export default function MilitaryTimeConverter() {
             <p className="mt-1 text-xs text-slate-400">Format: H:MM AM or H:MM PM</p>
 
             {lastEdited === 'civil' && milResult && (
-              <div className="mt-3 rounded-xl border border-emerald-100 bg-emerald-50 p-3">
-                <p className="text-xs font-medium text-emerald-600">Military Time</p>
-                <p className="mt-1 font-mono text-3xl font-black text-emerald-700">{milResult}</p>
+              <div className="mt-3 rounded-xl border border-emerald-100 bg-emerald-50 p-3 dark:bg-emerald-950/40 dark:border-emerald-900">
+                <p className="text-xs font-medium text-emerald-600 dark:text-emerald-400">Military Time</p>
+                <p className="mt-1 font-mono text-3xl font-bold text-emerald-700 dark:text-emerald-300">{milResult}</p>
                 {phonetic && (
-                  <p className="mt-1 text-xs text-emerald-500 italic">🎙️ {phonetic}</p>
+                  <p className="mt-1 text-xs text-emerald-500 italic">{phonetic}</p>
                 )}
                 <div className="mt-2">
                   <CopyBtn value={milResult} />
@@ -172,7 +172,7 @@ export default function MilitaryTimeConverter() {
                 setCivilInput(nowCivil);
                 setLastEdited('civil');
               }}
-              className="mt-3 text-xs font-semibold text-amber-600 hover:text-amber-800"
+              className="mt-3 text-xs font-semibold text-amber-600 hover:text-amber-800 dark:text-amber-400 dark:hover:text-amber-300"
             >
               Use current time →
             </button>
@@ -191,7 +191,7 @@ export default function MilitaryTimeConverter() {
                   setLastEdited('civil');
                 }
               }}
-              className="rounded-xl border border-slate-200 bg-white p-3 text-slate-500 shadow-sm transition-all hover:border-indigo-300 hover:text-indigo-600 hover:shadow-md"
+              className="rounded-xl border border-slate-200 bg-white p-3 text-slate-500 shadow-sm transition-all hover:border-indigo-300 hover:text-indigo-600 hover:shadow-md dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400 dark:hover:text-indigo-400"
               aria-label="Swap direction"
             >
               <ArrowLeftRight className="h-5 w-5" />
@@ -199,9 +199,9 @@ export default function MilitaryTimeConverter() {
           </div>
 
           {/* 24-Hour side */}
-          <div className="rounded-xl border border-slate-100 bg-gradient-to-b from-slate-50 to-white p-4">
+          <div className="rounded-xl border border-slate-100 bg-gradient-to-b from-slate-50 to-white p-4 dark:border-slate-800 dark:from-slate-900 dark:to-slate-900">
             <div className="mb-3 flex items-center gap-2">
-              <span className="rounded-lg bg-indigo-100 px-2 py-1 text-xs font-bold text-indigo-700">24-HOUR</span>
+              <span className="rounded-lg bg-indigo-100 px-2 py-1 text-xs font-bold text-indigo-700 dark:text-indigo-300 dark:bg-indigo-950/40">24-HOUR</span>
               <span className="text-xs text-slate-400">Military</span>
             </div>
             <input
@@ -219,11 +219,11 @@ export default function MilitaryTimeConverter() {
             <p className="mt-1 text-xs text-slate-400">Format: HHMM (0000–2359)</p>
 
             {lastEdited === 'mil' && civilResult && (
-              <div className="mt-3 rounded-xl border border-indigo-100 bg-indigo-50 p-3">
-                <p className="text-xs font-medium text-indigo-600">Standard Time</p>
-                <p className="mt-1 font-mono text-3xl font-black text-indigo-700">{civilResult}</p>
+              <div className="mt-3 rounded-xl border border-indigo-100 bg-indigo-50 p-3 dark:border-indigo-900 dark:bg-indigo-950/40">
+                <p className="text-xs font-medium text-indigo-600 dark:text-indigo-400">Standard Time</p>
+                <p className="mt-1 font-mono text-3xl font-bold text-indigo-700 dark:text-indigo-300">{civilResult}</p>
                 {phonetic && (
-                  <p className="mt-1 text-xs text-indigo-400 italic">🎙️ {phonetic}</p>
+                  <p className="mt-1 text-xs text-indigo-400 italic">{phonetic}</p>
                 )}
                 <div className="mt-2">
                   <CopyBtn value={civilResult} />
@@ -242,7 +242,7 @@ export default function MilitaryTimeConverter() {
                 setMilInput(nowMilitary);
                 setLastEdited('mil');
               }}
-              className="mt-3 text-xs font-semibold text-indigo-600 hover:text-indigo-800"
+              className="mt-3 text-xs font-semibold text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300"
             >
               Use current time →
             </button>
@@ -251,8 +251,8 @@ export default function MilitaryTimeConverter() {
       </div>
 
       {/* Quick reference */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5">
-        <p className="mb-3 text-sm font-semibold text-slate-700">Quick Reference</p>
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+        <p className="mb-3 text-sm font-semibold text-slate-700 dark:text-slate-300">Quick Reference</p>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {QUICK_EXAMPLES.map((ex) => (
             <button
@@ -262,18 +262,18 @@ export default function MilitaryTimeConverter() {
                 setCivilInput(ex.civil);
                 setLastEdited('civil');
               }}
-              className="flex items-center justify-between rounded-lg border border-slate-100 bg-slate-50 px-3 py-2 text-xs transition-all hover:border-indigo-200 hover:bg-indigo-50"
+              className="flex items-center justify-between rounded-lg border border-slate-100 bg-slate-50 px-3 py-2 text-xs transition-all hover:border-indigo-200 hover:bg-indigo-50 dark:border-slate-800 dark:bg-slate-950/40 dark:hover:bg-indigo-950/40"
             >
-              <span className="font-mono font-semibold text-slate-600">{ex.civil}</span>
-              <span className="font-mono font-bold text-indigo-600">{ex.military}</span>
+              <span className="font-mono font-semibold text-slate-600 dark:text-slate-400">{ex.civil}</span>
+              <span className="font-mono font-bold text-indigo-600 dark:text-indigo-400">{ex.military}</span>
             </button>
           ))}
         </div>
       </div>
 
       {/* Phonetic guide */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5">
-        <p className="mb-3 text-sm font-semibold text-slate-700">🎙️ Phonetic Pronunciation Guide</p>
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+        <p className="mb-3 text-sm font-semibold text-slate-700 dark:text-slate-300">Phonetic Pronunciation Guide</p>
         <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 text-xs">
           {[
             ['0000', 'Zero Hundred Hours'],
@@ -283,9 +283,9 @@ export default function MilitaryTimeConverter() {
             ['1530', 'Fifteen Thirty Hours'],
             ['2000', 'Twenty Hundred Hours'],
           ].map(([mil, phonetic]) => (
-            <div key={mil} className="rounded-lg bg-slate-50 border border-slate-100 px-3 py-2">
-              <span className="font-mono font-bold text-indigo-600">{mil}</span>
-              <p className="text-slate-500 mt-0.5">{phonetic}</p>
+            <div key={mil} className="rounded-lg bg-slate-50 border border-slate-100 px-3 py-2 dark:bg-slate-950/40 dark:border-slate-800">
+              <span className="font-mono font-bold text-indigo-600 dark:text-indigo-400">{mil}</span>
+              <p className="text-slate-500 mt-0.5 dark:text-slate-400">{phonetic}</p>
             </div>
           ))}
         </div>

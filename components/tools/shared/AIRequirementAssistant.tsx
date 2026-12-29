@@ -155,7 +155,7 @@ export function AIRequirementAssistant({
   toolFamily,
   onApply,
   title = 'AI Requirement Assistant',
-  badgeText = 'Prompt to Settings',
+  badgeText = 'Uses AI',
   description = 'Describe what you need and auto-fill tool controls in one click.',
   placeholder = 'Example: 100x120 under 50KB JPG',
   hints,
@@ -197,18 +197,18 @@ export function AIRequirementAssistant({
   }
 
   return (
-    <section className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+    <section className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 dark:border-slate-800 dark:bg-slate-900">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between lg:flex-col lg:items-start lg:gap-1.5">
         <button
           type="button"
           onClick={() => setExpanded((value) => !value)}
-          className="flex min-h-11 items-center gap-2 rounded-xl px-1 py-1 text-left text-lg sm:text-xl lg:text-base font-bold text-slate-900 hover:text-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300"
+          className="flex min-h-11 items-center gap-2 rounded-xl px-1 py-1 text-left text-lg sm:text-xl lg:text-base font-bold text-slate-900 hover:text-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 dark:text-slate-100 dark:hover:text-indigo-300"
           aria-expanded={expanded}
         >
           <ChevronDown className={`h-5 w-5 shrink-0 transition-transform ${expanded ? 'rotate-180' : ''}`} />
           <span className="line-clamp-2">{title}</span>
         </button>
-        <span className="shrink-0 inline-flex items-center gap-1 rounded-full bg-indigo-50 px-3 py-1 text-xs lg:text-[11px] lg:px-2.5 lg:py-0.5 font-semibold text-indigo-700 self-start sm:self-auto lg:self-start">
+        <span className="shrink-0 inline-flex items-center gap-1 rounded-full bg-indigo-50 px-3 py-1 text-xs lg:text-[11px] lg:px-2.5 lg:py-0.5 font-semibold text-indigo-700 self-start sm:self-auto lg:self-start dark:bg-indigo-950/40 dark:text-indigo-300">
           <Sparkles className="h-3.5 w-3.5 shrink-0" />
           {badgeText}
         </span>
@@ -216,7 +216,7 @@ export function AIRequirementAssistant({
 
       {expanded ? (
         <div className="mt-4 space-y-3">
-          <p className="text-sm text-slate-600">{description}</p>
+          <p className="text-sm text-slate-600 dark:text-slate-400">{description}</p>
           <textarea
             value={prompt}
             onChange={(event) => {
@@ -230,7 +230,7 @@ export function AIRequirementAssistant({
             disabled={loading}
           />
           {error && (
-            <div className="p-3 bg-amber-50 border border-amber-200 text-amber-800 rounded-xl text-xs flex items-start gap-2 shadow-xs">
+            <div className="p-3 bg-amber-50 border border-amber-200 text-amber-800 rounded-xl text-xs flex items-start gap-2 shadow-xs dark:bg-amber-950/40 dark:border-amber-900 dark:text-amber-200">
               <span className="font-bold shrink-0">⚠️</span>
               <span>{error}</span>
             </div>
@@ -242,7 +242,7 @@ export function AIRequirementAssistant({
                 type="button"
                 onClick={() => setPrompt(hint)}
                 disabled={loading}
-                className="min-h-11 rounded-full border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-indigo-200 hover:text-indigo-700 disabled:opacity-50"
+                className="min-h-11 rounded-full border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-indigo-200 hover:text-indigo-700 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-950/40 dark:text-slate-300 dark:hover:text-indigo-300"
               >
                 {hint}
               </button>
@@ -259,15 +259,15 @@ export function AIRequirementAssistant({
             ) : (
               <Wand2 className="h-4 w-4" />
             )}
-            {loading ? 'Analyzing...' : ctaLabel}
+            {loading ? 'Working on it…' : ctaLabel}
           </button>
         </div>
       ) : null}
 
       {lastSuggestion ? (
-        <div className="mt-4 rounded-xl border border-indigo-100 bg-indigo-50 p-3 text-xs font-medium text-indigo-800">
+        <div className="mt-4 rounded-xl border border-indigo-100 bg-indigo-50 p-3 text-xs font-medium text-indigo-800 dark:border-indigo-900 dark:bg-indigo-950/40 dark:text-indigo-300">
           Parsed: {lastSuggestion.width ?? '-'}x{lastSuggestion.height ?? '-'} | max {lastSuggestion.maxKb ?? '-'}KB | format {lastSuggestion.format ?? '-'} | quality {lastSuggestion.quality ?? '-'}
-          {lastSuggestion.notes ? <p className="mt-1 text-indigo-700">{lastSuggestion.notes}</p> : null}
+          {lastSuggestion.notes ? <p className="mt-1 text-indigo-700 dark:text-indigo-300">{lastSuggestion.notes}</p> : null}
         </div>
       ) : null}
     </section>

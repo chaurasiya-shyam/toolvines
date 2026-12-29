@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { StatusBadge } from '@/components/tools/shared/StatusBadge';
-import { Check, Clipboard, Info, Play, Sparkles } from 'lucide-react';
+import { Info } from 'lucide-react';
 import { sanitizeUserText, TEXT_LIMITS } from '@/lib/validation';
 
 interface Preset {
@@ -164,8 +164,8 @@ export default function RegexTester() {
   return (
     <div className="space-y-6">
       {/* Preset Buttons Bar */}
-      <div className="relative overflow-hidden rounded-3xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl bg-white/80 dark:bg-slate-900/70 p-5 shadow-md">
-        <span className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-2 block">
+      <div className="relative overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+        <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-2 block">
           Popular Regex Presets &amp; Templates
         </span>
         <div className="flex flex-wrap gap-2">
@@ -174,7 +174,7 @@ export default function RegexTester() {
               key={preset.name}
               type="button"
               onClick={() => applyPreset(preset)}
-              className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white/70 dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-200 hover:border-indigo-500 hover:text-indigo-600 transition cursor-pointer"
+              className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white/70 dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-200 hover:border-indigo-500 hover:text-indigo-600 transition cursor-pointer dark:hover:text-indigo-400"
             >
               {preset.name}
             </button>
@@ -184,17 +184,16 @@ export default function RegexTester() {
 
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Left Input Configuration Panel */}
-        <div className="relative overflow-hidden lg:col-span-6 space-y-6 rounded-3xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl bg-white/80 dark:bg-slate-900/70 p-6 shadow-md">
-          <div className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-gradient-to-br from-indigo-500/20 via-purple-500/20 to-cyan-400/20 blur-3xl" />
+        <div className="relative overflow-hidden lg:col-span-6 space-y-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6">
 
           <div className="relative z-10 space-y-5">
-            <h3 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-wider border-b border-slate-100 dark:border-slate-800/80 pb-3">
+            <h3 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider border-b border-slate-100 dark:border-slate-800/80 pb-3">
               Regex Input Pattern
             </h3>
 
             <div className="grid grid-cols-3 gap-3">
               <div className="col-span-2">
-                <label className="text-xs font-black uppercase text-slate-700 dark:text-slate-300 block mb-1.5" htmlFor="regex-pattern-field">Regex Pattern</label>
+                <label className="text-xs font-bold uppercase text-slate-700 dark:text-slate-300 block mb-1.5" htmlFor="regex-pattern-field">Regex Pattern</label>
                 <input
                   id="regex-pattern-field"
                   type="text"
@@ -205,7 +204,7 @@ export default function RegexTester() {
                 />
               </div>
               <div>
-                <label className="text-xs font-black uppercase text-slate-700 dark:text-slate-300 block mb-1.5" htmlFor="regex-flags-field">Flags</label>
+                <label className="text-xs font-bold uppercase text-slate-700 dark:text-slate-300 block mb-1.5" htmlFor="regex-flags-field">Flags</label>
                 <input
                   id="regex-flags-field"
                   type="text"
@@ -218,7 +217,7 @@ export default function RegexTester() {
             </div>
 
             <div>
-              <label className="text-xs font-black uppercase text-slate-700 dark:text-slate-300 block mb-1.5" htmlFor="regex-test-text">Test Text String</label>
+              <label className="text-xs font-bold uppercase text-slate-700 dark:text-slate-300 block mb-1.5" htmlFor="regex-test-text">Test Text String</label>
               <textarea
                 id="regex-test-text"
                 rows={6}
@@ -233,7 +232,7 @@ export default function RegexTester() {
             {/* Explanation section */}
             {explanation.length > 0 && (
               <div className="bg-slate-50/80 dark:bg-slate-950/60 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 space-y-2 text-xs">
-                <p className="font-extrabold text-slate-700 dark:text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
+                <p className="font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
                   <Info className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" /> Syntax Explanation
                 </p>
                 <div className="divide-y divide-slate-100 dark:divide-slate-800 max-h-48 overflow-y-auto pr-1">
@@ -250,12 +249,11 @@ export default function RegexTester() {
         </div>
 
         {/* Output Match results panel */}
-        <div className="relative overflow-hidden lg:col-span-6 rounded-3xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl bg-white/80 dark:bg-slate-900/70 p-6 shadow-md flex flex-col justify-between">
-          <div className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-gradient-to-br from-purple-500/20 via-cyan-500/20 to-indigo-400/20 blur-3xl" />
+        <div className="relative overflow-hidden lg:col-span-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 flex flex-col justify-between">
 
           <div className="relative z-10 flex flex-col h-full justify-between space-y-4">
             <div className="space-y-4">
-              <span className="text-[11px] font-black text-indigo-600 dark:text-indigo-400 uppercase tracking-widest block font-sans">
+              <span className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-widest block font-sans">
                 Real-Time Highlight Matches
               </span>
 
@@ -270,7 +268,7 @@ export default function RegexTester() {
 
                   {/* Summary items */}
                   <div className="bg-white/80 dark:bg-slate-800/60 p-3 rounded-xl border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between text-xs text-slate-700 dark:text-slate-300">
-                    <span>Total Matches: <strong className="text-indigo-600 dark:text-indigo-400 font-extrabold">{matchResult.matches.length}</strong></span>
+                    <span>Total Matches: <strong className="text-indigo-600 dark:text-indigo-400 font-semibold">{matchResult.matches.length}</strong></span>
                     {matchResult.matches.length > 0 && (
                       <span className="text-emerald-600 dark:text-emerald-400 font-bold">Auto-scanned successfully</span>
                     )}
@@ -279,7 +277,7 @@ export default function RegexTester() {
                   {/* List of matched segments */}
                   {matchResult.matches.length > 0 && (
                     <div className="bg-white/60 dark:bg-slate-950/40 p-3 rounded-xl border border-slate-200/50 dark:border-slate-800/50 max-h-48 overflow-y-auto space-y-1.5">
-                      <p className="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-wide">Match Group Indexes</p>
+                      <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Match Group Indexes</p>
                       {matchResult.matches.map((m, index) => (
                         <div key={index} className="flex justify-between items-center text-[11px] border-b border-slate-100 dark:border-slate-800 pb-1 font-mono">
                           <span className="text-slate-700 dark:text-slate-300 font-bold">#{index + 1}: &quot;{m[0]}&quot;</span>

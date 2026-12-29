@@ -1,7 +1,9 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Download, FlipHorizontal, FlipVertical, RotateCcw, ZoomIn, ZoomOut, Check, Eye, Trash2, Sliders } from 'lucide-react';
+import { triggerDownload } from '@/lib/tool-utils';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Download, FlipHorizontal, FlipVertical, RotateCcw, Eye, Trash2 } from 'lucide-react';
+import { drawSharp } from '@/lib/image-processing/frame';
 import { DropZone } from '@/components/tools/shared/DropZone';
 import { ActionBtn } from '@/components/tools/shared/ActionBtn';
 import { useToast } from '@/lib/hooks/useToast';
@@ -133,7 +135,7 @@ export default function ImageCropper({ tool, workflowConfig }: ToolRendererProps
     setRenderedWidth(0);
     setRenderedHeight(0);
     setPreviewSrc('');
-    info('Workspace cleared.');
+    info('Cleared.');
   };
 
   const handleImageLoad = (e: React.SyntheticEvent<HTMLImageElement>) => {
@@ -311,12 +313,10 @@ export default function ImageCropper({ tool, workflowConfig }: ToolRendererProps
         }
 
         // Draw cropped section from center coordinates
-        ctx.drawImage(
+        drawSharp(
+          ctx,
           img,
-          xPx,
-          yPx,
-          wPx,
-          hPx,
+          { sx: xPx, sy: yPx, sw: wPx, sh: hPx },
           -outW / 2,
           -outH / 2,
           outW,
@@ -388,14 +388,7 @@ export default function ImageCropper({ tool, workflowConfig }: ToolRendererProps
       const baseName = imageFile.name.replace(/\.[^.]+$/, '');
       const outputName = `cropped_${baseName}.${ext}`;
 
-      const url = URL.createObjectURL(blob);
-      const anchor = document.createElement('a');
-      anchor.href = url;
-      anchor.download = outputName;
-      document.body.appendChild(anchor);
-      anchor.click();
-      document.body.removeChild(anchor);
-      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      triggerDownload(blob, outputName);
 
       trackDownload(tool.id, outputName, blob.size, Date.now() - startMs);
       trackSuccess(tool.id, Date.now() - startMs);
@@ -452,16 +445,15 @@ export default function ImageCropper({ tool, workflowConfig }: ToolRendererProps
         <DropZone
           accept="image/*"
           onFilesSelected={handleFilesSelected}
-          label="Upload source image to crop"
-          sublabel="Supports JPG, JPEG, PNG, and WEBP formats (best under 25 MB)"
+          sublabel="JPG, PNG or WebP"
         />
       ) : (
         <div className="grid min-w-0 gap-5 lg:grid-cols-[1fr_340px]">
           {/* ════ LEFT — Crop Editor / Preview ════ */}
           <div className="min-w-0 space-y-4 order-1 lg:order-1">
-            <div className="flex items-center justify-between bg-slate-100 p-2.5 rounded-2xl">
-              <span className="text-xs font-bold text-slate-600 px-2">
-                {compareMode ? 'Preview of Cropped Outcome' : 'Crop Boundaries Drag Area'}
+            <div className="flex items-center justify-between bg-slate-100 p-2.5 rounded-2xl dark:bg-slate-800">
+              <span className="text-xs font-bold text-slate-600 px-2 dark:text-slate-400">
+                {compareMode ? 'Preview of Cropped Outcome' : 'Crop'}
               </span>
               <button
                 type="button"
@@ -469,15 +461,15 @@ export default function ImageCropper({ tool, workflowConfig }: ToolRendererProps
                 className={`flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition ${
                   compareMode
                     ? 'bg-indigo-600 text-white shadow'
-                    : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50'
+                    : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 dark:bg-slate-900 dark:text-slate-300 dark:border-slate-800 dark:hover:bg-slate-800'
                 }`}
               >
                 <Eye className="h-3.5 w-3.5" />
-                {compareMode ? 'View Boundaries Editor' : 'Live Preview Cropped'}
+                {compareMode ? 'Back to crop' : 'Live Preview Cropped'}
               </button>
             </div>
 
-            <div className="flex-1 flex items-start justify-center rounded-2xl border border-slate-200 bg-slate-50/50 p-6 min-h-[350px]">
+            <div className="flex-1 flex items-start justify-center rounded-2xl border border-slate-200 bg-slate-50/50 p-6 min-h-[350px] dark:border-slate-800 dark:bg-slate-950/40">
               {compareMode ? (
                 // Live cropped output preview panel
                 <div className="flex flex-col items-center gap-4 w-full">
@@ -485,7 +477,7 @@ export default function ImageCropper({ tool, workflowConfig }: ToolRendererProps
                     <img
                       src={previewSrc}
                       alt="Cropped preview"
-                      className="max-h-[380px] object-contain rounded-xl border border-slate-200 shadow bg-white"
+                      className="max-h-[380px] object-contain rounded-xl border border-slate-200 shadow bg-white dark:border-slate-800 dark:bg-slate-900"
                     />
                   ) : (
                     <div className="h-44 w-full flex items-center justify-center text-xs text-slate-400">
@@ -520,7 +512,7 @@ export default function ImageCropper({ tool, workflowConfig }: ToolRendererProps
                       transform: `rotate(${rotation}deg) scale(${zoom}) ${flipH ? 'scaleX(-1)' : ''} ${flipV ? 'scaleY(-1)' : ''}`,
                       transition: 'transform 0.1s ease-out',
                     }}
-                    className="max-h-[350px] max-w-full object-contain rounded-xl shadow border border-slate-200 bg-white"
+                    className="max-h-[350px] max-w-full object-contain rounded-xl shadow border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
                   />
 
                   {/* Bounding box wrapper */}
@@ -601,17 +593,17 @@ export default function ImageCropper({ tool, workflowConfig }: ToolRendererProps
             </div>
           </div>
 
-          {/* ════ RIGHT — Settings Panel ════ */}
+          {/* ════ RIGHT — Options ════ */}
           <div className="order-2 lg:order-2 lg:sticky lg:top-6 lg:self-start space-y-3">
-            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-4">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-                <h3 className="text-xs font-black uppercase tracking-widest text-slate-400">
-                  Settings Panel
+            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-4 dark:border-slate-800 dark:bg-slate-900">
+              <div className="flex items-center justify-between border-b border-slate-100 pb-2 dark:border-slate-800">
+                <h3 className="text-xs font-bold uppercase tracking-widest text-slate-400">
+                  Options
                 </h3>
                 <button
                   type="button"
                   onClick={handleClearImage}
-                  className="text-xs font-bold text-rose-600 hover:text-rose-700 flex items-center gap-1"
+                  className="text-xs font-bold text-rose-600 hover:text-rose-700 flex items-center gap-1 dark:text-rose-400 dark:hover:text-rose-300"
                 >
                   <Trash2 className="h-3.5 w-3.5" /> Clear
                 </button>
@@ -619,8 +611,8 @@ export default function ImageCropper({ tool, workflowConfig }: ToolRendererProps
 
               {/* Presets Grid */}
               <div>
-                <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-1">
-                  Aspect Ratio Presets
+                <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400 block mb-1">
+                  Shape
                 </label>
                 <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
                   {ASPECT_RATIO_PRESETS.map((preset) => (
@@ -630,8 +622,8 @@ export default function ImageCropper({ tool, workflowConfig }: ToolRendererProps
                       onClick={() => handlePresetChange(preset.value)}
                       className={`rounded-xl border py-2 px-2 text-left text-xs font-bold transition-all truncate ${
                         aspectPreset === preset.value
-                          ? 'border-indigo-400 bg-indigo-50 text-indigo-700 font-bold shadow-sm'
-                          : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 hover:bg-white'
+                          ? 'border-indigo-400 bg-indigo-50 text-indigo-700 font-bold shadow-sm dark:bg-indigo-950/40 dark:text-indigo-300'
+                          : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 hover:bg-white dark:border-slate-800 dark:bg-slate-950/40 dark:text-slate-400 dark:hover:bg-slate-800'
                       }`}
                     >
                       {preset.label}
@@ -641,16 +633,16 @@ export default function ImageCropper({ tool, workflowConfig }: ToolRendererProps
               </div>
 
               {/* Transformations */}
-              <div className="border-t border-slate-100 pt-3 space-y-3">
-                <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block">
-                  Transformations & Dimensions
+              <div className="border-t border-slate-100 pt-3 space-y-3 dark:border-slate-800">
+                <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400 block">
+                  Size and turn
                 </label>
 
                 {/* Manual Dimension Override */}
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label htmlFor="override-w-input" className="text-[11px] font-bold text-slate-600 block">
-                      Custom Width (px)
+                    <label htmlFor="override-w-input" className="text-[11px] font-bold text-slate-600 block dark:text-slate-400">
+                      Width (px)
                     </label>
                     <input
                       id="override-w-input"
@@ -658,12 +650,12 @@ export default function ImageCropper({ tool, workflowConfig }: ToolRendererProps
                       placeholder="Auto"
                       value={overrideW || ''}
                       onChange={(e) => setOverrideW(Math.max(0, Number(e.target.value)))}
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-mono font-bold text-slate-800"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-mono font-bold text-slate-800 dark:border-slate-800 dark:bg-slate-950/40 dark:text-slate-200"
                     />
                   </div>
                   <div>
-                    <label htmlFor="override-h-input" className="text-[11px] font-bold text-slate-600 block">
-                      Custom Height (px)
+                    <label htmlFor="override-h-input" className="text-[11px] font-bold text-slate-600 block dark:text-slate-400">
+                      Height (px)
                     </label>
                     <input
                       id="override-h-input"
@@ -671,16 +663,16 @@ export default function ImageCropper({ tool, workflowConfig }: ToolRendererProps
                       placeholder="Auto"
                       value={overrideH || ''}
                       onChange={(e) => setOverrideH(Math.max(0, Number(e.target.value)))}
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-mono font-bold text-slate-800"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-mono font-bold text-slate-800 dark:border-slate-800 dark:bg-slate-950/40 dark:text-slate-200"
                     />
                   </div>
                 </div>
 
                 {/* Rotation angle */}
                 <div>
-                  <div className="flex justify-between text-xs font-bold text-slate-600">
-                    <label htmlFor="rotation-slider">Rotate Angle</label>
-                    <span className="font-mono text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded">{rotation}°</span>
+                  <div className="flex justify-between text-xs font-bold text-slate-600 dark:text-slate-400">
+                    <label htmlFor="rotation-slider">Turn</label>
+                    <span className="font-mono text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded dark:text-indigo-400 dark:bg-indigo-950/40">{rotation}°</span>
                   </div>
                   <input
                     id="rotation-slider"
@@ -695,9 +687,9 @@ export default function ImageCropper({ tool, workflowConfig }: ToolRendererProps
 
                 {/* Zoom factor */}
                 <div>
-                  <div className="flex justify-between text-xs font-bold text-slate-600">
-                    <label htmlFor="zoom-slider">Output Zoom</label>
-                    <span className="font-mono text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded">{zoom.toFixed(1)}x</span>
+                  <div className="flex justify-between text-xs font-bold text-slate-600 dark:text-slate-400">
+                    <label htmlFor="zoom-slider">Zoom</label>
+                    <span className="font-mono text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded dark:text-indigo-400 dark:bg-indigo-950/40">{zoom.toFixed(1)}x</span>
                   </div>
                   <input
                     id="zoom-slider"
@@ -718,8 +710,8 @@ export default function ImageCropper({ tool, workflowConfig }: ToolRendererProps
                     onClick={() => setFlipH(!flipH)}
                     className={`flex items-center justify-center gap-1.5 rounded-xl border py-2.5 text-xs font-bold transition-all ${
                       flipH
-                        ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
-                        : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300'
+                        ? 'border-indigo-600 bg-indigo-50 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300'
+                        : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-950/40 dark:text-slate-400'
                     }`}
                   >
                     <FlipHorizontal className="h-3.5 w-3.5" /> Flip Horiz
@@ -729,8 +721,8 @@ export default function ImageCropper({ tool, workflowConfig }: ToolRendererProps
                     onClick={() => setFlipV(!flipV)}
                     className={`flex items-center justify-center gap-1.5 rounded-xl border py-2.5 text-xs font-bold transition-all ${
                       flipV
-                        ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
-                        : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300'
+                        ? 'border-indigo-600 bg-indigo-50 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300'
+                        : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-950/40 dark:text-slate-400'
                     }`}
                   >
                     <FlipVertical className="h-3.5 w-3.5" /> Flip Vert
@@ -739,22 +731,22 @@ export default function ImageCropper({ tool, workflowConfig }: ToolRendererProps
               </div>
 
               {/* Output Format & Quality */}
-              <div className="border-t border-slate-100 pt-3 space-y-3">
-                <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block">
-                  Export Preferences
+              <div className="border-t border-slate-100 pt-3 space-y-3 dark:border-slate-800">
+                <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400 block">
+                  Save as
                 </label>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label htmlFor="output-format-select" className="text-[11px] font-bold text-slate-600 block">
+                    <label htmlFor="output-format-select" className="text-[11px] font-bold text-slate-600 block dark:text-slate-400">
                       Format
                     </label>
                     <select
                       id="output-format-select"
                       value={outputFormat}
                       onChange={(e) => setOutputFormat(e.target.value)}
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-2 py-1.5 text-xs font-bold text-slate-700 mt-0.5"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-2 py-1.5 text-xs font-bold text-slate-700 mt-0.5 dark:border-slate-800 dark:bg-slate-950/40 dark:text-slate-300"
                     >
-                      <option value="original">Same as Input</option>
+                      <option value="original">Same as my photo</option>
                       <option value="image/png">PNG</option>
                       <option value="image/jpeg">JPEG</option>
                       <option value="image/webp">WEBP</option>
@@ -762,7 +754,7 @@ export default function ImageCropper({ tool, workflowConfig }: ToolRendererProps
                   </div>
                   {(outputFormat === 'image/jpeg' || outputFormat === 'image/webp') && (
                     <div>
-                      <div className="flex justify-between text-[11px] font-bold text-slate-600">
+                      <div className="flex justify-between text-[11px] font-bold text-slate-600 dark:text-slate-400">
                         <label htmlFor="quality-slider">Quality</label>
                         <span className="font-mono">{Math.round(outputQuality * 100)}%</span>
                       </div>
@@ -785,7 +777,7 @@ export default function ImageCropper({ tool, workflowConfig }: ToolRendererProps
               <button
                 type="button"
                 onClick={resetAllTransforms}
-                className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-slate-200 py-2.5 text-xs font-bold text-slate-500 hover:border-indigo-300 hover:text-indigo-600 transition"
+                className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-slate-200 py-2.5 text-xs font-bold text-slate-500 hover:border-indigo-300 hover:text-indigo-600 transition dark:border-slate-800 dark:text-slate-400 dark:hover:text-indigo-400"
               >
                 <RotateCcw className="h-4 w-4" /> Reset Changes
               </button>
@@ -800,7 +792,7 @@ export default function ImageCropper({ tool, workflowConfig }: ToolRendererProps
                 className="w-full py-4 text-sm flex items-center justify-center gap-2 shadow-lg shadow-indigo-100"
               >
                 <Download className="h-4 w-4" />
-                {isProcessing ? 'Cropping...' : 'Apply Crop & Save'}
+                {isProcessing ? 'Cropping...' : 'Crop and download'}
               </ActionBtn>
             </StickyActionBar>
           </div>

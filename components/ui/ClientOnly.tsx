@@ -12,7 +12,7 @@ export function ClientOnly({ children }: { children: ReactNode }) {
   const isBrowser = useSyncExternalStore(subscribe, () => true, () => false);
   if (isBrowser) return <>{children}</>;
   return (
-    <div role="status" className="flex min-h-[560px] items-center justify-center text-sm text-slate-500">
+    <div role="status" className="flex min-h-[560px] items-center justify-center text-sm text-slate-500 dark:text-slate-400">
       Loading tool…
     </div>
   );

@@ -210,7 +210,7 @@ export default function TimecardCalculator() {
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-4 sm:grid-cols-2 rounded-2xl border border-slate-200 bg-white p-5">
+      <div className="grid gap-4 sm:grid-cols-2 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
         <div>
           <label className="tv-label" htmlFor="workweek-select">Work Week Type</label>
           <select
@@ -241,25 +241,25 @@ export default function TimecardCalculator() {
         </div>
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-3">
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-3 dark:border-slate-800 dark:bg-slate-900">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-sm font-semibold text-slate-700">Daily Hours Entry</p>
+          <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">Daily Hours Entry</p>
           <div className="flex flex-wrap items-center gap-2">
-            <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 cursor-pointer mr-2">
+            <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 cursor-pointer mr-2 dark:text-slate-400">
               <input type="checkbox" checked={allowOvernight} onChange={(e) => setAllowOvernight(e.target.checked)} className="rounded" />
               Overnight Shifts
             </label>
             <button
               type="button"
               onClick={copyMondayToAll}
-              className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 cursor-pointer dark:border-indigo-800 dark:bg-indigo-950/40 dark:text-indigo-300 dark:hover:bg-indigo-950/60"
             >
               <Copy className="h-3 w-3" /> Copy First Day to All
             </button>
             <button
               type="button"
               onClick={() => persistEntries(createDefaultEntries())}
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer dark:border-slate-800 dark:text-slate-400 dark:hover:bg-slate-800"
             >
               <RotateCcw className="h-3 w-3" /> Reset 9–5
             </button>
@@ -280,11 +280,11 @@ export default function TimecardCalculator() {
             return (
               <div
                 key={day}
-                className="grid grid-cols-1 sm:grid-cols-[80px_1fr_1fr_1fr_90px] items-center gap-2 rounded-xl border border-slate-100 bg-slate-50 px-4 py-2.5"
+                className="grid grid-cols-1 sm:grid-cols-[80px_1fr_1fr_1fr_90px] items-center gap-2 rounded-xl border border-slate-100 bg-slate-50 px-4 py-2.5 dark:border-slate-800 dark:bg-slate-950/40"
               >
                 <div className="flex items-center justify-between sm:block">
-                  <span className="text-sm font-semibold text-slate-700">{day.slice(0, 3)}</span>
-                  <span className="sm:hidden font-mono text-sm font-bold text-indigo-600">
+                  <span className="text-sm font-semibold text-slate-700 dark:text-slate-300">{day.slice(0, 3)}</span>
+                  <span className="sm:hidden font-mono text-sm font-bold text-indigo-600 dark:text-indigo-400">
                     {res.error ? res.error : minutesToHM(res.minutes)}
                   </span>
                 </div>
@@ -299,9 +299,9 @@ export default function TimecardCalculator() {
                 </div>
                 <div className="hidden sm:block text-right font-mono">
                   {res.error ? (
-                    <span className="text-[11px] font-medium text-rose-600">{res.error}</span>
+                    <span className="text-[11px] font-medium text-rose-600 dark:text-rose-400">{res.error}</span>
                   ) : (
-                    <span className="text-sm font-semibold text-indigo-600">
+                    <span className="text-sm font-semibold text-indigo-600 dark:text-indigo-400">
                       {minutesToHM(res.minutes)}{res.overnight ? ' 🌙' : ''}
                     </span>
                   )}
@@ -312,10 +312,10 @@ export default function TimecardCalculator() {
         </div>
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4">
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4 dark:border-slate-800 dark:bg-slate-900">
         <div className="flex items-center gap-3">
-          <input id="enable-overtime" type="checkbox" checked={enableOvertime} onChange={(e) => setEnableOvertime(e.target.checked)} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-          <label htmlFor="enable-overtime" className="text-sm font-semibold text-slate-700">Enable Overtime Calculations</label>
+          <input id="enable-overtime" type="checkbox" checked={enableOvertime} onChange={(e) => setEnableOvertime(e.target.checked)} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 dark:border-slate-700 dark:text-indigo-400" />
+          <label htmlFor="enable-overtime" className="text-sm font-semibold text-slate-700 dark:text-slate-300">Enable Overtime Calculations</label>
         </div>
 
         {enableOvertime && (
@@ -336,21 +336,21 @@ export default function TimecardCalculator() {
         )}
       </div>
 
-      <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6">
+      <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-indigo-50 p-6 dark:border-indigo-900 dark:from-indigo-950/40 dark:to-indigo-950/40">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <p className="text-sm font-semibold text-indigo-700">Weekly Summary</p>
+          <p className="text-sm font-semibold text-indigo-700 dark:text-indigo-300">Weekly Summary</p>
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
               onClick={exportCsv}
-              className="inline-flex items-center gap-1 rounded-xl border border-indigo-200 bg-white px-3 py-1.5 text-xs font-semibold text-indigo-600 shadow-sm hover:bg-indigo-600 hover:text-white cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-xl border border-indigo-200 bg-white px-3 py-1.5 text-xs font-semibold text-indigo-600 shadow-sm hover:bg-indigo-600 hover:text-white cursor-pointer dark:border-indigo-800 dark:bg-slate-900 dark:text-indigo-400"
             >
               <Download className="h-3.5 w-3.5" /> CSV
             </button>
             <button
               type="button"
               onClick={() => window.print()}
-              className="rounded-xl border border-indigo-200 bg-white px-3 py-1.5 text-xs font-semibold text-indigo-600 shadow-sm hover:bg-indigo-600 hover:text-white cursor-pointer"
+              className="rounded-xl border border-indigo-200 bg-white px-3 py-1.5 text-xs font-semibold text-indigo-600 shadow-sm hover:bg-indigo-600 hover:text-white cursor-pointer dark:border-indigo-800 dark:bg-slate-900 dark:text-indigo-400"
             >
               Print / PDF
             </button>
@@ -360,19 +360,19 @@ export default function TimecardCalculator() {
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
           <div>
             <p className="text-xs font-medium text-indigo-500">Total Hours</p>
-            <p className="mt-1 text-2xl font-black text-indigo-700">{totalHours.toFixed(2)} hrs</p>
-            <p className="text-[10px] text-slate-500">({minutesToHM(totalMinutes)})</p>
+            <p className="mt-1 text-2xl font-bold text-indigo-700 dark:text-indigo-300">{totalHours.toFixed(2)} hrs</p>
+            <p className="text-[10px] text-slate-500 dark:text-slate-400">({minutesToHM(totalMinutes)})</p>
           </div>
           {enableOvertime ? (
             <>
               <div>
                 <p className="text-xs font-medium text-indigo-500">Regular / Overtime</p>
-                <p className="mt-1 text-base font-black text-indigo-700">Reg: {overtimeCalc.regularHours.toFixed(2)}h</p>
-                <p className="text-xs font-bold text-indigo-600">OT: {overtimeCalc.otHours.toFixed(2)}h</p>
+                <p className="mt-1 text-base font-bold text-indigo-700 dark:text-indigo-300">Reg: {overtimeCalc.regularHours.toFixed(2)}h</p>
+                <p className="text-xs font-bold text-indigo-600 dark:text-indigo-400">OT: {overtimeCalc.otHours.toFixed(2)}h</p>
               </div>
               <div>
-                <p className="text-xs font-medium text-emerald-600">Total Gross Pay</p>
-                <p className="mt-1 text-2xl font-black text-emerald-700">
+                <p className="text-xs font-medium text-emerald-600 dark:text-emerald-400">Total Gross Pay</p>
+                <p className="mt-1 text-2xl font-bold text-emerald-700 dark:text-emerald-300">
                   {currencySymbol}{overtimeCalc.grossPay.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </p>
               </div>
@@ -381,11 +381,11 @@ export default function TimecardCalculator() {
             <>
               <div>
                 <p className="text-xs font-medium text-indigo-500">Decimal Hours</p>
-                <p className="mt-1 text-2xl font-black text-indigo-700">{totalHours.toFixed(2)} hrs</p>
+                <p className="mt-1 text-2xl font-bold text-indigo-700 dark:text-indigo-300">{totalHours.toFixed(2)} hrs</p>
               </div>
               <div>
-                <p className="text-xs font-medium text-emerald-600">Gross Pay</p>
-                <p className="mt-1 text-2xl font-black text-emerald-700">
+                <p className="text-xs font-medium text-emerald-600 dark:text-emerald-400">Gross Pay</p>
+                <p className="mt-1 text-2xl font-bold text-emerald-700 dark:text-emerald-300">
                   {currencySymbol}{overtimeCalc.grossPay.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </p>
               </div>

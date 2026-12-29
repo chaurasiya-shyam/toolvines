@@ -44,21 +44,20 @@ export function ToolSwitcher({ currentToolId, menu }: { currentToolId: string; m
   return (
     <details
       ref={detailsRef}
-      className="group relative z-30 mb-4 w-full sm:w-fit no-print"
+      className="group relative z-30 w-fit shrink-0 no-print"
       onToggle={(event) => {
         if (!event.currentTarget.open) setQuery('');
       }}
     >
-      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm text-slate-800 shadow-xs transition hover:border-indigo-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 [&::-webkit-details-marker]:hidden">
-        <span className="shrink-0 text-slate-600 dark:text-slate-400">{menu.title}</span>
-        <span className="min-w-0 flex-1 truncate font-semibold">{current.name}</span>
-        <ChevronDown aria-hidden className="h-4 w-4 shrink-0 text-slate-500 transition-transform group-open:rotate-180" />
+      <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-800 transition hover:border-indigo-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 [&::-webkit-details-marker]:hidden">
+        <span>All {menu.title}</span>
+        <ChevronDown aria-hidden className="h-4 w-4 shrink-0 text-slate-500 transition-transform group-open:rotate-180 dark:text-slate-400" />
       </summary>
 
-      <div className="absolute left-0 top-full mt-2 w-full rounded-2xl border border-slate-200 bg-white p-3 shadow-xl sm:w-[min(40rem,calc(100vw-3rem))] dark:border-slate-700 dark:bg-slate-900">
+      <div className="absolute left-0 top-full mt-2 w-[calc(100vw-2rem)] rounded-2xl border border-slate-200 bg-white p-3 shadow-xl sm:w-[min(40rem,calc(100vw-3rem))] md:left-auto md:right-0 dark:border-slate-700 dark:bg-slate-900">
         {items.length >= SEARCH_FROM && (
           <label className="mb-2 flex items-center gap-2 rounded-lg border border-slate-300 px-3 focus-within:border-indigo-600 focus-within:ring-2 focus-within:ring-indigo-600/40 dark:border-slate-700 dark:focus-within:border-indigo-400">
-            <Search aria-hidden className="h-4 w-4 text-slate-500" />
+            <Search aria-hidden className="h-4 w-4 text-slate-500 dark:text-slate-400" />
             <span className="sr-only">Find a tool in {menu.title}</span>
             <input
               type="search"

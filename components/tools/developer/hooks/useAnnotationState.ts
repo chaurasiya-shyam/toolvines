@@ -1,9 +1,6 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 import { useState, useEffect, useMemo, useCallback } from 'react';
-import {
-  Shape, Category, CustomFieldSchema, DEFAULT_BACKDROP,
-  saveSessionImages, loadSessionImages
-} from '../utils/annotationTypes';
+import { Shape, Category, CustomFieldSchema, saveSessionImages } from '../utils/annotationTypes';
 
 let lastUniqueIdTime = 0;
 let lastUniqueIdCounter = 0;

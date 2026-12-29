@@ -20,8 +20,7 @@ export const calculatorTools: Tool[] = [
       "online advanced age & life milestones calculator",
       "best advanced age & life milestones calculator",
       "calculate advanced age & life milestones",
-      "age-calculator online",
-      "age-calculator toolvines",
+      "age calculator online",
       "free age-calculator"
     ],
   },
@@ -43,8 +42,7 @@ export const calculatorTools: Tool[] = [
       "online bmi calculator",
       "best bmi calculator",
       "calculate bmi",
-      "bmi-calculator online",
-      "bmi-calculator toolvines",
+      "bmi calculator online",
       "free bmi-calculator"
     ],
   },
@@ -67,8 +65,7 @@ export const calculatorTools: Tool[] = [
       "online calorie calculator",
       "best calorie calculator",
       "calculate calorie",
-      "calorie-calculator online",
-      "calorie-calculator toolvines"
+      "calorie calculator online"
     ],
   },
   {
@@ -90,8 +87,7 @@ export const calculatorTools: Tool[] = [
       "online bmr calculator",
       "best bmr calculator",
       "calculate bmr",
-      "bmr-calculator online",
-      "bmr-calculator toolvines"
+      "bmr calculator online"
     ],
   },
   {
@@ -113,8 +109,7 @@ export const calculatorTools: Tool[] = [
       "online body fat calculator",
       "best body fat calculator",
       "calculate body fat",
-      "body-fat-calculator online",
-      "body-fat-calculator toolvines"
+      "body fat calculator online"
     ],
   },
   {
@@ -136,8 +131,7 @@ export const calculatorTools: Tool[] = [
       "online ideal weight calculator",
       "best ideal weight calculator",
       "calculate ideal weight",
-      "ideal-weight-calculator online",
-      "ideal-weight-calculator toolvines"
+      "ideal weight calculator online"
     ],
   },
   {
@@ -159,8 +153,7 @@ export const calculatorTools: Tool[] = [
       "online pregnancy due date calculator",
       "best pregnancy due date calculator",
       "calculate pregnancy due date",
-      "pregnancy-due-date-calculator online",
-      "pregnancy-due-date-calculator toolvines"
+      "pregnancy due date calculator online"
     ],
   },
   {
@@ -182,8 +175,7 @@ export const calculatorTools: Tool[] = [
       "online ovulation calculator",
       "best ovulation calculator",
       "calculate ovulation",
-      "ovulation-calculator online",
-      "ovulation-calculator toolvines"
+      "ovulation calculator online"
     ],
   },
   {
@@ -205,8 +197,7 @@ export const calculatorTools: Tool[] = [
       "online water intake calculator",
       "best water intake calculator",
       "calculate water intake",
-      "water-intake-calculator online",
-      "water-intake-calculator toolvines"
+      "water intake calculator online"
     ],
   },
   {
@@ -228,8 +219,7 @@ export const calculatorTools: Tool[] = [
       "online gpa calculator",
       "best gpa calculator",
       "calculate gpa",
-      "gpa-calculator online",
-      "gpa-calculator toolvines"
+      "gpa calculator online"
     ],
   },
   {
@@ -251,8 +241,7 @@ export const calculatorTools: Tool[] = [
       "online cgpa calculator",
       "best cgpa calculator",
       "calculate cgpa",
-      "cgpa-calculator online",
-      "cgpa-calculator toolvines"
+      "cgpa calculator online"
     ],
   },
   {
@@ -297,8 +286,7 @@ export const calculatorTools: Tool[] = [
       "online grade calculator",
       "best grade calculator",
       "calculate grade",
-      "grade-calculator online",
-      "grade-calculator toolvines"
+      "grade calculator online"
     ],
   },
   {
@@ -320,8 +308,7 @@ export const calculatorTools: Tool[] = [
       "online attendance calculator",
       "best attendance calculator",
       "calculate attendance",
-      "attendance-calculator online",
-      "attendance-calculator toolvines"
+      "attendance calculator online"
     ],
   },
   {
@@ -343,8 +330,7 @@ export const calculatorTools: Tool[] = [
       "online youtube earnings calculator",
       "best youtube earnings calculator",
       "calculate youtube earnings",
-      "youtube-money-calculator online",
-      "youtube-money-calculator toolvines"
+      "youtube money calculator online"
     ],
   },
   {
@@ -366,8 +352,7 @@ export const calculatorTools: Tool[] = [
       "online fuel cost calculator",
       "best fuel cost calculator",
       "calculate fuel cost",
-      "fuel-cost-calculator online",
-      "fuel-cost-calculator toolvines"
+      "fuel cost calculator online"
     ],
   },
   {
@@ -389,54 +374,7 @@ export const calculatorTools: Tool[] = [
       "online ltv:cac ratio calculator",
       "best ltv:cac ratio calculator",
       "calculate ltv:cac ratio",
-      "cac-ltv-calculator online",
-      "cac-ltv-calculator toolvines"
-    ],
-  },
-  {
-    "id": "saas-pricing-calculator",
-    "name": "SaaS MRR & Pricing Modeler",
-    "description": "Project tier-based subscriber growth and monthly recurring revenue.",
-    "fullDescription": "Simulate user growth, subscriber churn rates, tier pricing changes, and project long-term Monthly and Annual Recurring Revenue (MRR/ARR).",
-    "categoryId": "calculators",
-    "category": "Calculators",
-    "family": "calculator",
-    "icon": "💻",
-    "available": true,
-    "keywords": [
-      "saas pricing calculator",
-      "mrr calculator",
-      "arr calculator",
-      "saas revenue modeler",
-      "free saas mrr & pricing modeler",
-      "online saas mrr & pricing modeler",
-      "best saas mrr & pricing modeler",
-      "calculate saas mrr & pricing modeler",
-      "saas-pricing-calculator online",
-      "saas-pricing-calculator toolvines"
-    ],
-  },
-  {
-    "id": "business-valuation-calculator",
-    "name": "Business Valuation Calculator",
-    "description": "Estimate business valuation using revenue/EBITDA multiples and DCF.",
-    "fullDescription": "Calculate raw company valuation projections based on standard industry multipliers and a lightweight Discounted Cash Flow (DCF) calculation.",
-    "categoryId": "calculators",
-    "category": "Calculators",
-    "family": "calculator",
-    "icon": "🏢",
-    "available": true,
-    "keywords": [
-      "business valuation calculator",
-      "dcf calculator",
-      "ebitda multiple calculator",
-      "company value calculator",
-      "free business valuation calculator",
-      "online business valuation calculator",
-      "best business valuation calculator",
-      "calculate business valuation",
-      "business-valuation-calculator online",
-      "business-valuation-calculator toolvines"
+      "cac ltv calculator online"
     ],
   },
   {
@@ -458,8 +396,7 @@ export const calculatorTools: Tool[] = [
       "online home loan emi calculator",
       "best home loan emi calculator",
       "calculate home loan emi",
-      "home-loan-emi-calculator online",
-      "home-loan-emi-calculator toolvines"
+      "home loan emi calculator online"
     ],
   },
   {
@@ -481,8 +418,7 @@ export const calculatorTools: Tool[] = [
       "online property tax calculator",
       "best property tax calculator",
       "calculate property tax",
-      "property-tax-calculator online",
-      "property-tax-calculator toolvines"
+      "property tax calculator online"
     ],
   },
   {
@@ -504,8 +440,7 @@ export const calculatorTools: Tool[] = [
       "online rent vs buy calculator",
       "best rent vs buy calculator",
       "calculate rent vs buy",
-      "rent-vs-buy-calculator online",
-      "rent-vs-buy-calculator toolvines"
+      "rent vs buy calculator online"
     ],
   },
   {
@@ -527,8 +462,7 @@ export const calculatorTools: Tool[] = [
       "online home down payment calculator",
       "best home down payment calculator",
       "calculate home down payment",
-      "down-payment-calculator online",
-      "down-payment-calculator toolvines"
+      "down payment calculator online"
     ],
   },
   {
@@ -550,8 +484,7 @@ export const calculatorTools: Tool[] = [
       "online mortgage loan calculator",
       "best mortgage loan calculator",
       "calculate mortgage loan",
-      "mortgage-calculator online",
-      "mortgage-calculator toolvines"
+      "mortgage calculator online"
     ],
   },
   {
@@ -573,8 +506,7 @@ export const calculatorTools: Tool[] = [
       "online rental yield calculator",
       "best rental yield calculator",
       "calculate rental yield",
-      "rental-yield-calculator online",
-      "rental-yield-calculator toolvines"
+      "rental yield calculator online"
     ],
   },
   {
@@ -596,8 +528,7 @@ export const calculatorTools: Tool[] = [
       "online property appreciation calculator",
       "best property appreciation calculator",
       "calculate property appreciation",
-      "property-appreciation-calculator online",
-      "property-appreciation-calculator toolvines"
+      "property appreciation calculator online"
     ],
   },
   {
@@ -619,8 +550,7 @@ export const calculatorTools: Tool[] = [
       "online construction cost estimator",
       "best construction cost estimator",
       "calculate construction cost estimator",
-      "construction-cost-calculator online",
-      "construction-cost-calculator toolvines"
+      "construction cost calculator online"
     ],
   },
   {
@@ -642,8 +572,7 @@ export const calculatorTools: Tool[] = [
       "online home renovation estimator",
       "best home renovation estimator",
       "calculate home renovation estimator",
-      "home-renovation-calculator online",
-      "home-renovation-calculator toolvines"
+      "home renovation calculator online"
     ],
   },
   {
@@ -665,8 +594,7 @@ export const calculatorTools: Tool[] = [
       "online interior design cost estimator",
       "best interior design cost estimator",
       "calculate interior design cost estimator",
-      "interior-cost-calculator online",
-      "interior-cost-calculator toolvines"
+      "interior cost calculator online"
     ],
   },
   {
@@ -688,8 +616,7 @@ export const calculatorTools: Tool[] = [
       "online concrete volume calculator",
       "best concrete volume calculator",
       "calculate concrete volume",
-      "concrete-calculator online",
-      "concrete-calculator toolvines"
+      "concrete calculator online"
     ],
   },
   {
@@ -711,8 +638,7 @@ export const calculatorTools: Tool[] = [
       "online cement brick mortar calculator",
       "best cement brick mortar calculator",
       "calculate cement brick mortar",
-      "cement-calculator online",
-      "cement-calculator toolvines"
+      "cement calculator online"
     ],
   },
   {
@@ -734,8 +660,7 @@ export const calculatorTools: Tool[] = [
       "online construction sand calculator",
       "best construction sand calculator",
       "calculate construction sand",
-      "sand-calculator online",
-      "sand-calculator toolvines"
+      "sand calculator online"
     ],
   },
   {
@@ -757,8 +682,7 @@ export const calculatorTools: Tool[] = [
       "online wall brick & mortar calculator",
       "best wall brick & mortar calculator",
       "calculate wall brick & mortar",
-      "brick-calculator online",
-      "brick-calculator toolvines"
+      "brick calculator online"
     ],
   },
   {
@@ -780,8 +704,7 @@ export const calculatorTools: Tool[] = [
       "online floor & wall tile calculator",
       "best floor & wall tile calculator",
       "calculate floor & wall tile",
-      "tile-calculator online",
-      "tile-calculator toolvines"
+      "tile calculator online"
     ],
   },
   {
@@ -803,8 +726,7 @@ export const calculatorTools: Tool[] = [
       "online wall paint quantity calculator",
       "best wall paint quantity calculator",
       "calculate wall paint quantity",
-      "paint-calculator online",
-      "paint-calculator toolvines"
+      "paint calculator online"
     ],
   },
   {
@@ -826,8 +748,7 @@ export const calculatorTools: Tool[] = [
       "online rebar steel weight calculator",
       "best rebar steel weight calculator",
       "calculate rebar steel weight",
-      "steel-weight-calculator online",
-      "steel-weight-calculator toolvines"
+      "steel weight calculator online"
     ],
   },
   {
@@ -849,8 +770,7 @@ export const calculatorTools: Tool[] = [
       "online excavation soil calculator",
       "best excavation soil calculator",
       "calculate excavation soil",
-      "excavation-calculator online",
-      "excavation-calculator toolvines"
+      "excavation calculator online"
     ],
   },
   {
@@ -872,8 +792,7 @@ export const calculatorTools: Tool[] = [
       "online wall plaster cost estimator",
       "best wall plaster cost estimator",
       "calculate wall plaster cost estimator",
-      "plaster-calculator online",
-      "plaster-calculator toolvines"
+      "plaster calculator online"
     ],
   },
   {
@@ -895,8 +814,7 @@ export const calculatorTools: Tool[] = [
       "online construction aggregate calculator",
       "best construction aggregate calculator",
       "calculate construction aggregate",
-      "aggregate-calculator online",
-      "aggregate-calculator toolvines"
+      "aggregate calculator online"
     ],
   },
   {
@@ -918,8 +836,7 @@ export const calculatorTools: Tool[] = [
       "online solar panel system calculator",
       "best solar panel system calculator",
       "calculate solar panel system",
-      "solar-panel-calculator online",
-      "solar-panel-calculator toolvines"
+      "solar panel calculator online"
     ],
   },
   {
@@ -941,31 +858,7 @@ export const calculatorTools: Tool[] = [
       "online inverter battery backup calculator",
       "best inverter battery backup calculator",
       "calculate inverter battery backup",
-      "battery-backup-calculator online",
-      "battery-backup-calculator toolvines"
-    ],
-  },
-  {
-    "id": "ups-calculator",
-    "name": "UPS Power Sizing Calculator",
-    "description": "Determine required UPS VA rating and battery size for systems.",
-    "fullDescription": "Determine required UPS VA rating and battery size for systems. UPS size in VA = total load in watts / power factor, with 20% to 25% added as a margin.",
-    "categoryId": "calculators",
-    "category": "Calculators",
-    "family": "calculator",
-    "icon": "🔌",
-    "available": true,
-    "keywords": [
-      "ups calculator",
-      "ups sizing tool",
-      "ups backup calculator",
-      "va rating calculator",
-      "free ups power sizing calculator",
-      "online ups power sizing calculator",
-      "best ups power sizing calculator",
-      "calculate ups power sizing",
-      "ups-calculator online",
-      "ups-calculator toolvines"
+      "battery backup calculator online"
     ],
   },
   {
@@ -987,8 +880,7 @@ export const calculatorTools: Tool[] = [
       "online home inverter sizing calculator",
       "best home inverter sizing calculator",
       "calculate home inverter sizing",
-      "inverter-calculator online",
-      "inverter-calculator toolvines"
+      "inverter calculator online"
     ],
   },
   {
@@ -1010,8 +902,7 @@ export const calculatorTools: Tool[] = [
       "online appliance power calculator",
       "electricity bill calculator",
       "calculate appliance power",
-      "power-consumption-calculator online",
-      "power-consumption-calculator toolvines"
+      "power consumption calculator online"
     ],
   },
   {
@@ -1033,8 +924,7 @@ export const calculatorTools: Tool[] = [
       "online ev charging cost calculator",
       "best ev charging cost calculator",
       "calculate ev charging cost",
-      "ev-charging-cost-calculator online",
-      "ev-charging-cost-calculator toolvines"
+      "ev charging cost calculator online"
     ],
   },
   {
@@ -1056,8 +946,7 @@ export const calculatorTools: Tool[] = [
       "online fuel mileage calculator",
       "best fuel mileage calculator",
       "calculate fuel mileage",
-      "mileage-calculator online",
-      "mileage-calculator toolvines"
+      "mileage calculator online"
     ],
   },
   {
@@ -1079,8 +968,7 @@ export const calculatorTools: Tool[] = [
       "online car loan emi calculator",
       "best car loan emi calculator",
       "calculate car loan emi",
-      "car-loan-calculator online",
-      "car-loan-calculator toolvines"
+      "car loan calculator online"
     ],
   },
   {
@@ -1102,8 +990,7 @@ export const calculatorTools: Tool[] = [
       "online two wheeler loan calculator",
       "best two wheeler loan calculator",
       "calculate two wheeler loan",
-      "bike-loan-calculator online",
-      "bike-loan-calculator toolvines"
+      "bike loan calculator online"
     ],
   },
   {
@@ -1125,8 +1012,7 @@ export const calculatorTools: Tool[] = [
       "online vehicle depreciation calculator",
       "best vehicle depreciation calculator",
       "calculate vehicle depreciation",
-      "vehicle-depreciation-calculator online",
-      "vehicle-depreciation-calculator toolvines"
+      "vehicle depreciation calculator online"
     ],
   },
   {
@@ -1148,8 +1034,7 @@ export const calculatorTools: Tool[] = [
       "online ev cost savings calculator",
       "best ev cost savings calculator",
       "calculate ev cost savings",
-      "ev-savings-calculator online",
-      "ev-savings-calculator toolvines"
+      "ev savings calculator online"
     ],
   },
   {
@@ -1171,8 +1056,7 @@ export const calculatorTools: Tool[] = [
       "online road trip planner calculator",
       "best road trip planner calculator",
       "calculate road trip planner",
-      "road-trip-planner-calculator online",
-      "road-trip-planner-calculator toolvines"
+      "road trip planner calculator online"
     ],
   },
   {
@@ -1194,8 +1078,7 @@ export const calculatorTools: Tool[] = [
       "online car affordability calculator",
       "best car affordability calculator",
       "calculate car affordability",
-      "car-affordability-calculator online",
-      "car-affordability-calculator toolvines"
+      "car affordability calculator online"
     ],
   },
   {
@@ -1217,8 +1100,7 @@ export const calculatorTools: Tool[] = [
       "online amazon seller fee calculator",
       "best amazon seller fee calculator",
       "calculate amazon seller fee",
-      "amazon-fee-calculator online",
-      "amazon-fee-calculator toolvines"
+      "amazon fee calculator online"
     ],
   },
   {
@@ -1240,8 +1122,7 @@ export const calculatorTools: Tool[] = [
       "online flipkart seller fee calculator",
       "best flipkart seller fee calculator",
       "calculate flipkart seller fee",
-      "flipkart-fee-calculator online",
-      "flipkart-fee-calculator toolvines"
+      "flipkart fee calculator online"
     ],
   },
   {
@@ -1263,8 +1144,7 @@ export const calculatorTools: Tool[] = [
       "online shopify profit calculator",
       "best shopify profit calculator",
       "calculate shopify profit",
-      "shopify-profit-calculator online",
-      "shopify-profit-calculator toolvines"
+      "shopify profit calculator online"
     ],
   },
   {
@@ -1286,8 +1166,7 @@ export const calculatorTools: Tool[] = [
       "online product margin calculator",
       "best product margin calculator",
       "calculate product margin",
-      "product-margin-calculator online",
-      "product-margin-calculator toolvines"
+      "product margin calculator online"
     ],
   },
   {
@@ -1309,8 +1188,7 @@ export const calculatorTools: Tool[] = [
       "online business break-even calculator",
       "best business break-even calculator",
       "calculate business break-even",
-      "break-even-calculator online",
-      "break-even-calculator toolvines"
+      "break even calculator online"
     ],
   },
   {
@@ -1332,8 +1210,7 @@ export const calculatorTools: Tool[] = [
       "online return on investment (roi) calculator",
       "best return on investment (roi) calculator",
       "calculate return on investment (roi)",
-      "roi-calculator online",
-      "roi-calculator toolvines"
+      "roi calculator online"
     ],
   },
   {
@@ -1355,8 +1232,7 @@ export const calculatorTools: Tool[] = [
       "online selling price calculator",
       "best selling price calculator",
       "calculate selling price",
-      "selling-price-calculator online",
-      "selling-price-calculator toolvines"
+      "selling price calculator online"
     ],
   },
   {
@@ -1378,8 +1254,7 @@ export const calculatorTools: Tool[] = [
       "online sales commission calculator",
       "best sales commission calculator",
       "calculate sales commission",
-      "commission-calculator online",
-      "commission-calculator toolvines"
+      "commission calculator online"
     ],
   },
   {
@@ -1401,8 +1276,7 @@ export const calculatorTools: Tool[] = [
       "online e-commerce shipping cost estimator",
       "best e-commerce shipping cost estimator",
       "calculate e-commerce shipping cost estimator",
-      "shipping-cost-calculator online",
-      "shipping-cost-calculator toolvines"
+      "shipping cost calculator online"
     ],
   },
   {
@@ -1424,8 +1298,7 @@ export const calculatorTools: Tool[] = [
       "online multi-marketplace profit modeler",
       "best multi-marketplace profit modeler",
       "calculate multi-marketplace profit modeler",
-      "marketplace-fee-calculator online",
-      "marketplace-fee-calculator toolvines"
+      "marketplace fee calculator online"
     ],
   },
   {
@@ -1447,8 +1320,7 @@ export const calculatorTools: Tool[] = [
       "online youtube thumbnail link extractor",
       "best youtube thumbnail link extractor",
       "calculate youtube thumbnail link extractor",
-      "youtube-thumbnail-downloader online",
-      "youtube-thumbnail-downloader toolvines"
+      "youtube thumbnail downloader online"
     ],
   },
   {
@@ -1470,8 +1342,7 @@ export const calculatorTools: Tool[] = [
       "online youtube tag & keyword generator",
       "best youtube tag & keyword generator",
       "calculate youtube tag & keyword generator",
-      "youtube-tag-generator online",
-      "youtube-tag-generator toolvines"
+      "youtube tag generator online"
     ],
   },
   {
@@ -1493,8 +1364,7 @@ export const calculatorTools: Tool[] = [
       "online youtube title pattern creator",
       "best youtube title pattern creator",
       "calculate youtube title pattern creator",
-      "youtube-title-generator online",
-      "youtube-title-generator toolvines"
+      "youtube title generator online"
     ],
   },
   {
@@ -1516,8 +1386,7 @@ export const calculatorTools: Tool[] = [
       "online instagram engagement estimator",
       "best instagram engagement estimator",
       "calculate instagram engagement estimator",
-      "instagram-engagement-calculator online",
-      "instagram-engagement-calculator toolvines"
+      "instagram engagement calculator online"
     ],
   },
   {
@@ -1539,8 +1408,7 @@ export const calculatorTools: Tool[] = [
       "online tiktok engagement estimator",
       "best tiktok engagement estimator",
       "calculate tiktok engagement estimator",
-      "tiktok-engagement-calculator online",
-      "tiktok-engagement-calculator toolvines"
+      "tiktok engagement calculator online"
     ],
   },
   {
@@ -1562,54 +1430,7 @@ export const calculatorTools: Tool[] = [
       "online creator hashtag generator",
       "best creator hashtag generator",
       "calculate creator hashtag generator",
-      "hashtag-generator online",
-      "hashtag-generator toolvines"
-    ],
-  },
-  {
-    "id": "thumbnail-aspect-ratio-calculator",
-    "name": "Thumbnail Aspect Ratio Calculator",
-    "description": "Calculate dimensions for thumbnails matching standard aspect ratios.",
-    "fullDescription": "Calculate dimensions for thumbnails matching standard aspect ratios. Aspect ratio is width divided by height in its simplest form. 1920 × 1080 is 16:9.",
-    "categoryId": "social-media-tools",
-    "category": "Social Media Tools",
-    "family": "calculator",
-    "icon": "📐",
-    "available": true,
-    "keywords": [
-      "aspect ratio calculator",
-      "thumbnail size calculator",
-      "16:9 dimensions finder",
-      "image scale calculator",
-      "free thumbnail aspect ratio calculator",
-      "online thumbnail aspect ratio calculator",
-      "best thumbnail aspect ratio calculator",
-      "calculate thumbnail aspect ratio",
-      "thumbnail-aspect-ratio-calculator online",
-      "thumbnail-aspect-ratio-calculator toolvines"
-    ],
-  },
-  {
-    "id": "influencer-rate-calculator",
-    "name": "Influencer Campaign Rate Estimator",
-    "description": "Estimate post values and campaign rates matching engagement scores.",
-    "fullDescription": "Estimate post values and campaign rates matching engagement scores. The estimate starts from follower count, adjusts for engagement and then for the type of post.",
-    "categoryId": "marketing-tools",
-    "category": "Marketing Tools",
-    "family": "calculator",
-    "icon": "💸",
-    "available": true,
-    "keywords": [
-      "influencer rate calculator",
-      "sponsor post rate",
-      "instagram campaign pricing",
-      "creator cost estimator",
-      "free influencer campaign rate estimator",
-      "online influencer campaign rate estimator",
-      "best influencer campaign rate estimator",
-      "calculate influencer campaign rate estimator",
-      "influencer-rate-calculator online",
-      "influencer-rate-calculator toolvines"
+      "hashtag generator online"
     ],
   },
   {
@@ -1631,8 +1452,7 @@ export const calculatorTools: Tool[] = [
       "online marketing cpm cost calculator",
       "best marketing cpm cost calculator",
       "calculate marketing cpm cost",
-      "cpm-calculator online",
-      "cpm-calculator toolvines"
+      "cpm calculator online"
     ],
   },
   {
@@ -1653,7 +1473,7 @@ export const calculatorTools: Tool[] = [
       "free click through rate calculator",
       "online ctr calculator",
       "ad campaign ctr",
-      "ctr-calculator online"
+      "ctr calculator online"
     ],
     "faq": [
       {
@@ -1702,7 +1522,7 @@ export const calculatorTools: Tool[] = [
       "free return on ad spend calculator",
       "online roas calculator",
       "ad campaign roas",
-      "roas-calculator online"
+      "roas calculator online"
     ],
     "faq": [
       {
@@ -1752,8 +1572,7 @@ export const calculatorTools: Tool[] = [
       "online startup burn rate calculator",
       "best startup burn rate calculator",
       "calculate startup burn rate",
-      "burn-rate-calculator online",
-      "burn-rate-calculator toolvines"
+      "burn rate calculator online"
     ],
   },
   {
@@ -1775,8 +1594,7 @@ export const calculatorTools: Tool[] = [
       "online profit forecast modeler",
       "best profit forecast modeler",
       "calculate profit forecast modeler",
-      "profit-forecast-calculator online",
-      "profit-forecast-calculator toolvines"
+      "profit forecast calculator online"
     ],
   },
   {
@@ -1798,8 +1616,7 @@ export const calculatorTools: Tool[] = [
       "online business invoice pdf generator",
       "best business invoice pdf generator",
       "calculate business invoice pdf generator",
-      "invoice-generator online",
-      "invoice-generator toolvines"
+      "invoice generator online"
     ],
   },
   {
@@ -1821,8 +1638,7 @@ export const calculatorTools: Tool[] = [
       "online business quote pdf generator",
       "best business quote pdf generator",
       "calculate business quote pdf generator",
-      "quote-generator online",
-      "quote-generator toolvines"
+      "quote generator online"
     ],
   },
   {
@@ -1849,29 +1665,6 @@ export const calculatorTools: Tool[] = [
     ],
   },
   {
-    "id": "rank-predictor",
-    "name": "Student Rank Predictor Tool",
-    "description": "Predict academic ranks based on target exam scores and percentiles.",
-    "fullDescription": "Predict academic ranks based on target exam scores and percentiles. The tool turns your score or percentile into a likely rank using the number of candidates.",
-    "categoryId": "calculators",
-    "category": "Calculators",
-    "family": "calculator",
-    "icon": "🏆",
-    "available": true,
-    "keywords": [
-      "rank predictor",
-      "percentile rank predictor",
-      "exam rank projector",
-      "admission rank tool",
-      "free student rank predictor tool",
-      "online student rank predictor tool",
-      "best student rank predictor tool",
-      "calculate student rank predictor tool",
-      "rank-predictor online",
-      "rank-predictor toolvines"
-    ],
-  },
-  {
     "id": "protein-intake-calculator",
     "name": "Daily Protein Intake Calculator",
     "description": "Calculate target daily protein intake based on weight and fitness goals.",
@@ -1890,8 +1683,7 @@ export const calculatorTools: Tool[] = [
       "online daily protein intake calculator",
       "best daily protein intake calculator",
       "calculate daily protein intake",
-      "protein-intake-calculator online",
-      "protein-intake-calculator toolvines"
+      "protein intake calculator online"
     ],
   },
   {
@@ -1913,31 +1705,7 @@ export const calculatorTools: Tool[] = [
       "online pregnancy week tracker",
       "best pregnancy week tracker",
       "calculate pregnancy week tracker",
-      "pregnancy-week-calculator online",
-      "pregnancy-week-calculator toolvines"
+      "pregnancy week calculator online"
     ],
   },
-  {
-    "id": "life-timeline-simulator",
-    "name": "Life Timeline Simulator",
-    "description": "Visualize your life lived and project time spent on work, sleep, and screen time.",
-    "fullDescription": "Life Timeline Simulator calculates the number of days you have lived and uses country-specific life expectancy datasets to project remaining time spent on screen time, sleep, and working years.",
-    "categoryId": "calculators",
-    "category": "Calculators",
-    "family": "calculator",
-    "icon": "⏳",
-    "available": true,
-    "keywords": [
-      "life timeline calculator",
-      "life expectancy calculator",
-      "weeks of life left",
-      "how much time is left",
-      "free life timeline simulator",
-      "online life timeline simulator",
-      "best life timeline simulator",
-      "calculate life timeline simulator",
-      "life-timeline-simulator online",
-      "life-timeline-simulator toolvines"
-    ],
-  }
 ];

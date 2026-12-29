@@ -1,7 +1,7 @@
 import { defineToolTests } from '@/test-utils/tool-test-factory';
-import HowHttpsWorks from './HowHttpsWorks';
+import HowItWorks from './HowItWorks';
 
 defineToolTests({
-  Component: HowHttpsWorks,
+  Component: () => <HowItWorks id="how-https-works" />,
   toolId: 'how-https-works',
 });

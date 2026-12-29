@@ -64,7 +64,7 @@ describe('PDF merger delete', () => {
     await upload(container, [pdf('a.pdf', 2, 'A'), pdf('b.pdf', 3, 'B'), pdf('c.pdf', 1, 'C')]);
     await waitFor(() => expect(pageLabels()).toHaveLength(6));
     fireEvent.click(screen.getByLabelText('Remove b.pdf'));
-    await waitFor(() => expect(screen.getByText('2 files loaded')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('2 files')).toBeTruthy());
     await waitFor(() => expect(pageLabels()).toEqual(['Doc 1 - Page 1', 'Doc 1 - Page 2', 'Doc 2 - Page 1']));
     expect(screen.queryByLabelText('Remove b.pdf')).toBeNull();
   });

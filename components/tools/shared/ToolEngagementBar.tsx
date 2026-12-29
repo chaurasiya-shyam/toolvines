@@ -4,6 +4,10 @@ import { useEffect, useState } from 'react';
 import { MessageSquare, Star, ThumbsDown, ThumbsUp, Send, Flag } from 'lucide-react';
 import type { ToolEngagementSummary, VoteReaction } from '@/lib/engagement/types';
 
+/** A small number says little and looks empty, so a count appears only above this. The admin page always shows all counts. */
+const SHOW_COUNT_ABOVE = 10;
+const shownCount = (count: number) => (count > SHOW_COUNT_ABOVE ? count : null);
+
 interface ToolEngagementBarProps {
   toolId: string;
   toolName: string;
@@ -149,6 +153,10 @@ export function ToolEngagementBar({ toolId, toolName }: ToolEngagementBarProps) 
     );
   }
 
+  const likes = shownCount(summary.likes);
+  const dislikes = shownCount(summary.dislikes);
+  const ratings = shownCount(summary.starCount);
+  const comments = shownCount(summary.totalComments);
   const activeStars = hoverStar || summary.viewerVote.stars || 0;
 
   return (
@@ -168,15 +176,15 @@ export function ToolEngagementBar({ toolId, toolName }: ToolEngagementBarProps) 
               onClick={() => handleReactionClick('like')}
               disabled={isVoting}
               aria-pressed={summary.viewerVote.reaction === 'like'}
-              aria-label={`Like ${toolName} (${summary.likes})`}
+              aria-label={`Yes, ${toolName} was helpful${likes ? ` (${likes})` : ''}`}
               className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
                 summary.viewerVote.reaction === 'like'
                   ? 'border-emerald-500 bg-emerald-50 text-emerald-700 dark:border-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-300'
-                  : 'border-slate-200 bg-slate-50/70 text-slate-700 hover:border-emerald-300 hover:bg-emerald-50/40 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-200'
+                  : 'border-slate-200 bg-slate-50/70 text-slate-700 hover:border-emerald-300 hover:bg-emerald-50/40 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-200 dark:hover:bg-emerald-950/60'
               }`}
             >
               <ThumbsUp className="h-3.5 w-3.5" />
-              <span>{summary.likes}</span>
+              <span>{likes ?? 'Yes'}</span>
             </button>
 
             <button
@@ -184,15 +192,15 @@ export function ToolEngagementBar({ toolId, toolName }: ToolEngagementBarProps) 
               onClick={() => handleReactionClick('dislike')}
               disabled={isVoting}
               aria-pressed={summary.viewerVote.reaction === 'dislike'}
-              aria-label={`Dislike ${toolName} (${summary.dislikes})`}
+              aria-label={`No, ${toolName} was not helpful${dislikes ? ` (${dislikes})` : ''}`}
               className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
                 summary.viewerVote.reaction === 'dislike'
                   ? 'border-rose-500 bg-rose-50 text-rose-700 dark:border-rose-600 dark:bg-rose-950/50 dark:text-rose-300'
-                  : 'border-slate-200 bg-slate-50/70 text-slate-700 hover:border-rose-300 hover:bg-rose-50/40 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-200'
+                  : 'border-slate-200 bg-slate-50/70 text-slate-700 hover:border-rose-300 hover:bg-rose-50/40 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-200 dark:hover:bg-rose-950/60'
               }`}
             >
               <ThumbsDown className="h-3.5 w-3.5" />
-              <span>{summary.dislikes}</span>
+              <span>{dislikes ?? 'No'}</span>
             </button>
           </div>
 
@@ -212,7 +220,7 @@ export function ToolEngagementBar({ toolId, toolName }: ToolEngagementBarProps) 
                     onClick={() => handleStarClick(star)}
                     aria-label={`Rate ${star} out of 5 stars`}
                     aria-pressed={summary.viewerVote.stars === star}
-                    className="p-1 rounded-md hover:scale-110 transition cursor-pointer"
+                    className="p-1 rounded-md transition cursor-pointer"
                   >
                     <Star
                       className={`h-4 w-4 ${
@@ -226,9 +234,7 @@ export function ToolEngagementBar({ toolId, toolName }: ToolEngagementBarProps) 
               })}
             </div>
             <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">
-              {summary.starCount > 0
-                ? `${summary.avgRating.toFixed(1)} (${summary.starCount})`
-                : 'Rate tool'}
+              {ratings ? `${summary.avgRating.toFixed(1)} (${ratings})` : 'Rate it'}
             </span>
           </div>
         </div>
@@ -241,7 +247,7 @@ export function ToolEngagementBar({ toolId, toolName }: ToolEngagementBarProps) 
             className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 dark:border-indigo-900 bg-indigo-50/60 dark:bg-indigo-950/40 px-3 py-1.5 text-xs font-bold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100/70 dark:hover:bg-indigo-900/50 transition cursor-pointer"
           >
             <MessageSquare className="h-3.5 w-3.5" />
-            <span>Comments ({summary.totalComments})</span>
+            <span>{comments ? `Comments (${comments})` : 'Comments'}</span>
           </button>
 
           <button
@@ -288,7 +294,7 @@ export function ToolEngagementBar({ toolId, toolName }: ToolEngagementBarProps) 
                   value={commentBody}
                   onChange={(e) => setCommentBody(e.target.value)}
                   aria-label="Share a helpful tip or feedback"
-                  placeholder={`Share feedback or a tip for ${toolName} (plain text, no links)...`}
+                  placeholder={`Your comment or tip`}
                   className="flex-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950/60 px-3 py-2 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
                 <button
@@ -305,7 +311,7 @@ export function ToolEngagementBar({ toolId, toolName }: ToolEngagementBarProps) 
 
           {summary.comments.length === 0 ? (
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              No comments yet. Be the first to leave feedback or share a workflow tip!
+              No comments yet.
             </p>
           ) : (
             <ul className="space-y-2.5 max-h-72 overflow-y-auto pr-1">

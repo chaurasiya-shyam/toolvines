@@ -1,8 +1,8 @@
 'use client';
 
+import { useRevealResult } from '@/lib/hooks/useRevealResult';
 import { CheckCircle2, ChevronDown, Download, FileImage, RefreshCcw, Settings2, Sparkles, Zap, SplitSquareHorizontal } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { fitToSize } from '@/lib/image/target-size';
 import type { Tool } from '@/lib/catalog';
 import { DropZone } from '@/components/tools/shared/DropZone';
 import { PreviewPanel } from '@/components/tools/shared/PreviewPanel';
@@ -48,10 +48,10 @@ const SIZE_PRESETS = [
 ] as const;
 
 const QUALITY_PRESETS: { label: string; desc: string; quality: number; targetKb: string | null }[] = [
-  { label: '🌐 Web', desc: 'Best for websites & social (≤150 KB)', quality: 72, targetKb: '150' },
-  { label: '📧 Email', desc: 'Fast attachments (≤80 KB)', quality: 60, targetKb: '80' },
-  { label: '📦 Max', desc: 'Smallest possible size', quality: 30, targetKb: '50' },
-  { label: '🖼️ HQ Print', desc: 'High quality, minimal compression', quality: 92, targetKb: null },
+  { label: 'Website', desc: 'Best for websites & social (≤150 KB)', quality: 72, targetKb: '150' },
+  { label: 'Email', desc: 'Fast attachments (≤80 KB)', quality: 60, targetKb: '80' },
+  { label: 'Smallest', desc: 'Smallest possible size', quality: 30, targetKb: '50' },
+  { label: 'High quality', desc: 'High quality, minimal compression', quality: 92, targetKb: null },
 ];
 
 const DPI_OPTIONS: { label: string; desc: string; value: DpiMode; maxPx: number | null }[] = [
@@ -134,6 +134,7 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
   const activeItem = useMemo(() => items.find((i) => i.id === activeId) ?? null, [activeId, items]);
   const doneItems = useMemo(() => items.filter((i) => i.status === 'done' && i.outputBlob), [items]);
   const doneCount = doneItems.length;
+  const resultRef = useRevealResult(activeItem?.outputBlob);
   const totalBefore = useMemo(() => items.reduce((s, i) => s + i.file.size, 0), [items]);
   const totalAfter = useMemo(() => doneItems.reduce((s, i) => s + i.outputSize, 0), [doneItems]);
   const totalSaving = savingPct(totalBefore, totalAfter);
@@ -200,9 +201,9 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
     const targetBytes = useTargetSize ? Math.floor(parsedKb * 1000) : undefined;
     const fmt = getValidImageFormat(workflowConfig?.format, format);
     const q = workflowConfig?.quality ? clampInteger(workflowConfig.quality, 5, 100, quality) : quality;
-    const r = await prepareImage(item.file, {format: fmt, width: outW, height: outH, fit: 'stretch', maxBytes: targetBytes, quality: useTargetSize && !workflowConfig?.quality ? .95 : q / 100, signal});
+    const r = await prepareImage(item.file, {format: fmt, width: outW, height: outH, fit: 'stretch', maxBytes: targetBytes, quality: useTargetSize && !workflowConfig?.quality ? .95 : q / 100, fewerColours: true, signal});
     const dataUrl = await blobToDataUrl(r.blob);
-    return { blob: r.blob, dataUrl, size: r.bytes, w: r.width, h: r.height, note: targetBytes ? `Verified: ${r.bytes.toLocaleString()} bytes ≤ ${targetBytes.toLocaleString()} bytes at ${r.width} × ${r.height}px.` : `Prepared ${r.format.toUpperCase()} at ${r.width} × ${r.height}px.` };
+    return { blob: r.blob, dataUrl, size: r.bytes, w: r.width, h: r.height, note: targetBytes ? `Under your limit of ${targetBytes / 1000} KB. Size: ${r.width} × ${r.height}px.` : `Prepared ${r.format.toUpperCase()} at ${r.width} × ${r.height}px.` };
   }
 
   async function runCompression() {
@@ -227,7 +228,7 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
         setItems([...next]);
       }
       const ok = next.filter(i => i.status === 'done').length;
-      setStatus(ok === next.length ? {type: 'success', message: `${ok} image${ok > 1 ? 's' : ''} compressed.`} : errorStatus(`${ok}/${next.length} images prepared. ${next.find(i=>i.status==='error')?.message ?? 'Check file requirements.'}`));
+      setStatus(ok === next.length ? {type: 'success', message: `${ok} image${ok > 1 ? 's' : ''} compressed.`} : next.length === 1 ? null : errorStatus(`${ok} of ${next.length} images done. ${next.find(i=>i.status==='error')?.message ?? 'Check file requirements.'}`));
     } finally { if (job.current === controller) { job.current = null; setLoading(false); } }
   }
 
@@ -293,11 +294,10 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
           maxFiles={20}
           maxSize={IMAGE_PREPARATION_LIMITS.inputBytes}
           onFiles={onFiles}
-          label="Drop images to compress"
-          sublabel="JPG · PNG · WebP · Batch supported · 100% private, runs in your browser"
+          sublabel="JPG, PNG or WebP. You can pick several."
           icon={<FileImage className="h-5 w-5" />}
         />
-        {loading && <p role="status" className="mt-2 text-sm">Reading image locally…</p>}
+        {loading && <p role="status" className="mt-2 text-sm">Opening your photo…</p>}
         {status && <div className="mt-3"><StatusBadge type={status.type}>{status.message}</StatusBadge></div>}
       </div>
     );
@@ -331,11 +331,11 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
                     onClick={() => setActiveId(item.id)}
                     className={`flex shrink-0 flex-col items-center gap-1.5 rounded-2xl border-2 p-2.5 text-center transition-all duration-150 w-[72px] ${
                       isActive
-                        ? 'border-indigo-400 bg-indigo-50 shadow-md shadow-indigo-100'
-                        : 'border-transparent bg-white hover:border-slate-200 hover:shadow-sm'
+                        ? 'border-indigo-400 bg-indigo-50 shadow-md shadow-indigo-100 dark:bg-indigo-950/40'
+                        : 'border-transparent bg-white hover:border-slate-200 hover:shadow-sm dark:bg-slate-900'
                     }`}
                   >
-                    <div className="relative h-10 w-10 overflow-hidden rounded-xl border border-slate-100 bg-slate-50 shrink-0">
+                    <div className="relative h-10 w-10 overflow-hidden rounded-xl border border-slate-100 bg-slate-50 shrink-0 dark:border-slate-800 dark:bg-slate-950/40">
                       <img src={item.src} alt="" className="h-full w-full object-cover" />
                       {item.status === 'processing' && (
                         <div className="absolute inset-0 bg-indigo-600/60 flex items-center justify-center">
@@ -348,17 +348,17 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
                         </div>
                       )}
                     </div>
-                    <p className="w-full truncate text-[9px] font-semibold text-slate-600 leading-none">
+                    <p className="w-full truncate text-[9px] font-semibold text-slate-600 leading-none dark:text-slate-400">
                       {item.file.name.replace(/\.[^.]+$/, '')}
                     </p>
                     <span className={`text-[9px] font-bold px-1 py-0.5 rounded-full leading-none ${
                       itemPct !== null
-                        ? 'bg-emerald-100 text-emerald-700'
+                        ? 'bg-emerald-100 text-emerald-700 dark:text-emerald-300 dark:bg-emerald-950/40'
                         : item.status === 'error'
-                        ? 'bg-red-100 text-red-600'
+                        ? 'bg-red-100 text-red-600 dark:text-red-400 dark:bg-red-950/40'
                         : item.status === 'processing'
-                        ? 'bg-indigo-100 text-indigo-600'
-                        : 'bg-slate-100 text-slate-400'
+                        ? 'bg-indigo-100 text-indigo-600 dark:text-indigo-400 dark:bg-indigo-950/40'
+                        : 'bg-slate-100 text-slate-400 dark:bg-slate-800'
                     }`}>
                       {itemPct !== null ? `−${itemPct.toFixed(0)}%` : item.status === 'error' ? 'Error' : item.status === 'processing' ? '…' : 'Pending'}
                     </span>
@@ -369,7 +369,7 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
                     disabled={loading}
                     aria-label={`Remove ${item.file.name}`}
                     title="Remove image"
-                    className="absolute right-0.5 top-0.5 flex h-5 w-5 items-center justify-center rounded-full border border-slate-200 bg-white text-[11px] font-bold leading-none text-slate-500 shadow-sm hover:border-red-200 hover:text-red-600 disabled:opacity-40"
+                    className="absolute right-0.5 top-0.5 flex h-5 w-5 items-center justify-center rounded-full border border-slate-200 bg-white text-[11px] font-bold leading-none text-slate-500 shadow-sm hover:border-red-200 hover:text-red-600 disabled:opacity-40 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400 dark:hover:text-red-400"
                   >
                     ×
                   </button>
@@ -378,7 +378,7 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
               })}
 
               {/* Add more */}
-              <label className="flex shrink-0 flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed border-slate-200 cursor-pointer w-[72px] text-slate-400 hover:border-indigo-300 hover:text-indigo-400 transition-all bg-white">
+              <label className="flex shrink-0 flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed border-slate-200 cursor-pointer w-[72px] text-slate-400 hover:border-indigo-300 hover:text-indigo-400 transition-all bg-white dark:border-slate-800 dark:bg-slate-900">
                 <span className="text-lg leading-none font-light">+</span>
                 <span className="text-[9px] font-semibold">Add more</span>
                 <input type="file" accept="image/png,image/jpeg,image/webp" multiple className="sr-only" aria-label="Add more images" disabled={loading}
@@ -392,9 +392,9 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
             <>
               {/* Split-screen drag comparison — shown when outputDataUrl exists */}
               {activeItem.outputDataUrl && (
-                <div className="rounded-2xl border border-indigo-100 bg-white shadow-sm overflow-hidden">
-                  <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-100">
-                    <span className="text-[10px] font-black uppercase tracking-widest text-slate-500 flex items-center gap-1.5">
+                <div className="rounded-2xl border border-indigo-100 bg-white shadow-sm overflow-hidden dark:border-indigo-900 dark:bg-slate-900">
+                  <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-100 dark:border-slate-800">
+                    <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500 flex items-center gap-1.5 dark:text-slate-400">
                       <SplitSquareHorizontal className="h-3.5 w-3.5 text-indigo-500" />
                       Drag to Compare
                     </span>
@@ -438,27 +438,27 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
                     </div>
                     {/* Drag handle */}
                     <div
-                      className="absolute top-0 bottom-0 w-0.5 bg-white shadow-lg"
+                      className="absolute top-0 bottom-0 w-0.5 bg-white shadow-lg dark:bg-slate-900"
                       style={{ left: `${splitPos}%` }}
                     >
-                      <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 h-8 w-8 rounded-full bg-white border-2 border-indigo-400 shadow-lg flex items-center justify-center">
+                      <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 h-8 w-8 rounded-full bg-white border-2 border-indigo-400 shadow-lg flex items-center justify-center dark:bg-slate-900">
                         <SplitSquareHorizontal className="h-4 w-4 text-indigo-500" />
                       </div>
                     </div>
                     {/* Labels */}
-                    <div className="absolute bottom-2 left-2 text-[10px] font-black text-white bg-black/40 rounded px-1.5 py-0.5 pointer-events-none">Original</div>
-                    <div className="absolute bottom-2 right-2 text-[10px] font-black text-white bg-emerald-700/70 rounded px-1.5 py-0.5 pointer-events-none">Compressed</div>
+                    <div className="absolute bottom-2 left-2 text-[10px] font-bold text-white bg-black/40 rounded px-1.5 py-0.5 pointer-events-none">Original</div>
+                    <div className="absolute bottom-2 right-2 text-[10px] font-bold text-white bg-emerald-700/70 rounded px-1.5 py-0.5 pointer-events-none">Compressed</div>
                   </div>
                 </div>
               )}
 
               <div className="grid grid-cols-2 gap-3">
                 {/* BEFORE */}
-                <div className="group min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow">
+                <div className="group min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow dark:border-slate-800 dark:bg-slate-900">
                   {/* Header */}
-                  <div className="flex items-center justify-between px-3 py-2 border-b border-slate-100">
-                    <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Before</span>
-                    <span className="text-xs font-bold text-slate-700 tabular-nums">{toHuman(activeItem.file.size)}</span>
+                  <div className="flex items-center justify-between px-3 py-2 border-b border-slate-100 dark:border-slate-800">
+                    <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Before</span>
+                    <span className="text-xs font-bold text-slate-700 tabular-nums dark:text-slate-300">{toHuman(activeItem.file.size)}</span>
                   </div>
                   <PreviewPanel
                     title="Original"
@@ -501,17 +501,17 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
                 {/* AFTER */}
                 <div className={`group min-w-0 overflow-hidden rounded-2xl border shadow-sm hover:shadow-md transition-all ${
                   activeItem.status === 'done'
-                    ? 'border-emerald-200 bg-emerald-50/40'
-                    : 'border-slate-200 bg-white'
+                    ? 'border-emerald-200 bg-emerald-50/40 dark:border-emerald-900 dark:bg-emerald-950/40'
+                    : 'border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900'
                 }`}>
                   {/* Header */}
-                  <div className="flex items-center justify-between px-3 py-2 border-b border-slate-100">
-                    <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">After</span>
+                  <div className="flex items-center justify-between px-3 py-2 border-b border-slate-100 dark:border-slate-800">
+                    <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">After</span>
                     {activeItem.outputSize > 0 ? (
                       <div className="flex items-center gap-1.5">
-                        <span className="text-xs font-bold text-emerald-700 tabular-nums">{toHuman(activeItem.outputSize)}</span>
+                        <span className="text-xs font-bold text-emerald-700 tabular-nums dark:text-emerald-300">{toHuman(activeItem.outputSize)}</span>
                         {pct !== null && (
-                          <span className="text-[10px] font-black text-emerald-600 bg-emerald-100 px-1.5 py-0.5 rounded-full">−{pct.toFixed(0)}%</span>
+                          <span className="text-[10px] font-bold text-emerald-600 bg-emerald-100 px-1.5 py-0.5 rounded-full dark:text-emerald-400 dark:bg-emerald-950/40">−{pct.toFixed(0)}%</span>
                         )}
                       </div>
                     ) : (
@@ -531,15 +531,15 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
                     <div className="flex flex-col items-center justify-center py-10 text-center px-4">
                       {activeItem.status === 'processing' ? (
                         <>
-                          <div className="h-8 w-8 rounded-full border-[3px] border-indigo-200 border-t-indigo-600 animate-spin mb-3" />
-                          <p className="text-xs font-semibold text-indigo-600">Compressing…</p>
+                          <div className="h-8 w-8 rounded-full border-[3px] border-indigo-200 border-t-indigo-600 animate-spin mb-3 dark:border-indigo-800" />
+                          <p className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">Compressing…</p>
                         </>
                       ) : (
                         <>
-                          <div className="h-12 w-12 rounded-full bg-slate-100 flex items-center justify-center mb-3">
+                          <div className="h-12 w-12 rounded-full bg-slate-100 flex items-center justify-center mb-3 dark:bg-slate-800">
                             <Zap className="h-5 w-5 text-slate-300" />
                           </div>
-                          <p className="text-xs font-semibold text-slate-400">Press <span className="text-indigo-600">Compress</span> to see result</p>
+                          <p className="text-xs font-semibold text-slate-400">Press <span className="text-indigo-600 dark:text-indigo-400">Compress</span> to see result</p>
                         </>
                       )}
                     </div>
@@ -549,23 +549,23 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
 
               {/* ── Result bar (shown after compression) ── */}
               {activeItem.status === 'done' && activeItem.outputBlob && (
-                <div className="rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-50 via-teal-50 to-emerald-50 p-4 shadow-sm">
+                <div ref={resultRef} className="scroll-mt-24 rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-50 via-teal-50 to-emerald-50 p-4 shadow-sm dark:border-emerald-900 dark:from-emerald-950/40 dark:via-teal-950/40 dark:to-emerald-950/40">
                   <div className="flex flex-wrap items-center justify-between gap-4">
                     {/* Stats */}
                     <div className="flex items-center gap-6 flex-wrap">
                       <div className="text-center">
                         <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide mb-0.5">Original</p>
-                        <p className="text-lg font-black text-slate-700 tabular-nums leading-none">{toHuman(activeItem.file.size)}</p>
+                        <p className="text-lg font-bold text-slate-700 tabular-nums leading-none dark:text-slate-300">{toHuman(activeItem.file.size)}</p>
                       </div>
                       <div className="text-slate-300 font-light text-xl">→</div>
                       <div className="text-center">
                         <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide mb-0.5">Compressed</p>
-                        <p className="text-lg font-black text-emerald-600 tabular-nums leading-none">{toHuman(activeItem.outputSize)}</p>
+                        <p className="text-lg font-bold text-emerald-600 tabular-nums leading-none dark:text-emerald-400">{toHuman(activeItem.outputSize)}</p>
                       </div>
                       {pct !== null && (
                         <div className="text-center">
-                          <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide mb-0.5">Space Saved</p>
-                          <p className="text-lg font-black text-emerald-600 leading-none">{pct.toFixed(1)}%</p>
+                          <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide mb-0.5">Saved</p>
+                          <p className="text-lg font-bold text-emerald-600 leading-none dark:text-emerald-400">{pct.toFixed(1)}%</p>
                         </div>
                       )}
                     </div>
@@ -573,14 +573,14 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
                     <button
                       type="button"
                       onClick={() => dlOne(activeItem)}
-                      className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white shadow-md shadow-emerald-200 hover:bg-emerald-700 active:scale-95 transition-all"
+                      className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white shadow-md shadow-emerald-200 hover:bg-emerald-700 transition-all"
                     >
                       <Download className="h-4 w-4" />
                       Download
                     </button>
                   </div>
                   {activeItem.note && (
-                    <p className="mt-2.5 flex items-center gap-1.5 text-[11px] text-emerald-700">
+                    <p className="mt-2.5 flex items-center gap-1.5 text-[11px] text-emerald-700 dark:text-emerald-300">
                       <Sparkles className="h-3 w-3 shrink-0" />
                       {activeItem.note}
                     </p>
@@ -589,19 +589,26 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
               )}
 
               {activeItem.status === 'error' && activeItem.message && (
-                <StatusBadge type="error">{activeItem.message}</StatusBadge>
+                <div className="space-y-2">
+                  <StatusBadge type="error">{activeItem.message}</StatusBadge>
+                  {format === 'png' && useTargetSize && !workflowConfig?.format && (
+                    <button type="button" onClick={() => setFormat('jpeg')} className="rounded-xl border border-indigo-300 bg-white px-4 py-2.5 text-sm font-bold text-indigo-700 hover:bg-indigo-50 dark:bg-slate-900 dark:text-indigo-300 dark:hover:bg-indigo-950/40">
+                      Use JPG instead
+                    </button>
+                  )}
+                </div>
               )}
 
               {/* Batch total bar */}
               {items.length > 1 && doneCount > 0 && (
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3">
-                  <div className="text-sm text-slate-600">
-                    <span className="font-black text-emerald-600">{doneCount}</span>
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900">
+                  <div className="text-sm text-slate-600 dark:text-slate-400">
+                    <span className="font-bold text-emerald-600 dark:text-emerald-400">{doneCount}</span>
                     <span className="text-slate-400"> / {items.length} done</span>
                     {totalSaving !== null && totalAfter > 0 && (
                       <>
                         {' · saved '}
-                        <span className="font-bold text-emerald-600">{toHuman(totalBefore - totalAfter)}</span>
+                        <span className="font-bold text-emerald-600 dark:text-emerald-400">{toHuman(totalBefore - totalAfter)}</span>
                         {' '}
                         <span className="text-emerald-500">({totalSaving.toFixed(0)}%)</span>
                       </>
@@ -611,7 +618,7 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
                     type="button"
                     onClick={dlAll}
                     disabled={!doneCount}
-                    className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:border-indigo-300 hover:text-indigo-700 transition-all disabled:opacity-40"
+                    className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:border-indigo-300 hover:text-indigo-700 transition-all disabled:opacity-40 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:text-indigo-300"
                   >
                     <Download className="h-3.5 w-3.5" />
                     Download All ({doneCount})
@@ -630,9 +637,9 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
             ════════════════════════════════════════════════════════ */}
         <div className="order-1 lg:order-2 lg:sticky lg:top-6 lg:self-start space-y-3">
 
-          {/* ── Output Format ── */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-            <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-2.5">Output Format</label>
+          {/* ── Save as ── */}
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400 block mb-2.5">Save as</label>
             <div className="flex gap-2">
               {(['jpeg', 'png', 'webp'] as const).map((f) => (
                 <button
@@ -642,7 +649,7 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
                   className={`flex-1 rounded-xl py-2.5 text-xs font-bold uppercase transition-all ${
                     format === f
                       ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-200'
-                      : 'border border-slate-200 text-slate-500 hover:border-indigo-200 hover:text-indigo-600 bg-slate-50'
+                      : 'border border-slate-200 text-slate-500 hover:border-indigo-200 hover:text-indigo-600 bg-slate-50 dark:border-slate-800 dark:text-slate-400 dark:bg-slate-950/40 dark:hover:text-indigo-400'
                   }`}
                 >
                   {f === 'jpeg' ? 'JPG' : f.toUpperCase()}
@@ -651,16 +658,16 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
             </div>
           {/* PNG lossless note */}
           {(workflowConfig?.format ?? format) === 'png' && (
-            <p className="mt-2 flex items-start gap-1.5 rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-[10px] text-amber-700 leading-snug font-medium">
+            <p className="mt-2 flex items-start gap-1.5 rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-[10px] text-amber-700 leading-snug font-medium dark:bg-amber-950/40 dark:border-amber-900 dark:text-amber-300">
               <span className="shrink-0 mt-0.5">ℹ️</span>
-              PNG is lossless. Set a smaller dimension cap or choose JPEG/WebP if the byte limit cannot be reached.
+              Good for logos and screenshots. For photos, JPG or WebP is much smaller.
             </p>
           )}
           </div>
 
-          {/* ── Quick Presets ── */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-3">
-            <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block">Quick Presets</label>
+          {/* ── Quick choices ── */}
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-3 dark:border-slate-800 dark:bg-slate-900">
+            <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400 block">Quick choices</label>
             <div className="grid grid-cols-2 gap-2">
               {QUALITY_PRESETS.map((p) => (
                 <button
@@ -677,7 +684,7 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
                     }
                     if (status?.type === 'error') setStatus(null);
                   }}
-                  className="rounded-xl border border-slate-200 bg-slate-50 hover:border-indigo-300 hover:bg-indigo-50/60 hover:text-indigo-700 py-2 px-3 text-xs font-bold text-slate-700 transition-all text-left leading-snug"
+                  className="rounded-xl border border-slate-200 bg-slate-50 hover:border-indigo-300 hover:bg-indigo-50/60 hover:text-indigo-700 py-2 px-3 text-xs font-bold text-slate-700 transition-all text-left leading-snug dark:border-slate-800 dark:bg-slate-950/40 dark:hover:bg-indigo-950/40 dark:text-slate-300 dark:hover:text-indigo-300"
                 >
                   {p.label}
                 </button>
@@ -686,16 +693,16 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
           </div>
 
           {/* ── Compression Mode ── */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-4">
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-4 dark:border-slate-800 dark:bg-slate-900">
             {/* Mode toggle */}
             <div>
-              <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-2.5">Compression</label>
-              <div className="flex rounded-xl bg-slate-100 p-0.5 gap-0.5">
+              <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400 block mb-2.5">Compression</label>
+              <div className="flex rounded-xl bg-slate-100 p-0.5 gap-0.5 dark:bg-slate-800">
                 <button
                   type="button"
                   onClick={() => { setUseTargetSize(true); if (status?.type === 'error') setStatus(null); }}
                   className={`flex-1 py-2 text-xs font-bold rounded-[10px] transition-all ${
-                    useTargetSize ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-500 hover:text-slate-700'
+                    useTargetSize ? 'bg-white text-indigo-700 shadow-sm dark:bg-slate-900 dark:text-indigo-300' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
                   }`}
                 >
                   Target Size
@@ -704,7 +711,7 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
                   type="button"
                   onClick={() => { setUseTargetSize(false); if (status?.type === 'error') setStatus(null); }}
                   className={`flex-1 py-2 text-xs font-bold rounded-[10px] transition-all ${
-                    !useTargetSize ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-500 hover:text-slate-700'
+                    !useTargetSize ? 'bg-white text-indigo-700 shadow-sm dark:bg-slate-900 dark:text-indigo-300' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
                   }`}
                 >
                   Quality
@@ -722,15 +729,15 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
                       key={p.value}
                       type="button"
                       onClick={() => { setTargetKb(p.value); if (status?.type === 'error') setStatus(null); }}
-                      className={`relative rounded-xl border py-3 text-sm font-black transition-all ${
+                      className={`relative rounded-xl border py-3 text-sm font-bold transition-all ${
                         targetKb === p.value
                           ? 'border-indigo-600 bg-indigo-600 text-white shadow-sm shadow-indigo-200'
-                          : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-indigo-300 hover:bg-indigo-50/60 hover:text-indigo-700'
+                          : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-indigo-300 hover:bg-indigo-50/60 hover:text-indigo-700 dark:border-slate-800 dark:bg-slate-950/40 dark:text-slate-300 dark:hover:bg-indigo-950/40 dark:hover:text-indigo-300'
                       }`}
                     >
                       {p.label}
                       {'recommended' in p && p.recommended && targetKb !== p.value && (
-                        <span className="absolute -top-1.5 -right-1 bg-amber-400 text-[7px] font-black text-white px-1 rounded-full leading-4 shadow-sm">BEST</span>
+                        <span className="absolute -top-1.5 -right-1 bg-amber-400 text-[7px] font-bold text-white px-1 rounded-full leading-4 shadow-sm">BEST</span>
                       )}
                     </button>
                   ))}
@@ -744,20 +751,20 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
                     value={targetKb}
                     onChange={(e) => { setTargetKb(e.target.value); if (status?.type === 'error') setStatus(null); }}
                     placeholder="Custom KB…"
-                    className="tv-input flex-1 text-sm font-bold text-indigo-700"
+                    className="tv-input flex-1 text-sm font-bold text-indigo-700 dark:text-indigo-300"
                   />
-                  <span className="shrink-0 rounded-xl border border-slate-200 bg-slate-100 px-3 py-2.5 text-xs font-bold text-slate-500 select-none">KB</span>
+                  <span className="shrink-0 rounded-xl border border-slate-200 bg-slate-100 px-3 py-2.5 text-xs font-bold text-slate-500 select-none dark:border-slate-800 dark:bg-slate-800 dark:text-slate-400">KB</span>
                 </div>
                 <p className="text-[10px] text-slate-400 leading-snug">
-                  ✨ Searches for a verified result under your byte limit (1 KB = 1000 bytes), without silently changing dimensions.
+                  We find the best quality that fits under your size. The width and height stay the same.
                 </p>
               </div>
             ) : (
               /* ── Manual Quality content ── */
               <div className="space-y-2">
                 <div className="flex justify-between items-center">
-                  <span className="text-xs font-semibold text-slate-600">Quality</span>
-                  <span className="text-sm font-black text-indigo-600 tabular-nums bg-indigo-50 px-2 py-0.5 rounded-lg">{quality}%</span>
+                  <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">Quality</span>
+                  <span className="text-sm font-bold text-indigo-600 tabular-nums bg-indigo-50 px-2 py-0.5 rounded-lg dark:text-indigo-400 dark:bg-indigo-950/40">{quality}%</span>
                 </div>
                 <input aria-label="Quality"
                   type="range" min={5} max={100} value={quality}
@@ -771,25 +778,25 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
             )}
           </div>
 
-          {/* ── Pixel resolution ── */}
-          <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+          {/* ── For print or screen ── */}
+          <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden dark:border-slate-800 dark:bg-slate-900">
             <button
               type="button"
               onClick={() => setShowDpi((v) => !v)}
-              className="w-full flex items-center justify-between px-4 py-3 text-left hover:bg-slate-50 transition-colors"
+              className="w-full flex items-center justify-between px-4 py-3 text-left hover:bg-slate-50 transition-colors dark:hover:bg-slate-800"
             >
               <div className="flex items-center gap-2">
                 <Settings2 className="h-3.5 w-3.5 text-slate-400" />
-                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Pixel resolution</span>
+                <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">For print or screen</span>
                 {dpiMode !== 'original' && (
-                  <span className="text-[9px] font-bold bg-indigo-100 text-indigo-600 px-1.5 rounded-full">{DPI_OPTIONS.find(d => d.value === dpiMode)?.label}</span>
+                  <span className="text-[9px] font-bold bg-indigo-100 text-indigo-600 px-1.5 rounded-full dark:text-indigo-400 dark:bg-indigo-950/40">{DPI_OPTIONS.find(d => d.value === dpiMode)?.label}</span>
                 )}
               </div>
               <ChevronDown className={`h-3.5 w-3.5 text-slate-400 transition-transform ${showDpi ? 'rotate-180' : ''}`} />
             </button>
             {showDpi && (
-              <div className="px-4 pb-4 space-y-1.5 border-t border-slate-100">
-                <p className="text-[10px] text-slate-400 pt-3 pb-1">Caps output pixel dimensions for the target use‑case.</p>
+              <div className="px-4 pb-4 space-y-1.5 border-t border-slate-100 dark:border-slate-800">
+                <p className="text-[10px] text-slate-400 pt-3 pb-1">Limits the picture size for where you will use it.</p>
                 {DPI_OPTIONS.map((opt) => (
                   <button
                     key={opt.value}
@@ -797,17 +804,17 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
                     onClick={() => setDpiMode(opt.value)}
                     className={`w-full flex items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-all ${
                       dpiMode === opt.value
-                        ? 'border-indigo-400 bg-indigo-50'
-                        : 'border-slate-150 bg-slate-50 hover:border-slate-200 hover:bg-white'
+                        ? 'border-indigo-400 bg-indigo-50 dark:bg-indigo-950/40'
+                        : 'border-slate-150 bg-slate-50 hover:border-slate-200 hover:bg-white dark:bg-slate-950/40 dark:hover:bg-slate-800 dark:border-slate-800'
                     }`}
                   >
                     <div className={`h-3.5 w-3.5 rounded-full border-2 shrink-0 flex items-center justify-center ${
-                      dpiMode === opt.value ? 'border-indigo-600 bg-indigo-600' : 'border-slate-300 bg-white'
+                      dpiMode === opt.value ? 'border-indigo-600 bg-indigo-600' : 'border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-900'
                     }`}>
-                      {dpiMode === opt.value && <div className="h-1.5 w-1.5 rounded-full bg-white" />}
+                      {dpiMode === opt.value && <div className="h-1.5 w-1.5 rounded-full bg-white dark:bg-slate-900" />}
                     </div>
                     <div className="min-w-0">
-                      <p className={`text-xs font-bold leading-tight ${dpiMode === opt.value ? 'text-indigo-700' : 'text-slate-700'}`}>{opt.label}</p>
+                      <p className={`text-xs font-bold leading-tight ${dpiMode === opt.value ? 'text-indigo-700 dark:text-indigo-300' : 'text-slate-700 dark:text-slate-300'}`}>{opt.label}</p>
                       <p className="text-[10px] text-slate-400 leading-tight mt-0.5">{opt.desc}</p>
                     </div>
                   </button>
@@ -816,18 +823,18 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
             )}
           </div>
 
-          {/* ── Output Dimensions cap ── */}
-          <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+          {/* ── Limit width and height cap ── */}
+          <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden dark:border-slate-800 dark:bg-slate-900">
             <button
               type="button"
               onClick={() => setShowDimensions((v) => !v)}
-              className="w-full flex items-center justify-between px-4 py-3 text-left hover:bg-slate-50 transition-colors"
+              className="w-full flex items-center justify-between px-4 py-3 text-left hover:bg-slate-50 transition-colors dark:hover:bg-slate-800"
             >
               <div className="flex items-center gap-2">
                 <Settings2 className="h-3.5 w-3.5 text-slate-400" />
-                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Output Dimensions</span>
+                <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Limit width and height</span>
                 {(maxWInput || maxHInput) && (
-                  <span className="text-[9px] font-bold bg-violet-100 text-violet-600 px-1.5 rounded-full">
+                  <span className="text-[9px] font-bold bg-violet-100 text-violet-600 px-1.5 rounded-full dark:bg-violet-950/40 dark:text-violet-400">
                     {maxWInput ? `W: ${maxWInput}px` : ''}{maxWInput && maxHInput ? ' · ' : ''}{maxHInput ? `H: ${maxHInput}px` : ''}
                   </span>
                 )}
@@ -835,12 +842,12 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
               <ChevronDown className={`h-3.5 w-3.5 text-slate-400 transition-transform ${showDimensions ? 'rotate-180' : ''}`} />
             </button>
             {showDimensions && (
-              <div className="px-4 pb-4 space-y-3 border-t border-slate-100">
-                <p className="text-[10px] text-slate-400 pt-3">Cap the maximum output pixel size (proportional scaling). Leave blank to keep original.</p>
+              <div className="px-4 pb-4 space-y-3 border-t border-slate-100 dark:border-slate-800">
+                <p className="text-[10px] text-slate-400 pt-3">Leave empty to keep the original size.</p>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="text-[10px] font-semibold text-slate-500 block mb-1">Max Width (px)</label>
-                    <input aria-label="Max Width (px)"
+                    <label className="text-[10px] font-semibold text-slate-500 block mb-1 dark:text-slate-400">Widest (px)</label>
+                    <input aria-label="Widest (px)"
                       type="text" inputMode="numeric"
                       value={maxWInput}
                       onChange={(e) => setMaxWInput(e.target.value)}
@@ -849,8 +856,8 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] font-semibold text-slate-500 block mb-1">Max Height (px)</label>
-                    <input aria-label="Max Height (px)"
+                    <label className="text-[10px] font-semibold text-slate-500 block mb-1 dark:text-slate-400">Tallest (px)</label>
+                    <input aria-label="Tallest (px)"
                       type="text" inputMode="numeric"
                       value={maxHInput}
                       onChange={(e) => setMaxHInput(e.target.value)}
@@ -877,7 +884,7 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
             type="button"
             onClick={runCompression}
             disabled={loading}
-            className="w-full flex items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-br from-indigo-500 to-indigo-700 px-6 py-4 text-sm font-black text-white shadow-lg shadow-indigo-200 hover:from-indigo-400 hover:to-indigo-600 hover:shadow-xl hover:shadow-indigo-200 active:scale-[0.97] transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+            className="tv-main-action w-full flex items-center justify-center gap-2.5 rounded-2xl bg-indigo-600 px-6 py-4 text-sm font-bold text-white shadow-lg shadow-indigo-200 hover:bg-indigo-700 hover:shadow-xl hover:shadow-indigo-200 active:scale-[0.97] transition-all disabled:opacity-60 disabled:cursor-not-allowed"
           >
             {loading ? (
               <>
@@ -898,7 +905,7 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
               type="button"
               onClick={dlAll}
               disabled={!doneCount}
-              className="flex-1 flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:border-indigo-300 hover:text-indigo-700 active:scale-95 transition-all disabled:opacity-40 disabled:cursor-not-allowed shadow-sm"
+              className="flex-1 flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:border-indigo-300 hover:text-indigo-700 transition-all disabled:opacity-40 disabled:cursor-not-allowed shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:text-indigo-300"
             >
               <Download className="h-3.5 w-3.5" />
               {doneCount > 1 ? 'Download ZIP' : 'Download'}
@@ -906,7 +913,7 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
             <button
               type="button"
               onClick={reset}
-              className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-500 hover:text-rose-600 hover:border-rose-200 active:scale-95 transition-all shadow-sm"
+              className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-500 hover:text-rose-600 hover:border-rose-200 transition-all shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400 dark:hover:text-rose-400"
             >
               <RefreshCcw className="h-3.5 w-3.5" />
               Reset
@@ -915,7 +922,7 @@ export default function ImageCompressor({ tool, workflowConfig, onResultChange }
 
           {/* AI preset badge (if active) */}
           {(workflowConfig?.maxKb || workflowConfig?.quality || workflowConfig?.format) && (
-            <p className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700">
+            <p className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300">
               <Sparkles className="h-3.5 w-3.5 shrink-0" />
               Set for you: {workflowConfig?.maxKb ? `max ${workflowConfig.maxKb}KB` : ''}
               {workflowConfig?.quality ? ` · ${workflowConfig.quality}% quality` : ''}

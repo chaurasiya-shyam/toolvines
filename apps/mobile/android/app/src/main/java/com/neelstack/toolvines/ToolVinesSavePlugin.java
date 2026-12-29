@@ -25,16 +25,19 @@ import java.util.concurrent.atomic.AtomicReference;
 @CapacitorPlugin(name = "ToolVinesSave")
 public class ToolVinesSavePlugin extends Plugin {
     private final AtomicBoolean saving = new AtomicBoolean(false);
-    private static final long MAX_BYTES = 20L * 1024 * 1024;
-    private static final Set<String> MIMES = new HashSet<>(Arrays.asList("application/pdf", "image/jpeg", "image/png", "image/webp", "text/plain"));
+    private static final long MAX_BYTES = 60L * 1024 * 1024;
+    private static final Set<String> MIMES = new HashSet<>(Arrays.asList("application/pdf", "image/jpeg", "image/png", "image/webp", "text/plain",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"));
+    /** Letters of any script, so a Hindi file name survives. No slashes and no leading dot. */
+    private static final String NAME = "[\\p{L}\\p{N}][\\p{L}\\p{M}\\p{N} ()_-]{0,90}\\.(pdf|jpg|png|webp|txt|docx)";
 
     private File validatedSource(PluginCall call) throws Exception {
         String path = call.getString("path");
         String name = call.getString("filename");
         String mime = call.getString("mime");
         if (path == null || name == null || mime == null || !MIMES.contains(mime) ||
-            !name.matches("toolvines-[a-z0-9-]+\\.(pdf|jpg|png|webp|txt)") ||
-            !path.matches("toolvines-exports/[a-f0-9-]{36}/toolvines-[a-z0-9-]+\\.(pdf|jpg|png|webp|txt)") ||
+            !name.matches(NAME) ||
+            !path.matches("toolvines-exports/[a-f0-9-]{36}/" + NAME) ||
             !path.endsWith("/" + name)) throw new IllegalArgumentException();
         File root = new File(getContext().getCacheDir(), "toolvines-exports").getCanonicalFile();
         File source = new File(getContext().getCacheDir(), path).getCanonicalFile();
@@ -85,7 +88,7 @@ public class ToolVinesSavePlugin extends Plugin {
                 cancel.start();
             }
         };
-        handler.postDelayed(timeout,25_000);
+        handler.postDelayed(timeout,60_000);
         Thread worker = new Thread(() -> {
             try {
                 File source = validatedSource(call);

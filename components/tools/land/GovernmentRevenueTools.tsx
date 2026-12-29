@@ -160,24 +160,24 @@ export default function GovernmentRevenueTools() {
   return (
     <div className="space-y-4">
       {/* Tab toggle */}
-      <div className="flex overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+      <div className="flex overflow-hidden rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-950/40">
         {(['stamp-duty', 'capital-gains'] as const).map((tab) => (
           <button
             key={tab}
             type="button"
             onClick={() => setActiveTab(tab)}
             className={`flex-1 py-2.5 text-xs font-semibold text-center transition-all ${
-              activeTab === tab ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-500 hover:text-slate-700'
+              activeTab === tab ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
             }`}
           >
-            {tab === 'stamp-duty' && '🏛️ Stamp Duty & Reg'}
-            {tab === 'capital-gains' && '📈 Capital Gains Tax'}
+            {tab === 'stamp-duty' && 'Stamp Duty & Reg'}
+            {tab === 'capital-gains' && 'Capital Gains Tax'}
           </button>
         ))}
       </div>
 
       {activeTab === 'stamp-duty' && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4 dark:border-slate-800 dark:bg-slate-900">
           <div className="grid gap-3 sm:grid-cols-3">
             <div>
               <label className="tv-label" htmlFor="prop-val-input">Property Value</label>
@@ -205,16 +205,16 @@ export default function GovernmentRevenueTools() {
             <StatusBadge type="error">{stampResult.error}</StatusBadge>
           ) : (
             <div className="grid gap-3 sm:grid-cols-3">
-              <div className="rounded-xl border border-slate-100 bg-slate-50/50 p-4 text-center">
-                <p className="text-xl font-bold text-slate-700">{currencySymbol}{stampResult.stamp}</p>
+              <div className="rounded-xl border border-slate-100 bg-slate-50/50 p-4 text-center dark:border-slate-800 dark:bg-slate-950/40">
+                <p className="text-xl font-bold text-slate-700 dark:text-slate-300">{currencySymbol}{stampResult.stamp}</p>
                 <p className="text-[10px] font-bold text-slate-400 mt-1">Stamp Duty ({stampResult.dutyPct}%)</p>
               </div>
-              <div className="rounded-xl border border-slate-100 bg-slate-50/50 p-4 text-center">
-                <p className="text-xl font-bold text-slate-700">{currencySymbol}{stampResult.reg}</p>
+              <div className="rounded-xl border border-slate-100 bg-slate-50/50 p-4 text-center dark:border-slate-800 dark:bg-slate-950/40">
+                <p className="text-xl font-bold text-slate-700 dark:text-slate-300">{currencySymbol}{stampResult.reg}</p>
                 <p className="text-[10px] font-bold text-slate-400 mt-1">Registration ({stampResult.regPct}%)</p>
               </div>
-              <div className="rounded-xl border border-indigo-100 bg-indigo-50/50 p-4 text-center">
-                <p className="text-2xl font-black text-indigo-700">{currencySymbol}{stampResult.total}</p>
+              <div className="rounded-xl border border-indigo-100 bg-indigo-50/50 p-4 text-center dark:border-indigo-900 dark:bg-indigo-950/40">
+                <p className="text-2xl font-bold text-indigo-700 dark:text-indigo-300">{currencySymbol}{stampResult.total}</p>
                 <p className="text-[10px] font-bold text-indigo-400 mt-1">Total Stamp & Registration</p>
               </div>
             </div>
@@ -223,7 +223,7 @@ export default function GovernmentRevenueTools() {
       )}
 
       {activeTab === 'capital-gains' && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4 dark:border-slate-800 dark:bg-slate-900">
           <div className="grid gap-3 sm:grid-cols-4">
             <div>
               <label className="tv-label" htmlFor="buy-price">Purchase Price</label>
@@ -254,22 +254,22 @@ export default function GovernmentRevenueTools() {
           {gainsResult.error ? (
             <StatusBadge type="error">{gainsResult.error}</StatusBadge>
           ) : gainsResult.isLoss ? (
-            <StatusBadge type="info">📊 The indexed acquisition cost exceeds the sale price, resulting in a capital loss. No tax is due.</StatusBadge>
+            <StatusBadge type="info">The indexed acquisition cost exceeds the sale price, resulting in a capital loss. No tax is due.</StatusBadge>
           ) : (
             <div className="grid gap-3 sm:grid-cols-3">
-              <div className="rounded-xl border border-slate-100 bg-slate-50/50 p-4">
+              <div className="rounded-xl border border-slate-100 bg-slate-50/50 p-4 dark:border-slate-800 dark:bg-slate-950/40">
                 <p className="text-[10px] font-bold text-slate-400 uppercase">Indexed Acquisition Cost</p>
-                <p className="text-lg font-bold text-slate-700 mt-1">{currencySymbol}{gainsResult.indexedCost}</p>
+                <p className="text-lg font-bold text-slate-700 mt-1 dark:text-slate-300">{currencySymbol}{gainsResult.indexedCost}</p>
                 <p className="text-[9px] text-slate-400 mt-0.5">Adjusted for inflation using CII indices.</p>
               </div>
-              <div className="rounded-xl border border-slate-100 bg-slate-50/50 p-4">
+              <div className="rounded-xl border border-slate-100 bg-slate-50/50 p-4 dark:border-slate-800 dark:bg-slate-950/40">
                 <p className="text-[10px] font-bold text-slate-400 uppercase">Indexed Capital Gain</p>
-                <p className="text-lg font-bold text-slate-700 mt-1">{currencySymbol}{gainsResult.indexedProfit}</p>
+                <p className="text-lg font-bold text-slate-700 mt-1 dark:text-slate-300">{currencySymbol}{gainsResult.indexedProfit}</p>
                 <p className="text-[9px] text-slate-400 mt-0.5">Raw Profit: {currencySymbol}{gainsResult.profit}</p>
               </div>
-              <div className="rounded-xl border border-emerald-100 bg-emerald-50/50 p-4">
+              <div className="rounded-xl border border-emerald-100 bg-emerald-50/50 p-4 dark:bg-emerald-950/40 dark:border-emerald-900">
                 <p className="text-[10px] font-bold text-emerald-400 uppercase">Estimated Gain Tax</p>
-                <p className="text-2xl font-black text-emerald-700 mt-1">{currencySymbol}{gainsResult.tax}</p>
+                <p className="text-2xl font-bold text-emerald-700 mt-1 dark:text-emerald-300">{currencySymbol}{gainsResult.tax}</p>
                 <p className="text-[9px] text-emerald-500 mt-0.5">
                   {gainsResult.isLTCG ? 'LTCG Tax @ 20% indexed.' : 'STCG Tax @ 30% short-term flat.'}
                 </p>

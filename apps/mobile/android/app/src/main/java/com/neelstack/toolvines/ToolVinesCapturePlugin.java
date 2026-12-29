@@ -5,7 +5,6 @@ import android.content.Intent;
 import android.content.ClipData;
 import android.net.Uri;
 import android.provider.MediaStore;
-import android.util.Base64;
 import androidx.activity.result.ActivityResult;
 import androidx.core.content.FileProvider;
 import com.getcapacitor.JSObject;
@@ -14,14 +13,12 @@ import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
-import java.io.ByteArrayOutputStream;
 import java.io.File;
-import java.io.FileInputStream;
 
-/** User-chosen camera capture; temporary private cache file deleted after reading. */
+/** User-chosen camera capture; the page deletes the temporary private file after reading it. */
 @CapacitorPlugin(name = "ToolVinesCapture")
 public class ToolVinesCapturePlugin extends Plugin {
-    private static final int MAX = 8 * 1024 * 1024;
+    private static final int MAX = 50 * 1024 * 1024;
     private File pending;
 
     @PluginMethod
@@ -52,20 +49,11 @@ public class ToolVinesCapturePlugin extends Plugin {
         try {
             if (result.getResultCode() != Activity.RESULT_OK || pending == null || !pending.isFile() ||
                 pending.length() <= 0 || pending.length() > MAX) throw new IllegalArgumentException();
-            try (FileInputStream input = new FileInputStream(pending);
-                 ByteArrayOutputStream output = new ByteArrayOutputStream()) {
-                byte[] buffer = new byte[64 * 1024];
-                int total = 0, n;
-                while ((n = input.read(buffer)) != -1) {
-                    total += n;
-                    if (total > MAX) throw new IllegalArgumentException();
-                    output.write(buffer, 0, n);
-                }
-                JSObject data = new JSObject();
-                data.put("mime", "image/jpeg");
-                data.put("data", Base64.encodeToString(output.toByteArray(), Base64.NO_WRAP));
-                call.resolve(data);
-            }
+            // The page reads the photo from this private file, then calls clear().
+            JSObject data = new JSObject();
+            data.put("path", pending.getAbsolutePath());
+            pending = null;
+            call.resolve(data);
         } catch (Exception ex) { call.reject("Cancelled or unsupported capture"); }
         finally { clean(); }
     }

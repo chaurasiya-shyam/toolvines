@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- ToolVines mark: Vine tile with two leaves that fold into a V. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-  <path android:fillColor="#173049" android:pathData="M14,10 Q8,10 8,18 V90 Q8,98 16,98 H90 Q98,98 98,90 V30 L78,10 Z"/>
-  <path android:fillColor="#6CE3CB" android:pathData="M78,10 V30 H98 Z"/>
-  <path android:fillColor="#FFFFFF" android:pathData="M24,31 H63 V40 H48 V78 H39 V40 H24 Z"/>
-  <path android:fillColor="#6CE3CB" android:pathData="M50,56 L58,51 L68,65 L85,40 L93,46 L68,82 Z"/>
+  <path android:fillColor="#147A5C" android:pathData="M24.5,0 H83.5 A24.5,24.5 0 0 1 108,24.5 V83.5 A24.5,24.5 0 0 1 83.5,108 H24.5 A24.5,24.5 0 0 1 0,83.5 V24.5 A24.5,24.5 0 0 1 24.5,0 Z"/>
+  <path android:fillColor="#FFFFFF" android:pathData="M16.45 23.62 C31.64 23.62 42.19 27.42 46.83 39.66 L54 58.22 V88.59 C47.25 88.59 42.61 85.64 40.08 79.31 Z"/>
+  <path android:fillColor="#A9E5CB" android:pathData="M91.55 23.62 C76.36 23.62 65.81 27.42 61.17 39.66 L54 58.22 V88.59 C60.75 88.59 65.39 85.64 67.92 79.31 Z"/>
 </vector>

@@ -6,7 +6,7 @@ import { useToast } from '@/lib/hooks/useToast';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { StatusBadge } from '@/components/tools/shared/StatusBadge';
 import { ActionBtn } from '@/components/tools/shared/ActionBtn';
-import { Download, Calculator, Building2, Landmark, TrendingUp, HelpCircle } from 'lucide-react';
+import { Download, Building2, TrendingUp, HelpCircle } from 'lucide-react';
 import { exportOutputFile } from '@/lib/tool-utils';
 import { getLocalCurrencySymbol, numberLocale } from '@/lib/currency-detection';
 
@@ -279,10 +279,10 @@ export default function PropertyValuationCalculator() {
     <div className="space-y-6">
       <div className="grid gap-5 md:grid-cols-2">
         {/* Core parameters */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4">
-          <div className="flex items-center gap-2 border-b border-slate-100 pb-2.5">
-            <Building2 className="h-5 w-5 text-indigo-600" />
-            <h4 className="text-sm font-bold text-slate-800 uppercase tracking-wide">Property Profile</h4>
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4 dark:border-slate-800 dark:bg-slate-900">
+          <div className="flex items-center gap-2 border-b border-slate-100 pb-2.5 dark:border-slate-800">
+            <Building2 className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
+            <h4 className="text-sm font-bold text-slate-800 uppercase tracking-wide dark:text-slate-200">Property Profile</h4>
           </div>
 
           <div className="grid grid-cols-2 gap-3.5">
@@ -339,10 +339,10 @@ export default function PropertyValuationCalculator() {
         </div>
 
         {/* Appreciation rates parameters */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4">
-          <div className="flex items-center gap-2 border-b border-slate-100 pb-2.5">
-            <TrendingUp className="h-5 w-5 text-indigo-600" />
-            <h4 className="text-sm font-bold text-slate-800 uppercase tracking-wide">Growth & Age Metrics</h4>
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4 dark:border-slate-800 dark:bg-slate-900">
+          <div className="flex items-center gap-2 border-b border-slate-100 pb-2.5 dark:border-slate-800">
+            <TrendingUp className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
+            <h4 className="text-sm font-bold text-slate-800 uppercase tracking-wide dark:text-slate-200">Growth and age</h4>
           </div>
 
           <div className="grid grid-cols-2 gap-3.5">
@@ -370,33 +370,33 @@ export default function PropertyValuationCalculator() {
       </div>
 
       {/* Calculations output */}
-      <div className="rounded-2xl border border-slate-200 bg-slate-50/50 p-6 space-y-5">
+      <div className="rounded-2xl border border-slate-200 bg-slate-50/50 p-6 space-y-5 dark:border-slate-800 dark:bg-slate-950/40">
         {results.error ? (
           <StatusBadge type="error">{results.error}</StatusBadge>
         ) : (
           <div className="space-y-6">
             <div className="grid gap-3.5 sm:grid-cols-3">
-              <div className="rounded-xl border border-slate-100 bg-white p-4">
+              <div className="rounded-xl border border-slate-100 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Initial Valuation</span>
-                <span className="text-xl font-bold text-slate-700 block mt-1">
+                <span className="text-xl font-bold text-slate-700 block mt-1 dark:text-slate-300">
                   {currencySymbol}{results.initialTotalCost?.toLocaleString(numberLocale(currencySymbol), { maximumFractionDigits: 0 })}
                 </span>
                 <span className="text-[10px] text-slate-400 block mt-1">
                   Land: {currencySymbol}{results.initialLandCost?.toLocaleString(numberLocale(currencySymbol), { maximumFractionDigits: 0 })} | Struct: {currencySymbol}{results.initialBuildingCost?.toLocaleString(numberLocale(currencySymbol), { maximumFractionDigits: 0 })}
                 </span>
               </div>
-              <div className="rounded-xl border border-indigo-100 bg-indigo-50/40 p-4">
+              <div className="rounded-xl border border-indigo-100 bg-indigo-50/40 p-4 dark:border-indigo-900 dark:bg-indigo-950/40">
                 <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-wider block">Current Valuation</span>
-                <span className="text-2xl font-black text-indigo-700 block mt-0.5">
+                <span className="text-2xl font-bold text-indigo-700 block mt-0.5 dark:text-indigo-300">
                   {currencySymbol}{results.currentTotalValue?.toLocaleString(numberLocale(currencySymbol), { maximumFractionDigits: 0 })}
                 </span>
                 <span className="text-[10px] text-indigo-400 block mt-1">
                   Land: {currencySymbol}{results.currentLandValue?.toLocaleString(numberLocale(currencySymbol), { maximumFractionDigits: 0 })} | Struct: {currencySymbol}{results.currentBuildingValue?.toLocaleString(numberLocale(currencySymbol), { maximumFractionDigits: 0 })}
                 </span>
               </div>
-              <div className="rounded-xl border border-emerald-100 bg-emerald-50/40 p-4">
+              <div className="rounded-xl border border-emerald-100 bg-emerald-50/40 p-4 dark:bg-emerald-950/40 dark:border-emerald-900">
                 <span className="text-[10px] font-bold text-emerald-500 uppercase tracking-wider block">Projected (+{projectionPeriod} Yrs)</span>
-                <span className="text-2xl font-black text-emerald-700 block mt-0.5">
+                <span className="text-2xl font-bold text-emerald-700 block mt-0.5 dark:text-emerald-300">
                   {currencySymbol}{results.projectedTotalValue?.toLocaleString(numberLocale(currencySymbol), { maximumFractionDigits: 0 })}
                 </span>
                 <span className="text-[10px] text-emerald-400 block mt-1">
@@ -405,8 +405,8 @@ export default function PropertyValuationCalculator() {
               </div>
             </div>
 
-            <div className="flex flex-wrap justify-between items-center gap-3 border-t border-slate-200/60 pt-4">
-              <div className="flex items-center gap-1.5 text-xs text-slate-500">
+            <div className="flex flex-wrap justify-between items-center gap-3 border-t border-slate-200/60 pt-4 dark:border-slate-800">
+              <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
                 <HelpCircle className="h-4 w-4 shrink-0 text-slate-400" />
                 <span>Building values are floored at 10% salvage/recovery value.</span>
               </div>

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Star, Clock, Trash2, ArrowRight, MessageSquare, RefreshCw, Info, AlertTriangle } from 'lucide-react';
+import { Star, Clock, Trash2, ArrowRight, MessageSquare, RefreshCw, Info } from 'lucide-react';
 import { getLightToolById as getToolById } from '@/lib/catalog/light';
 import { getRecentlyUsed, getFavorites, toggleFavorite } from '@/lib/cross-tool-history';
 import { getToolLink } from '@/lib/site-url';
@@ -87,7 +87,7 @@ export default function DashboardPage() {
         {/* Header Title */}
         <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-black text-slate-900 tracking-tight">My Workspace</h1>
+            <h1 className="text-3xl font-bold text-slate-900 tracking-tight">My Workspace</h1>
             <p className="text-slate-500 text-sm mt-1">Manage your favorite tools and inspect feedback tickets.</p>
           </div>
           <button
@@ -132,7 +132,7 @@ export default function DashboardPage() {
               
               {/* Favorites Column */}
               <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-                <h2 className="text-sm font-black uppercase tracking-wider text-slate-500 mb-4 flex items-center gap-2">
+                <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500 mb-4 flex items-center gap-2">
                   <Star className="h-4 w-4 fill-amber-400 text-amber-500" /> Favorites ({activeFavorites.length})
                 </h2>
                 {activeFavorites.length === 0 ? (
@@ -168,7 +168,7 @@ export default function DashboardPage() {
               {/* Recently Visited Column */}
               <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
                 <div className="flex items-center justify-between mb-4">
-                  <h2 className="text-sm font-black uppercase tracking-wider text-slate-500 flex items-center gap-2">
+                  <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
                     <Clock className="h-4 w-4 text-indigo-500" /> Recently Used ({activeRecents.length})
                   </h2>
                   {activeRecents.length > 0 && (
@@ -210,7 +210,7 @@ export default function DashboardPage() {
             {/* Past Feedback Log Section */}
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
               <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
-                <h2 className="text-sm font-black uppercase tracking-wider text-slate-700 flex items-center gap-2">
+                <h2 className="text-sm font-bold uppercase tracking-wider text-slate-700 flex items-center gap-2">
                   <MessageSquare className="h-4.5 w-4.5 text-indigo-650" /> Feedback Submissions ({feedbackHistory.length})
                 </h2>
                 {feedbackHistory.length > 0 && (

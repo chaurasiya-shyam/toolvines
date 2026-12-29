@@ -1,7 +1,9 @@
 "use client";
+/* eslint-disable @next/next/no-html-link-for-pages -- each language opens as a full document, so the header, title and page language change together. */
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { MouseEvent } from "react";
+import { hasUnsavedWork, setUnsavedWork } from "@/lib/local-work/unsaved";
 import {
   dictionary,
   type Locale,
@@ -375,6 +377,10 @@ export function LocalWork({ locale }: { locale: Locale }) {
     [recipe, setRecipe] = useState<WorkspaceRecipe>({ kind: "image" }),
     [revision, setRevision] = useState(0),
     [message, setMessage] = useState("");
+  useEffect(() => {
+    setUnsavedWork(false);
+    return () => setUnsavedWork(false);
+  }, []);
   function choose(next: WorkspaceRecipe) {
     setRecipe(next);
     setRevision((i) => i + 1);
@@ -396,30 +402,27 @@ export function LocalWork({ locale }: { locale: Locale }) {
       return;
     }
     if (
+      hasUnsavedWork() &&
       !event.metaKey &&
       !event.ctrlKey &&
       !event.shiftKey &&
       !event.altKey &&
       !window.confirm(t.switchWarning)
-    ) {
+    )
       event.preventDefault();
-      return;
-    }
-    try {
-      localStorage.setItem("tv_locale", next);
-      window.dispatchEvent(new Event("tv-locale-changed"));
-    } catch {
-      /* storage unavailable */
-    }
   }
   return (
-    <div lang={locale} className="mx-auto max-w-4xl px-4 py-8 space-y-6">
+    <main
+      lang={locale}
+      className="mx-auto max-w-4xl px-4 py-8 space-y-6"
+      onChangeCapture={() => setUnsavedWork(true)}
+    >
       <div className="flex items-center justify-between gap-2">
         <Link href="/tools" prefetch={false} className="underline">
           {t.more}
         </Link>
         <nav aria-label={t.language} className="flex gap-4">
-          <Link
+          <a
             lang="hi"
             href="/hi"
             hrefLang="hi"
@@ -428,8 +431,8 @@ export function LocalWork({ locale }: { locale: Locale }) {
             className="underline"
           >
             हिंदी
-          </Link>
-          <Link
+          </a>
+          <a
             lang="en"
             href="/local-work"
             hrefLang="en"
@@ -438,7 +441,7 @@ export function LocalWork({ locale }: { locale: Locale }) {
             className="underline"
           >
             English
-          </Link>
+          </a>
         </nav>
       </div>
       <h1 className="text-3xl font-bold">{t.title}</h1>
@@ -598,6 +601,6 @@ export function LocalWork({ locale }: { locale: Locale }) {
           </ol>
         )}
       </section>
-    </div>
+    </main>
   );
 }

@@ -184,7 +184,7 @@ export default function BmiCalculator({ tool }: ToolRendererProps) {
   };
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5">
+    <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <span className="tv-label mb-0">Unit system</span>
         <div className="flex items-center gap-2 text-xs">
@@ -195,14 +195,14 @@ export default function BmiCalculator({ tool }: ToolRendererProps) {
               setMetricHeightCm('172');
               setMetricWeightKg('68');
             }}
-            className="font-semibold text-indigo-600 hover:underline cursor-pointer"
+            className="font-semibold text-indigo-600 hover:underline cursor-pointer dark:text-indigo-400"
           >
             Use Example
           </button>
           <button
             type="button"
             onClick={handleReset}
-            className="font-semibold text-slate-500 hover:text-rose-600 cursor-pointer"
+            className="font-semibold text-slate-500 hover:text-rose-600 cursor-pointer dark:text-slate-400 dark:hover:text-rose-400"
           >
             Reset
           </button>
@@ -214,7 +214,7 @@ export default function BmiCalculator({ tool }: ToolRendererProps) {
             type="button"
             onClick={() => setUnitSystem('metric')}
             className={`min-h-11 flex-1 rounded-xl border py-2.5 text-sm font-semibold cursor-pointer ${
-              unitSystem === 'metric' ? 'border-indigo-500 bg-indigo-50 text-indigo-700' : 'border-slate-300 bg-white text-slate-700'
+              unitSystem === 'metric' ? 'border-indigo-500 bg-indigo-50 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300' : 'border-slate-300 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'
             }`}
           >
             Metric
@@ -223,7 +223,7 @@ export default function BmiCalculator({ tool }: ToolRendererProps) {
             type="button"
             onClick={() => setUnitSystem('imperial')}
             className={`min-h-11 flex-1 rounded-xl border py-2.5 text-sm font-semibold cursor-pointer ${
-              unitSystem === 'imperial' ? 'border-indigo-500 bg-indigo-50 text-indigo-700' : 'border-slate-300 bg-white text-slate-700'
+              unitSystem === 'imperial' ? 'border-indigo-500 bg-indigo-50 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300' : 'border-slate-300 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'
             }`}
           >
             Imperial
@@ -294,7 +294,7 @@ export default function BmiCalculator({ tool }: ToolRendererProps) {
                 type="button"
                 onClick={() => setImperialWeightMode('lb')}
                 className={`min-h-11 flex-1 rounded-xl border py-2.5 text-sm font-semibold cursor-pointer ${
-                  imperialWeightMode === 'lb' ? 'border-indigo-500 bg-indigo-50 text-indigo-700' : 'border-slate-300 bg-white text-slate-700'
+                  imperialWeightMode === 'lb' ? 'border-indigo-500 bg-indigo-50 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300' : 'border-slate-300 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'
                 }`}
               >
                 Pounds (lb)
@@ -303,7 +303,7 @@ export default function BmiCalculator({ tool }: ToolRendererProps) {
                 type="button"
                 onClick={() => setImperialWeightMode('st')}
                 className={`min-h-11 flex-1 rounded-xl border py-2.5 text-sm font-semibold cursor-pointer ${
-                  imperialWeightMode === 'st' ? 'border-indigo-500 bg-indigo-50 text-indigo-700' : 'border-slate-300 bg-white text-slate-700'
+                  imperialWeightMode === 'st' ? 'border-indigo-500 bg-indigo-50 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300' : 'border-slate-300 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'
                 }`}
               >
                 Stone (st)
@@ -338,21 +338,21 @@ export default function BmiCalculator({ tool }: ToolRendererProps) {
         </div>
       ) : null}
 
-      <div className="mt-5 rounded-xl border border-cyan-100 bg-cyan-50 p-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="mt-5 rounded-xl border border-cyan-100 bg-cyan-50 p-4 flex flex-wrap items-center justify-between gap-3 dark:border-cyan-900 dark:bg-cyan-950/40">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-cyan-700">BMI result</p>
-          <p className="mt-1 text-lg font-semibold text-slate-900">
+          <p className="text-xs font-semibold uppercase tracking-wide text-cyan-700 dark:text-cyan-300">BMI result</p>
+          <p className="mt-1 text-lg font-semibold text-slate-900 dark:text-slate-100">
             {bmiValue ? `${bmiValue.toFixed(1)} (${calculation.category})` : 'Enter valid values to view BMI.'}
           </p>
         </div>
         {bmiValue ? <CopyBtn value={copySummary} /> : null}
       </div>
 
-      <div className="mt-4 rounded-xl border border-slate-200 bg-white p-4">
-        <p className="text-sm font-semibold text-slate-800">BMI range chart (10-40 proportional scale)</p>
+      <div className="mt-4 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+        <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">Where you are on the BMI scale</p>
         {/* Proportional widths matching 10..40 span: 8.5/30, 6.5/30, 5/30, 10/30 */}
         <div
-          className="mt-3 grid overflow-hidden rounded-lg border border-slate-200"
+          className="mt-3 grid overflow-hidden rounded-lg border border-slate-200 dark:border-slate-800"
           style={{ gridTemplateColumns: '28.33% 21.67% 16.67% 33.33%' }}
         >
           {BMI_BANDS.map((band) => (
@@ -361,13 +361,13 @@ export default function BmiCalculator({ tool }: ToolRendererProps) {
         </div>
         <div className="relative mt-2 h-5">
           <div
-            className="absolute top-0 -translate-x-1/2 rounded-full border border-slate-300 bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-700"
+            className="absolute top-0 -translate-x-1/2 rounded-full border border-slate-300 bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
             style={{ left: markerLeft }}
           >
             {bmiValue ? bmiValue.toFixed(1) : '--'}
           </div>
         </div>
-        <div className="mt-3 grid grid-cols-2 gap-2 text-xs text-slate-600 sm:grid-cols-4">
+        <div className="mt-3 grid grid-cols-2 gap-2 text-xs text-slate-600 sm:grid-cols-4 dark:text-slate-400">
           {BMI_BANDS.map((band) => (
             <p key={`${band.name}-label`}>
               {band.name}: {band.min.toFixed(band.min % 1 ? 1 : 0)}-{band.max.toFixed(band.max % 1 ? 1 : 0)}
@@ -377,21 +377,21 @@ export default function BmiCalculator({ tool }: ToolRendererProps) {
       </div>
 
       {idealWeight ? (
-        <div className="mt-4 rounded-xl border border-emerald-100 bg-emerald-50 p-4 space-y-1">
-          <p className="text-sm font-semibold text-emerald-800">Ideal weight guidance (BMI 18.5 to 24.9)</p>
-          <p className="text-sm text-emerald-900">
+        <div className="mt-4 rounded-xl border border-emerald-100 bg-emerald-50 p-4 space-y-1 dark:bg-emerald-950/40 dark:border-emerald-900">
+          <p className="text-sm font-semibold text-emerald-800 dark:text-emerald-300">Healthy weight for your height</p>
+          <p className="text-sm text-emerald-900 dark:text-emerald-300">
             {idealWeight.minKg.toFixed(1)} kg to {idealWeight.maxKg.toFixed(1)} kg
           </p>
-          <p className="text-sm text-emerald-900">
+          <p className="text-sm text-emerald-900 dark:text-emerald-300">
             {idealWeight.minLb.toFixed(1)} lb to {idealWeight.maxLb.toFixed(1)} lb
           </p>
           {idealWeight.deltaToMinKg > 0 && (
-            <p className="text-xs font-medium text-cyan-800 pt-1">
+            <p className="text-xs font-medium text-cyan-800 pt-1 dark:text-cyan-300">
               +{idealWeight.deltaToMinKg.toFixed(1)} kg ({(idealWeight.deltaToMinKg * 2.20462).toFixed(1)} lb) to reach healthy BMI 18.5.
             </p>
           )}
           {idealWeight.deltaAboveMaxKg > 0 && (
-            <p className="text-xs font-medium text-amber-800 pt-1">
+            <p className="text-xs font-medium text-amber-800 pt-1 dark:text-amber-200">
               -{idealWeight.deltaAboveMaxKg.toFixed(1)} kg ({(idealWeight.deltaAboveMaxKg * 2.20462).toFixed(1)} lb) to reach healthy BMI 24.9.
             </p>
           )}

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useCallback, useEffect, useRef } from 'react';
-import { Download, Sliders, Trash2, Eye, Paintbrush, Pipette, Image as ImageIcon, Sparkles } from 'lucide-react';
+import { Download, Trash2, Eye, Paintbrush, Pipette, Sparkles } from 'lucide-react';
 import { DropZone } from '@/components/tools/shared/DropZone';
 import { ActionBtn } from '@/components/tools/shared/ActionBtn';
 import { useToast } from '@/lib/hooks/useToast';
@@ -32,7 +32,7 @@ export default function ImageBackgroundRemover({ tool }: ToolRendererProps) {
 
   // Background replacement
   const [bgType, setBgType] = useState<'transparent' | 'color' | 'image' | 'blur'>('transparent');
-  const [replaceColor, setReplaceColor] = useState<string>('#4f46e5');
+  const [replaceColor, setReplaceColor] = useState<string>('#147a5c');
   const [customBgSrc, setCustomBgSrc] = useState<string>('');
   const [customBgFile, setCustomBgFile] = useState<File | null>(null);
   const [outputFormat, setOutputFormat] = useState<string>('image/png');
@@ -88,7 +88,7 @@ export default function ImageBackgroundRemover({ tool }: ToolRendererProps) {
     setPreviewSrc('');
     setCustomBgSrc('');
     setCustomBgFile(null);
-    info('Workspace cleared.');
+    info('Cleared.');
   };
 
   const handleImageLoad = (e: React.SyntheticEvent<HTMLImageElement>) => {
@@ -302,18 +302,16 @@ export default function ImageBackgroundRemover({ tool }: ToolRendererProps) {
     <div className="space-y-6 pb-20 md:pb-0">
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Settings side panel */}
-        <div className="lg:col-span-5 space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-            <h3 className="text-sm font-bold uppercase tracking-wider text-slate-700">
-              Remover Designer
-            </h3>
+        <div className={imageSrc ? 'min-w-0 space-y-5 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 lg:col-span-5 dark:border-slate-800 dark:bg-slate-900' : 'min-w-0 lg:col-span-12'}>
+          <div className={imageSrc ? 'flex items-center justify-between' : 'hidden'}>
+            <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">Options</h3>
             {imageSrc && (
               <button
                 type="button"
                 onClick={handleClearImage}
-                className="text-xs font-bold text-rose-600 hover:underline flex items-center gap-1"
+                className="text-xs font-bold text-rose-600 hover:underline flex items-center gap-1 dark:text-rose-400"
               >
-                <Trash2 className="h-3.5 w-3.5" /> Clear Image
+                <Trash2 className="h-3.5 w-3.5" /> Start over
               </button>
             )}
           </div>
@@ -322,8 +320,7 @@ export default function ImageBackgroundRemover({ tool }: ToolRendererProps) {
             <DropZone
               accept="image/*"
               onFilesSelected={handleFilesSelected}
-              label="Upload image to remove background"
-              sublabel="Supports JPG, JPEG, PNG, and WEBP files (best under 25 MB)"
+              sublabel="JPG, PNG or WebP"
             />
           ) : (
             <div className="space-y-4">
@@ -334,19 +331,19 @@ export default function ImageBackgroundRemover({ tool }: ToolRendererProps) {
                   onClick={() => setEyedropperActive(!eyedropperActive)}
                   className={`flex-1 flex items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-bold transition-all ${
                     eyedropperActive
-                      ? 'border-indigo-600 bg-indigo-50 text-indigo-700 ring-2 ring-indigo-100'
-                      : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                      ? 'border-indigo-600 bg-indigo-50 text-indigo-700 ring-2 ring-indigo-100 dark:bg-indigo-950/40 dark:text-indigo-300'
+                      : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400 dark:hover:bg-slate-800'
                   }`}
                 >
                   <Pipette className="h-4 w-4" />
-                  {eyedropperActive ? 'Click Image to Pick' : 'Pick Color Eyedropper'}
+                  {eyedropperActive ? 'Click Image to Pick' : 'Pick the colour from the photo'}
                 </button>
               </div>
 
               {/* Color details */}
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="tv-label" htmlFor="chroma-color-picker">Target Color</label>
+                  <label className="tv-label" htmlFor="chroma-color-picker">Colour to remove</label>
                   <input
                     id="chroma-color-picker"
                     type="color"
@@ -356,7 +353,7 @@ export default function ImageBackgroundRemover({ tool }: ToolRendererProps) {
                   />
                 </div>
                 <div>
-                  <label className="tv-label" htmlFor="chroma-hex-input">Color Hex</label>
+                  <label className="tv-label" htmlFor="chroma-hex-input">Colour code</label>
                   <input
                     id="chroma-hex-input"
                     type="text"
@@ -370,8 +367,8 @@ export default function ImageBackgroundRemover({ tool }: ToolRendererProps) {
               {/* Similarity and feather parameters sliders */}
               <div className="space-y-3 pt-2">
                 <div>
-                  <div className="flex justify-between text-xs font-bold text-slate-600">
-                    <label htmlFor="similarity-slider">Color Similarity Threshold</label>
+                  <div className="flex justify-between text-xs font-bold text-slate-600 dark:text-slate-400">
+                    <label htmlFor="similarity-slider">How much to remove</label>
                     <span className="font-mono">{similarity}%</span>
                   </div>
                   <input
@@ -381,13 +378,13 @@ export default function ImageBackgroundRemover({ tool }: ToolRendererProps) {
                     max="90"
                     value={similarity}
                     onChange={(e) => setSimilarity(Number(e.target.value))}
-                    className="w-full h-1.5 bg-slate-100 rounded-lg appearance-none cursor-pointer mt-1 accent-indigo-600"
+                    className="w-full h-1.5 bg-slate-100 rounded-lg appearance-none cursor-pointer mt-1 accent-indigo-600 dark:bg-slate-800"
                   />
                 </div>
 
                 <div>
-                  <div className="flex justify-between text-xs font-bold text-slate-600">
-                    <label htmlFor="feather-slider">Edge Feather Refinement</label>
+                  <div className="flex justify-between text-xs font-bold text-slate-600 dark:text-slate-400">
+                    <label htmlFor="feather-slider">Soften edges</label>
                     <span className="font-mono">{feather}px</span>
                   </div>
                   <input
@@ -397,17 +394,17 @@ export default function ImageBackgroundRemover({ tool }: ToolRendererProps) {
                     max="8"
                     value={feather}
                     onChange={(e) => setFeather(Number(e.target.value))}
-                    className="w-full h-1.5 bg-slate-100 rounded-lg appearance-none cursor-pointer mt-1 accent-indigo-600"
+                    className="w-full h-1.5 bg-slate-100 rounded-lg appearance-none cursor-pointer mt-1 accent-indigo-600 dark:bg-slate-800"
                   />
                 </div>
               </div>
 
               {/* Background replacement options */}
-              <div className="border-t border-slate-100 pt-4 space-y-4">
+              <div className="border-t border-slate-100 pt-4 space-y-4 dark:border-slate-800">
                 <div className="flex items-center gap-2">
                   <Sparkles className="h-4 w-4 text-slate-400" />
-                  <span className="text-xs font-black uppercase tracking-wider text-slate-500">
-                    Background Replacement
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    New background
                   </span>
                 </div>
 
@@ -425,8 +422,8 @@ export default function ImageBackgroundRemover({ tool }: ToolRendererProps) {
                       onClick={() => setBgType(type as any)}
                       className={`rounded-xl border py-2 text-center text-xs font-bold transition-all ${
                         bgType === type
-                          ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
-                          : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                          ? 'border-indigo-600 bg-indigo-50 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300'
+                          : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400 dark:hover:bg-slate-800'
                       }`}
                     >
                       {label}
@@ -437,7 +434,7 @@ export default function ImageBackgroundRemover({ tool }: ToolRendererProps) {
                 {/* Color replacement specific controls */}
                 {bgType === 'color' && (
                   <div>
-                    <label className="tv-label" htmlFor="bg-replace-color-picker">Replacement Color</label>
+                    <label className="tv-label" htmlFor="bg-replace-color-picker">Colour</label>
                     <div className="flex gap-2 mt-1">
                       <input
                         id="bg-replace-color-picker"
@@ -460,26 +457,25 @@ export default function ImageBackgroundRemover({ tool }: ToolRendererProps) {
                 {/* Image replacement specific controls */}
                 {bgType === 'image' && (
                   <div className="space-y-2">
-                    <label className="tv-label">Replacement Image File</label>
+                    <label className="tv-label">Picture</label>
                     {!customBgSrc ? (
                       <DropZone
                         accept="image/*"
                         onFilesSelected={handleCustomBgSelected}
-                        label="Upload BG Image"
-                        sublabel="Fit size coordinates automatically"
+                        label="Background picture"
                       />
                     ) : (
-                      <div className="flex items-center justify-between border border-slate-200 p-2 rounded-xl bg-slate-50 text-xs">
+                      <div className="flex items-center justify-between border border-slate-200 p-2 rounded-xl bg-slate-50 text-xs dark:border-slate-800 dark:bg-slate-950/40">
                         <div className="flex items-center gap-2">
                           <img src={customBgSrc} className="h-8 w-8 object-cover rounded" alt="" />
-                          <span className="truncate max-w-[150px] font-medium text-slate-700">
+                          <span className="truncate max-w-[150px] font-medium text-slate-700 dark:text-slate-300">
                             {customBgFile?.name}
                           </span>
                         </div>
                         <button
                           type="button"
                           onClick={() => setCustomBgSrc('')}
-                          className="text-[10px] font-bold text-rose-600 hover:underline"
+                          className="text-[10px] font-bold text-rose-600 hover:underline dark:text-rose-400"
                         >
                           Change BG
                         </button>
@@ -489,26 +485,26 @@ export default function ImageBackgroundRemover({ tool }: ToolRendererProps) {
                 )}
               </div>
 
-              {/* Export Format Preference */}
-              <div className="border-t border-slate-100 pt-3 space-y-2">
-                <label htmlFor="remover-format-select" className="text-[10px] font-black uppercase tracking-wider text-slate-400 block">
-                  Export Format
+              {/* Save as Preference */}
+              <div className="border-t border-slate-100 pt-3 space-y-2 dark:border-slate-800">
+                <label htmlFor="remover-format-select" className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                  Save as
                 </label>
                 <select
                   id="remover-format-select"
                   value={outputFormat}
                   onChange={(e) => setOutputFormat(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700"
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
                 >
-                  <option value="image/png">PNG (Preserves Transparency)</option>
-                  <option value="image/webp">WEBP (Lossless Transparency)</option>
-                  <option value="image/jpeg">JPEG (Solid Background)</option>
+                  <option value="image/png">PNG (see-through)</option>
+                  <option value="image/webp">WebP</option>
+                  <option value="image/jpeg">JPG (no transparency)</option>
                 </select>
               </div>
 
 
               {/* Action trigger button */}
-              <div className="border-t border-slate-100 pt-4">
+              <div className="border-t border-slate-100 pt-4 dark:border-slate-800">
                 <StickyActionBar>
                   <ActionBtn
                     onClick={handleExportRemover}
@@ -525,11 +521,11 @@ export default function ImageBackgroundRemover({ tool }: ToolRendererProps) {
         </div>
 
         {/* Live Canvas Preview Panel */}
-        <div className="lg:col-span-7 flex flex-col gap-4">
+        <div className={imageSrc ? 'order-first min-w-0 lg:order-none lg:col-span-7 flex flex-col gap-4' : 'hidden'}>
           {imageSrc && (
-            <div className="bg-slate-100 p-2.5 rounded-2xl flex items-center justify-between text-xs font-bold text-slate-600">
+            <div className="bg-slate-100 p-2.5 rounded-2xl flex items-center justify-between text-xs font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-400">
               <span className="px-2">
-                {eyedropperActive ? '🟢 Click coordinates on image to pick color' : 'Interactive Cutout Preview'}
+                {eyedropperActive ? 'Tap the colour you want to remove' : 'Preview'}
               </span>
               <button
                 type="button"
@@ -537,7 +533,7 @@ export default function ImageBackgroundRemover({ tool }: ToolRendererProps) {
                 className={`flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition ${
                   isComparing
                     ? 'bg-indigo-600 text-white shadow'
-                    : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50'
+                    : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 dark:bg-slate-900 dark:text-slate-300 dark:border-slate-800 dark:hover:bg-slate-800'
                 }`}
               >
                 <Eye className="h-3.5 w-3.5" />
@@ -546,7 +542,7 @@ export default function ImageBackgroundRemover({ tool }: ToolRendererProps) {
             </div>
           )}
 
-          <div className="flex-1 flex items-center justify-center rounded-2xl border border-slate-200 bg-slate-50/50 p-6 min-h-[350px]">
+          <div className="flex-1 flex items-center justify-center rounded-2xl border border-slate-200 bg-slate-50/50 p-6 min-h-[350px] dark:border-slate-800 dark:bg-slate-950/40">
             {!imageSrc ? (
               <div className="text-center text-slate-400 max-w-xs">
                 <Paintbrush className="h-10 w-10 text-slate-300 mx-auto mb-2" />
@@ -555,7 +551,7 @@ export default function ImageBackgroundRemover({ tool }: ToolRendererProps) {
             ) : isComparing ? (
               // Before/After comparison sliding curtain
               <div
-                className="relative select-none max-h-[350px] w-full max-w-md overflow-hidden rounded-xl shadow border border-slate-200 cursor-ew-resize bg-white"
+                className="relative select-none max-h-[350px] w-full max-w-md overflow-hidden rounded-xl shadow border border-slate-200 cursor-ew-resize bg-white dark:border-slate-800 dark:bg-slate-900"
                 onMouseMove={handleSliderMove}
                 onTouchMove={handleSliderMove}
               >
@@ -583,7 +579,7 @@ export default function ImageBackgroundRemover({ tool }: ToolRendererProps) {
                   style={{ left: `${compareRatio}%` }}
                   className="absolute top-0 bottom-0 w-1 bg-indigo-600 pointer-events-none"
                 >
-                  <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-8 w-8 rounded-full border-2 border-indigo-600 bg-white shadow flex items-center justify-center text-[10px] font-black text-indigo-600">
+                  <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-8 w-8 rounded-full border-2 border-indigo-600 bg-white shadow flex items-center justify-center text-[10px] font-bold text-indigo-600 dark:bg-slate-900 dark:text-indigo-400">
                     ↔
                   </div>
                 </div>
@@ -591,7 +587,7 @@ export default function ImageBackgroundRemover({ tool }: ToolRendererProps) {
             ) : (
               // Clickable preview with optional Eyedropper mode
               <div className="flex flex-col items-center gap-4 w-full">
-                <div className="relative border border-slate-200 bg-white p-2.5 rounded-xl shadow-sm overflow-hidden flex items-center justify-center min-h-[280px] w-full">
+                <div className="relative border border-slate-200 bg-white p-2.5 rounded-xl shadow-sm overflow-hidden flex items-center justify-center min-h-[280px] w-full dark:border-slate-800 dark:bg-slate-900">
                   <img
                     ref={displayImageRef}
                     src={eyedropperActive ? imageSrc : previewSrc || imageSrc}

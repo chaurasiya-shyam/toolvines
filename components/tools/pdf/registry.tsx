@@ -9,6 +9,7 @@ const PdfExtractor = dynamic(() => import('./PdfExtractor'));
 const PdfToolsEngine = dynamic(() => import('@/components/tools/pdf/PdfToolsEngine'));
 const WordToPdf = dynamic(() => import('./WordToPdf'));
 const PdfToWord = dynamic(() => import('./PdfToWord'));
+const PdfViewer = dynamic(() => import('@/components/tools/pdf/PdfViewer'));
 
 export const pdfToolRenderers: ToolRendererMap = {
   'pdf-merger': ({ tool }) => <PdfMerger tool={tool} />,
@@ -28,4 +29,5 @@ export const pdfToolRenderers: ToolRendererMap = {
   'pdf-signer': (props) => <PdfToolsEngine {...props} />,
   'word-to-pdf': (props) => <WordToPdf {...props} />,
   'pdf-to-word': (props) => <PdfToWord {...props} />,
+  'pdf-viewer': ({ tool }) => <PdfViewer tool={tool} />,
 };

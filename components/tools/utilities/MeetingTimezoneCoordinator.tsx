@@ -2,9 +2,9 @@
 
 /* eslint-disable react-hooks/set-state-in-effect */
 
+import { dayString } from '@/lib/today';
 import { useEffect, useMemo, useState } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
-import { StatusBadge } from '@/components/tools/shared/StatusBadge';
 
 interface TeamMember {
   id: string;
@@ -201,12 +201,12 @@ function getHourStatus(hour: number): 'work' | 'awake' | 'sleep' {
 
 function getStatusColorClass(status: 'work' | 'awake' | 'sleep', isSelected: boolean) {
   if (status === 'work') {
-    return isSelected ? 'bg-emerald-500 text-white font-bold' : 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200';
+    return isSelected ? 'bg-emerald-500 text-white font-bold' : 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200 dark:text-emerald-300 dark:bg-emerald-950/40';
   }
   if (status === 'awake') {
-    return isSelected ? 'bg-amber-500 text-white font-bold' : 'bg-amber-100 text-amber-800 hover:bg-amber-200';
+    return isSelected ? 'bg-amber-500 text-white font-bold' : 'bg-amber-100 text-amber-800 hover:bg-amber-200 dark:text-amber-200 dark:bg-amber-950/40';
   }
-  return isSelected ? 'bg-rose-500 text-white font-bold' : 'bg-rose-100 text-rose-800 hover:bg-rose-200';
+  return isSelected ? 'bg-rose-500 text-white font-bold' : 'bg-rose-100 text-rose-800 hover:bg-rose-200 dark:bg-rose-950/40 dark:text-rose-300';
 }
 
 function getNextId(): string {
@@ -216,7 +216,7 @@ function getNextId(): string {
 export default function MeetingTimezoneCoordinator() {
   const [baseTz, setBaseTz] = useState('America/New_York');
   const [selectedHour, setSelectedHour] = useState(14); // Default to 2 PM
-  const [selectedDate, setSelectedDate] = useState<string>(() => new Date().toISOString().split('T')[0]);
+  const [selectedDate, setSelectedDate] = useState<string>(() => dayString());
   const [members, setMembers] = useState<TeamMember[]>(DEFAULT_MEMBERS);
   const [newMemberName, setNewMemberName] = useState('');
   const [newMemberTz, setNewMemberTz] = useState('Europe/London');
@@ -334,7 +334,7 @@ export default function MeetingTimezoneCoordinator() {
   // Build the copy text summary of the proposed meeting
   const copyText = useMemo(() => {
     const baseDetails = getTargetTimeForBaseHour(baseTz, baseTz, selectedHour, selectedDate);
-    let summary = `📅 Proposed Meeting Schedule\n---------------------------------\n`;
+    let summary = `Proposed Meeting Schedule\n---------------------------------\n`;
     summary += `Organizer Zone (${baseTz}):\n  ${baseDetails.label} (${baseDetails.dateLabel})\n\n`;
     summary += `Participant Times:\n`;
     
@@ -385,10 +385,10 @@ export default function MeetingTimezoneCoordinator() {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-slate-200 bg-white p-5">
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
         
         {/* Top Coordinator Config */}
-        <div className="grid gap-4 sm:grid-cols-3 border-b border-slate-100 pb-5">
+        <div className="grid gap-4 sm:grid-cols-3 border-b border-slate-100 pb-5 dark:border-slate-800">
           <div>
             <label className="tv-label" htmlFor="meeting-base-tz">Your Base Timezone</label>
             <select
@@ -417,7 +417,7 @@ export default function MeetingTimezoneCoordinator() {
           <div className="flex flex-col justify-end">
             <div className="flex items-center justify-between mb-1">
               <label className="tv-label mb-0" htmlFor="meeting-time-slider">
-                Meeting Time: <span className="font-mono text-indigo-600 font-bold">
+                Meeting Time: <span className="font-mono text-indigo-600 font-bold dark:text-indigo-400">
                   {selectedHour === 0 ? '12:00 AM' : selectedHour === 12 ? '12:00 PM' : selectedHour > 12 ? `${selectedHour - 12}:00 PM` : `${selectedHour}:00 AM`}
                 </span>
               </label>
@@ -442,15 +442,15 @@ export default function MeetingTimezoneCoordinator() {
         </div>
 
         {/* Add Team Member Section */}
-        <div className="my-5 rounded-xl border border-slate-100 bg-slate-50 p-4">
-          <p className="mb-2 text-xs font-semibold text-slate-700">Add Team Member / Location</p>
+        <div className="my-5 rounded-xl border border-slate-100 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/40">
+          <p className="mb-2 text-xs font-semibold text-slate-700 dark:text-slate-300">Add Team Member / Location</p>
           <div className="flex flex-wrap gap-2">
             <input aria-label="Team member name"
               type="text"
               placeholder="Member Name (e.g. London Office)"
               value={newMemberName}
               onChange={(e) => setNewMemberName(e.target.value)}
-              className="tv-input max-w-xs bg-white"
+              className="tv-input max-w-xs bg-white dark:bg-slate-900"
             />
             <div className="relative flex-1 min-w-[200px]">
               <input aria-label="Search time zones"
@@ -481,7 +481,7 @@ export default function MeetingTimezoneCoordinator() {
                     setActiveIndex(-1);
                   }
                 }}
-                className="tv-input bg-white"
+                className="tv-input bg-white dark:bg-slate-900"
                 role="combobox"
                 aria-expanded={showAddMenu && filteredTimezones.length > 0}
                 aria-autocomplete="list"
@@ -493,7 +493,7 @@ export default function MeetingTimezoneCoordinator() {
                   id="timezone-listbox"
                   role="listbox"
                   aria-label="Timezone suggestions"
-                  className="absolute left-0 right-0 z-20 mt-1 max-h-40 overflow-y-auto rounded-lg border border-slate-200 bg-white shadow-lg"
+                  className="absolute left-0 right-0 z-20 mt-1 max-h-40 overflow-y-auto rounded-lg border border-slate-200 bg-white shadow-lg dark:border-slate-800 dark:bg-slate-900"
                 >
                   {filteredTimezones.map((tz, index) => (
                     <button
@@ -505,8 +505,8 @@ export default function MeetingTimezoneCoordinator() {
                       onClick={() => handleAddMember(tz)}
                       className={`w-full px-3 py-2 text-left text-xs transition-colors focus:bg-indigo-50 focus:text-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 ${
                         index === activeIndex
-                          ? 'bg-indigo-50 text-indigo-600 ring-2 ring-indigo-500'
-                          : 'hover:bg-indigo-50 hover:text-indigo-600'
+                          ? 'bg-indigo-50 text-indigo-600 ring-2 ring-indigo-500 dark:bg-indigo-950/40 dark:text-indigo-400'
+                          : 'hover:bg-indigo-50 hover:text-indigo-600 dark:hover:bg-indigo-950/40 dark:hover:text-indigo-400'
                       }`}
                     >
                       {tz}
@@ -523,13 +523,13 @@ export default function MeetingTimezoneCoordinator() {
           <div className="min-w-[760px] space-y-4">
             
             {/* Header Timeline */}
-            <div className="flex items-center gap-3 border-b border-slate-100 pb-2 text-[10px] font-bold text-slate-400 font-mono">
+            <div className="flex items-center gap-3 border-b border-slate-100 pb-2 text-[10px] font-bold text-slate-400 font-mono dark:border-slate-800">
               <div className="w-48 text-left">TEAM MEMBER / LOCATION</div>
               <div className="flex-1 grid grid-cols-24 gap-0.5 text-center">
                 {Array.from({ length: 24 }).map((_, i) => (
                   <span
                     key={i}
-                    className={`py-0.5 rounded ${i === selectedHour ? 'bg-indigo-100 text-indigo-700 font-black' : ''}`}
+                    className={`py-0.5 rounded ${i === selectedHour ? 'bg-indigo-100 text-indigo-700 font-bold dark:text-indigo-300 dark:bg-indigo-950/40' : ''}`}
                   >
                     {String(i).padStart(2, '0')}
                   </span>
@@ -552,7 +552,7 @@ export default function MeetingTimezoneCoordinator() {
                     {/* Member Details */}
                     <div className="w-48 flex items-center justify-between pr-2">
                       <div className="truncate">
-                        <p className="text-xs font-semibold text-slate-700 truncate" title={member.name}>
+                        <p className="text-xs font-semibold text-slate-700 truncate dark:text-slate-300" title={member.name}>
                           {member.flag} {member.name}
                         </p>
                         <p className="text-[10px] text-slate-400 truncate" title={member.tz}>
@@ -590,7 +590,7 @@ export default function MeetingTimezoneCoordinator() {
 
                     {/* Exact Proposed local meeting time */}
                     <div className="w-32 text-right font-mono">
-                      <span className="text-xs font-bold text-slate-700 block">
+                      <span className="text-xs font-bold text-slate-700 block dark:text-slate-300">
                         {currentMeeting.label}
                       </span>
                       <span className="text-[9px] text-slate-400 block truncate">
@@ -608,9 +608,9 @@ export default function MeetingTimezoneCoordinator() {
 
         {/* Copy/Export meeting props */}
         {members.length > 0 && (
-          <div className="mt-5 border-t border-slate-100 pt-4 space-y-4">
+          <div className="mt-5 border-t border-slate-100 pt-4 space-y-4 dark:border-slate-800">
             <div className="flex justify-between items-center flex-wrap gap-2">
-              <span className="text-xs text-slate-500">
+              <span className="text-xs text-slate-500 dark:text-slate-400">
                 Select any time slot directly in the matrix to compare offsets.
               </span>
               <div className="flex gap-2 flex-wrap">
@@ -640,17 +640,17 @@ export default function MeetingTimezoneCoordinator() {
                     a.href = url; a.download = 'meeting.ics'; a.click();
                     URL.revokeObjectURL(url);
                   }}
-                  className="rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 transition-colors"
+                  className="rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 transition-colors dark:border-indigo-800 dark:bg-indigo-950/40 dark:text-indigo-300 dark:hover:bg-indigo-950/60"
                 >
-                  📅 Export .ics
+                  Export .ics
                 </button>
                 <CopyBtn value={copyText} />
               </div>
             </div>
 
             {goldenHours.length > 0 && (
-              <div className="rounded-xl border border-emerald-100 bg-emerald-50 p-4 text-xs text-emerald-800">
-                🎉 <strong>Recommended Overlap Hours (Your Zone):</strong>{' '}
+              <div className="rounded-xl border border-emerald-100 bg-emerald-50 p-4 text-xs text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-900">
+                <strong>Recommended Overlap Hours (Your Zone):</strong>{' '}
                 {goldenHours.map((h) => {
                   return h === 0 ? '12:00 AM' : h === 12 ? '12:00 PM' : h > 12 ? `${h - 12}:00 PM` : `${h}:00 AM`;
                 }).join(', ')} — Best compatibility for all {members.length} participants.
@@ -663,26 +663,26 @@ export default function MeetingTimezoneCoordinator() {
 
       {/* Legend & Guide */}
       <div className="grid gap-3 sm:grid-cols-2">
-        <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-          <h4 className="text-xs font-bold text-slate-700 mb-2">Color Guide</h4>
+        <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/40">
+          <h4 className="text-xs font-bold text-slate-700 mb-2 dark:text-slate-300">Color Guide</h4>
           <div className="space-y-2 text-xs">
             <div className="flex items-center gap-2">
-              <span className="inline-block h-3.5 w-7 rounded bg-emerald-100 border border-emerald-200" />
-              <span className="text-slate-600"><strong>Work Hours</strong> (8 AM – 5 PM local)</span>
+              <span className="inline-block h-3.5 w-7 rounded bg-emerald-100 border border-emerald-200 dark:border-emerald-900 dark:bg-emerald-950/40" />
+              <span className="text-slate-600 dark:text-slate-400"><strong>Work Hours</strong> (8 AM – 5 PM local)</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="inline-block h-3.5 w-7 rounded bg-amber-100 border border-amber-200" />
-              <span className="text-slate-600"><strong>Personal/Awake</strong> (6 AM – 8 AM, 5 PM – 10 PM)</span>
+              <span className="inline-block h-3.5 w-7 rounded bg-amber-100 border border-amber-200 dark:border-amber-900 dark:bg-amber-950/40" />
+              <span className="text-slate-600 dark:text-slate-400"><strong>Personal/Awake</strong> (6 AM – 8 AM, 5 PM – 10 PM)</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="inline-block h-3.5 w-7 rounded bg-rose-100 border border-rose-200" />
-              <span className="text-slate-600"><strong>Sleep Time</strong> (10 PM – 6 AM local)</span>
+              <span className="inline-block h-3.5 w-7 rounded bg-rose-100 border border-rose-200 dark:border-rose-900 dark:bg-rose-950/40" />
+              <span className="text-slate-600 dark:text-slate-400"><strong>Sleep Time</strong> (10 PM – 6 AM local)</span>
             </div>
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-500 flex flex-col justify-center">
-          <p className="font-semibold text-slate-600 mb-1">How it works:</p>
+        <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-500 flex flex-col justify-center dark:border-slate-800 dark:bg-slate-950/40 dark:text-slate-400">
+          <p className="font-semibold text-slate-600 mb-1 dark:text-slate-400">How it works:</p>
           <ul className="list-disc pl-4 space-y-1">
             <li>Choose your baseline timezone and drag the slider to your desired meeting hour.</li>
             <li>Look vertically down the highlighted column to see your team members&apos; status.</li>

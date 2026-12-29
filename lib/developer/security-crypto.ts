@@ -469,6 +469,40 @@ export interface JwtVerificationReport {
   error?: string;
 }
 
+async function verifyWithPublicKey(
+  alg: string,
+  keyText: string,
+  kid: unknown,
+  signingInput: string,
+  signature: Uint8Array,
+): Promise<boolean> {
+  const hash = `SHA-${alg.slice(2)}`;
+  const curve = { ES256: 'P-256', ES384: 'P-384', ES512: 'P-521' }[alg];
+  const algorithm = curve
+    ? { name: 'ECDSA', namedCurve: curve }
+    : { name: alg.startsWith('PS') ? 'RSA-PSS' : 'RSASSA-PKCS1-v1_5', hash };
+  const { subtle } = globalThis.crypto;
+  let key: CryptoKey;
+  const text = keyText.trim();
+  if (text.startsWith('{')) {
+    const parsed = JSON.parse(text) as JsonWebKey & { keys?: (JsonWebKey & { kid?: string })[] };
+    const found = parsed.keys ? (parsed.keys.find((k) => k.kid === kid) ?? parsed.keys[0]) : parsed;
+    // Only the public parts, without usage hints that would make the browser refuse the key.
+    const { kty, n, e, crv, x, y } = found;
+    key = await subtle.importKey('jwk', JSON.parse(JSON.stringify({ kty, n, e, crv, x, y })), algorithm, false, ['verify']);
+  } else {
+    if (!text.includes('BEGIN PUBLIC KEY')) throw new Error('Not a public key');
+    const der = base64ToBytes(text.replace(/-----[^-]+-----/g, '').replace(/\s+/g, ''));
+    key = await subtle.importKey('spki', new Uint8Array(der), algorithm, false, ['verify']);
+  }
+  const how = curve
+    ? { name: 'ECDSA', hash }
+    : alg.startsWith('PS')
+      ? { name: 'RSA-PSS', saltLength: Number(alg.slice(2)) / 8 }
+      : { name: 'RSASSA-PKCS1-v1_5' };
+  return subtle.verify(how, key, new Uint8Array(signature), textEncoder.encode(signingInput));
+}
+
 export async function decodeAndVerifyJwtAsync(
   token: string,
   secret: string
@@ -514,9 +548,22 @@ export async function decodeAndVerifyJwtAsync(
     };
 
     let signatureStatus: JwtVerificationReport['signatureStatus'] = 'unverified';
-    let signatureDetail = `Provide a shared secret to verify HMAC signatures (token alg: ${alg || 'unknown'}).`;
+    let signatureDetail = `Signature not checked yet. Enter the secret to check it (${alg || 'unknown algorithm'}).`;
 
-    if (hmacMap[alg] && secret !== '') {
+    if (/^(RS|PS|ES)(256|384|512)$/.test(alg)) {
+      signatureDetail = `This token is signed with a private key (${alg}). Paste the public key (PEM, JWK or JWKS) to check it.`;
+      if (secret.trim()) {
+        try {
+          const valid = await verifyWithPublicKey(alg, secret, header.kid, `${segments[0]}.${segments[1]}`, base64ToBytes(segments[2]));
+          signatureStatus = valid ? 'verified' : 'invalid';
+          signatureDetail = valid
+            ? `The signature is valid (${alg}).`
+            : 'The signature does not match this public key, or the token was changed.';
+        } catch {
+          signatureDetail = `This public key could not be read. Paste a PEM that starts with BEGIN PUBLIC KEY, or a JWK or JWKS, for ${alg}.`;
+        }
+      }
+    } else if (hmacMap[alg] && secret !== '') {
       const signingInput = `${segments[0]}.${segments[1]}`;
       const sigBytes = base64ToBytes(segments[2]);
       const key = await globalThis.crypto.subtle.importKey(
@@ -534,10 +581,10 @@ export async function decodeAndVerifyJwtAsync(
       );
       signatureStatus = valid ? 'verified' : 'invalid';
       signatureDetail = valid
-        ? `Cryptographically verified using Web Crypto ${alg}.`
-        : `${alg} HMAC signature mismatch — secret is wrong or token was tampered with.`;
+        ? `The signature is valid (${alg}).`
+        : 'The signature does not match. The secret is wrong or the token was changed.';
     } else if (alg && !hmacMap[alg]) {
-      signatureDetail = `Asymmetric / non-HMAC algorithm (${alg}) inspected — verify against public JWKS server-side.`;
+      signatureDetail = alg === 'NONE' ? 'This token is not signed. Never trust it.' : `Signatures made with ${alg} cannot be checked here.`;
     }
 
     return {

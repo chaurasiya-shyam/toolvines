@@ -144,7 +144,7 @@ export default function TemperatureConverter() {
   const copyValue = `${conversion.outputValue} ${UNIT_LABELS[toUnit]}`;
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5">
+    <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
       <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:items-end">
         <div>
           <label className="tv-label">From</label>
@@ -204,11 +204,11 @@ export default function TemperatureConverter() {
         <CopyBtn value={copyValue} disabled={!conversion.outputValue || Boolean(conversion.error)} />
       </div>
 
-      <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
+      <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700 dark:border-slate-800 dark:bg-slate-950/40 dark:text-slate-300">
         <p>
           <span className="font-semibold">Formula route:</span> Source unit to Kelvin to target unit.
         </p>
-        <p className="mt-1 text-xs text-slate-500">Supports Celsius, Fahrenheit, Kelvin, Rankine, and Reaumur with instant updates.</p>
+        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Supports Celsius, Fahrenheit, Kelvin, Rankine, and Reaumur with instant updates.</p>
       </div>
 
       {conversion.error ? (

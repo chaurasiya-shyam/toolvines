@@ -3,7 +3,7 @@
 
 import { md5Utf8 } from '@/lib/developer/md5';
 import { useState, useMemo } from 'react';
-import { Plus, Trash2, ArrowDown, Play, Copy, RefreshCcw, Sparkles } from 'lucide-react';
+import { Plus, Trash2, ArrowDown, Sparkles } from 'lucide-react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 
 type TransformType =
@@ -174,19 +174,19 @@ export default function ToolChainPipeline() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl border border-indigo-100 bg-linear-to-r from-indigo-50/50 to-violet-50/50 p-5 shadow-xs">
-        <h2 className="text-sm font-black text-slate-800 flex items-center gap-2">
-          <Sparkles className="h-4 w-4 text-indigo-650" />
+      <div className="rounded-2xl border border-indigo-100 bg-linear-to-r from-indigo-50/50 to-indigo-50/50 p-5 shadow-xs dark:border-indigo-900 dark:from-indigo-950/40 dark:to-indigo-950/40">
+        <h2 className="text-sm font-bold text-slate-800 flex items-center gap-2 dark:text-slate-200">
+          <Sparkles className="h-4 w-4 text-indigo-650 dark:text-indigo-400" />
           Multi-Step Transformer Pipeline
         </h2>
-        <p className="text-xs text-slate-500 mt-1">Chain operations together sequentially. The output of each step becomes the input to the next.</p>
+        <p className="text-xs text-slate-500 mt-1 dark:text-slate-400">Chain operations together sequentially. The output of each step becomes the input to the next.</p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
         {/* Left Workflow builder */}
         <div className="space-y-5">
           {/* Main Input */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-3">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-3 dark:border-slate-800 dark:bg-slate-900">
             <label className="tv-label">Initial Input Data</label>
             <textarea
               value={input}
@@ -209,20 +209,20 @@ export default function ToolChainPipeline() {
                       <ArrowDown className="h-5 w-5" />
                     </div>
                   )}
-                  <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm hover:border-indigo-200 transition-all flex flex-col sm:flex-row sm:items-center gap-4 justify-between">
+                  <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm hover:border-indigo-200 transition-all flex flex-col sm:flex-row sm:items-center gap-4 justify-between dark:border-slate-800 dark:bg-slate-900">
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
-                        <span className="h-5 w-5 rounded-full bg-indigo-100 text-indigo-700 text-[10px] font-black flex items-center justify-center">
+                        <span className="h-5 w-5 rounded-full bg-indigo-100 text-indigo-700 text-[10px] font-bold flex items-center justify-center dark:text-indigo-300 dark:bg-indigo-950/40">
                           {idx + 1}
                         </span>
-                        <h4 className="text-xs font-black text-slate-800">{opt?.label}</h4>
+                        <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200">{opt?.label}</h4>
                       </div>
                       <p className="text-[10px] text-slate-400">{opt?.desc}</p>
                     </div>
 
                     <div className="flex items-center gap-3 shrink-0">
                       {/* Step Output Preview */}
-                      <div className="text-[10px] bg-slate-50 border border-slate-100 p-2 rounded-xl max-w-[200px] truncate font-mono text-slate-600">
+                      <div className="text-[10px] bg-slate-50 border border-slate-100 p-2 rounded-xl max-w-[200px] truncate font-mono text-slate-600 dark:bg-slate-950/40 dark:border-slate-800 dark:text-slate-400">
                         {outputVal.startsWith('[ERROR') ? (
                           <span className="text-red-500 font-semibold">Error...</span>
                         ) : (
@@ -232,7 +232,7 @@ export default function ToolChainPipeline() {
                       <button
                         type="button"
                         onClick={() => removeStep(step.id)}
-                        className="tv-icon-btn hover:bg-rose-50 hover:text-rose-600"
+                        className="tv-icon-btn hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/60 dark:hover:text-rose-400"
                         title="Delete step"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -246,9 +246,9 @@ export default function ToolChainPipeline() {
 
           {/* Final Outcome */}
           {steps.length > 0 && (
-            <div className="rounded-2xl border border-indigo-200 bg-white p-5 space-y-3">
+            <div className="rounded-2xl border border-indigo-200 bg-white p-5 space-y-3 dark:border-indigo-800 dark:bg-slate-900">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">Final Pipeline Output</span>
+                <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest">Final Pipeline Output</span>
                 <CopyBtn value={finalOutput} />
               </div>
               <textarea
@@ -256,15 +256,15 @@ export default function ToolChainPipeline() {
                 readOnly
                 placeholder="Final output will appear here..."
                 rows={5}
-                className="tv-input bg-slate-50/50 font-mono text-xs focus:ring-0 cursor-text"
+                className="tv-input bg-slate-50/50 font-mono text-xs focus:ring-0 cursor-text dark:bg-slate-950/40"
               />
             </div>
           )}
         </div>
 
         {/* Right selector sidebar */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4 h-fit">
-          <h3 className="text-xs font-black text-slate-800 uppercase tracking-wider border-b border-slate-100 pb-3">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4 h-fit dark:border-slate-800 dark:bg-slate-900">
+          <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider border-b border-slate-100 pb-3 dark:text-slate-200 dark:border-slate-800">
             Add Pipeline Steps
           </h3>
           <div className="flex flex-col gap-2 max-h-[480px] overflow-y-auto pr-1">
@@ -274,18 +274,18 @@ export default function ToolChainPipeline() {
                 type="button"
                 onClick={() => addStep(opt.value)}
                 disabled={steps.length >= 5}
-                className="flex items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50/30 hover:border-indigo-300 hover:bg-indigo-50/20 p-2.5 text-left transition-all disabled:opacity-50"
+                className="flex items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50/30 hover:border-indigo-300 hover:bg-indigo-50/20 p-2.5 text-left transition-all disabled:opacity-50 dark:border-slate-800 dark:bg-slate-950/40 dark:hover:bg-indigo-950/40"
               >
                 <Plus className="h-4 w-4 text-indigo-500 shrink-0 mt-0.5" />
                 <div>
-                  <h4 className="text-xs font-bold text-slate-800 leading-none">{opt.label}</h4>
+                  <h4 className="text-xs font-bold text-slate-800 leading-none dark:text-slate-200">{opt.label}</h4>
                   <p className="text-[10px] text-slate-400 mt-1 leading-snug">{opt.desc}</p>
                 </div>
               </button>
             ))}
           </div>
           {steps.length >= 5 && (
-            <p className="text-[10px] text-amber-600 font-semibold text-center mt-2">Pipeline capped at maximum 5 steps.</p>
+            <p className="text-[10px] text-amber-600 font-semibold text-center mt-2 dark:text-amber-400">Pipeline capped at maximum 5 steps.</p>
           )}
         </div>
       </div>

@@ -149,30 +149,30 @@ export default function RetirementSwitchCalculator({ tool }: ToolRendererProps) 
   return (
     <div className="space-y-6">
       {/* Tabs */}
-      <div className="flex flex-wrap rounded-xl bg-slate-100 p-1">
+      <div className="flex flex-wrap rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
         <button
           onClick={() => setActiveTab('retirement-fire')}
           className={`flex-1 min-w-[120px] rounded-lg py-2.5 text-center text-xs font-bold transition-all ${
-            activeTab === 'retirement-fire' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+            activeTab === 'retirement-fire' ? 'bg-white text-indigo-700 shadow-sm dark:bg-slate-900 dark:text-indigo-300' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
           }`}
         >
-          🔮 Retirement & FIRE Goal
+          Retirement & FIRE Goal
         </button>
         <button
           onClick={() => setActiveTab('notice-buyout')}
           className={`flex-1 min-w-[120px] rounded-lg py-2.5 text-center text-xs font-bold transition-all ${
-            activeTab === 'notice-buyout' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+            activeTab === 'notice-buyout' ? 'bg-white text-indigo-700 shadow-sm dark:bg-slate-900 dark:text-indigo-300' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
           }`}
         >
-          💼 Notice Buyout & Job Switch
+          Notice Buyout & Job Switch
         </button>
         <button
           onClick={() => setActiveTab('esop-matrix')}
           className={`flex-1 min-w-[120px] rounded-lg py-2.5 text-center text-xs font-bold transition-all ${
-            activeTab === 'esop-matrix' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+            activeTab === 'esop-matrix' ? 'bg-white text-indigo-700 shadow-sm dark:bg-slate-900 dark:text-indigo-300' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
           }`}
         >
-          📈 ESOP Valuation & Vesting
+          ESOP Valuation & Vesting
         </button>
       </div>
 
@@ -180,8 +180,8 @@ export default function RetirementSwitchCalculator({ tool }: ToolRendererProps) 
       {activeTab === 'retirement-fire' && (
         <div className="grid gap-6 lg:grid-cols-12">
           {/* Inputs */}
-          <div className="lg:col-span-5 space-y-5 rounded-2xl border border-slate-200 bg-white p-5">
-            <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider">Configure Timeline & Assets</h3>
+          <div className="lg:col-span-5 space-y-5 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+            <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider dark:text-slate-200">Your plan</h3>
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <label className="tv-label" htmlFor="curr-age">Current Age</label>
@@ -206,9 +206,9 @@ export default function RetirementSwitchCalculator({ tool }: ToolRendererProps) 
             </div>
 
             <div>
-              <div className="flex justify-between text-xs font-semibold text-slate-600">
-                <span>Monthly Expenditure Needs (Present Value)</span>
-                <span className="text-indigo-600 font-bold">₹ {monthlyExpenses.toLocaleString('en-IN')}</span>
+              <div className="flex justify-between text-xs font-semibold text-slate-600 dark:text-slate-400">
+                <span>Monthly spending today</span>
+                <span className="text-indigo-600 font-bold dark:text-indigo-400">₹ {monthlyExpenses.toLocaleString('en-IN')}</span>
               </div>
               <input aria-label="Monthly Expenditure Needs (Present Value)"
                 type="range"
@@ -233,7 +233,7 @@ export default function RetirementSwitchCalculator({ tool }: ToolRendererProps) 
                 />
               </div>
               <div>
-                <label className="tv-label" htmlFor="pre-ret">Pre-Ret. Return</label>
+                <label className="tv-label" htmlFor="pre-ret">Return before retirement</label>
                 <input
                   id="pre-ret"
                   type="number" placeholder="0"
@@ -243,7 +243,7 @@ export default function RetirementSwitchCalculator({ tool }: ToolRendererProps) 
                 />
               </div>
               <div>
-                <label className="tv-label" htmlFor="post-ret">Post-Ret. Return</label>
+                <label className="tv-label" htmlFor="post-ret">Return after retirement</label>
                 <input
                   id="post-ret"
                   type="number" placeholder="0"
@@ -255,9 +255,9 @@ export default function RetirementSwitchCalculator({ tool }: ToolRendererProps) 
             </div>
 
             <div>
-              <div className="flex justify-between text-xs font-semibold text-slate-600">
+              <div className="flex justify-between text-xs font-semibold text-slate-600 dark:text-slate-400">
                 <span>Monthly NPS/PPF Contribution Target</span>
-                <span className="text-indigo-600 font-bold">₹ {npsMonthly.toLocaleString('en-IN')}</span>
+                <span className="text-indigo-600 font-bold dark:text-indigo-400">₹ {npsMonthly.toLocaleString('en-IN')}</span>
               </div>
               <input aria-label="Monthly NPS/PPF Contribution Target"
                 type="range"
@@ -274,45 +274,45 @@ export default function RetirementSwitchCalculator({ tool }: ToolRendererProps) 
           {/* Outputs */}
           <div className="lg:col-span-7 space-y-6">
             <div className="grid gap-4 sm:grid-cols-2">
-              <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-5 shadow-sm">
-                <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">Required Corpus at Retirement</span>
+              <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-indigo-50 p-5 shadow-sm dark:border-indigo-900 dark:from-indigo-950/40 dark:to-indigo-950/40">
+                <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest">Savings you need at retirement</span>
                 <div className="mt-1">
-                  <span className="text-3xl font-black text-indigo-700">₹ {retirementResults.requiredCorpus.toLocaleString('en-IN')}</span>
+                  <span className="text-3xl font-bold text-indigo-700 dark:text-indigo-300">₹ {retirementResults.requiredCorpus.toLocaleString('en-IN')}</span>
                 </div>
-                <div className="mt-3 text-[11px] text-slate-500">
+                <div className="mt-3 text-[11px] text-slate-500 dark:text-slate-400">
                   Accounts for {inflationRate}% inflation to life expectancy of {lifeExpectancy}.
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-violet-100 bg-gradient-to-br from-violet-50 to-fuchsia-50 p-5 shadow-sm">
-                <span className="text-[10px] font-black text-violet-500 uppercase tracking-widest">NPS Corpus Payout (Monthly)</span>
+              <div className="rounded-2xl border border-violet-100 bg-gradient-to-br from-indigo-50 to-fuchsia-50 p-5 shadow-sm dark:border-violet-900 dark:from-indigo-950/40 dark:to-fuchsia-950/40">
+                <span className="text-[10px] font-bold text-violet-500 uppercase tracking-widest">NPS Corpus Payout (Monthly)</span>
                 <div className="mt-1">
-                  <span className="text-3xl font-black text-violet-700">₹ {retirementResults.monthlyPension.toLocaleString('en-IN')}</span>
+                  <span className="text-3xl font-bold text-violet-700 dark:text-violet-300">₹ {retirementResults.monthlyPension.toLocaleString('en-IN')}</span>
                 </div>
-                <div className="mt-3 text-[11px] text-slate-500">
+                <div className="mt-3 text-[11px] text-slate-500 dark:text-slate-400">
                   From projected pension savings of ₹{retirementResults.projectedNpsCorpus.toLocaleString('en-IN')}
                 </div>
               </div>
             </div>
 
             {/* FIRE summary detail */}
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4">
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4 dark:border-slate-800 dark:bg-slate-900">
               <div className="flex justify-between items-center">
-                <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider">FIRE Goal Projections</h4>
+                <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider dark:text-slate-300">Retire early</h4>
                 <CopyBtn value={retirementCopyText} />
               </div>
-              <div className="space-y-3 text-xs leading-relaxed text-slate-600">
-                <div className="flex justify-between border-b border-slate-100 pb-2">
+              <div className="space-y-3 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                <div className="flex justify-between border-b border-slate-100 pb-2 dark:border-slate-800">
                   <span>Inflation-Adjusted Monthly Expense (at age {retireAge}):</span>
-                  <span className="font-bold text-slate-800">₹ {retirementResults.futureMonthlyExpense.toLocaleString('en-IN')}</span>
+                  <span className="font-bold text-slate-800 dark:text-slate-200">₹ {retirementResults.futureMonthlyExpense.toLocaleString('en-IN')}</span>
                 </div>
-                <div className="flex justify-between border-b border-slate-100 pb-2">
+                <div className="flex justify-between border-b border-slate-100 pb-2 dark:border-slate-800">
                   <span>Tax-free Lump Sum cashout ({100 - annuityPurchasePct}% NPS):</span>
-                  <span className="font-bold text-slate-800">₹ {retirementResults.lumpsumLump.toLocaleString('en-IN')}</span>
+                  <span className="font-bold text-slate-800 dark:text-slate-200">₹ {retirementResults.lumpsumLump.toLocaleString('en-IN')}</span>
                 </div>
-                <div className="flex justify-between border-b border-slate-100 pb-2">
+                <div className="flex justify-between border-b border-slate-100 pb-2 dark:border-slate-800">
                   <span>Required Annuity Lock-in Amount ({annuityPurchasePct}% NPS):</span>
-                  <span className="font-bold text-slate-800">₹ {retirementResults.annuityAmt.toLocaleString('en-IN')}</span>
+                  <span className="font-bold text-slate-800 dark:text-slate-200">₹ {retirementResults.annuityAmt.toLocaleString('en-IN')}</span>
                 </div>
               </div>
             </div>
@@ -324,8 +324,8 @@ export default function RetirementSwitchCalculator({ tool }: ToolRendererProps) 
       {activeTab === 'notice-buyout' && (
         <div className="grid gap-6 lg:grid-cols-12">
           {/* Inputs */}
-          <div className="lg:col-span-5 space-y-5 rounded-2xl border border-slate-200 bg-white p-5">
-            <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider">Switch parameters</h3>
+          <div className="lg:col-span-5 space-y-5 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+            <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider dark:text-slate-200">Your job change</h3>
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <label className="tv-label" htmlFor="notice-days">Total Notice Period (Days)</label>
@@ -385,41 +385,41 @@ export default function RetirementSwitchCalculator({ tool }: ToolRendererProps) 
             </div>
 
             <div className="flex items-center justify-between pt-2">
-              <label className="text-xs font-semibold text-slate-700" htmlFor="notice-tax-toggle">Apply tax to notice recovery?</label>
+              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300" htmlFor="notice-tax-toggle">Apply tax to notice recovery?</label>
               <input
                 id="notice-tax-toggle"
                 type="checkbox"
                 checked={isNoticeTaxable}
                 onChange={(e) => setIsNoticeTaxable(e.target.checked)}
-                className="rounded text-indigo-600 focus:ring-indigo-500 h-4 w-4"
+                className="rounded text-indigo-600 focus:ring-indigo-500 h-4 w-4 dark:text-indigo-400"
               />
             </div>
           </div>
 
           {/* Outputs */}
           <div className="lg:col-span-7 space-y-6">
-            <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-sm">
-              <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">Net Cash Benefit from Switch</span>
+            <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-indigo-50 p-6 shadow-sm dark:border-indigo-900 dark:from-indigo-950/40 dark:to-indigo-950/40">
+              <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest">What you gain by switching</span>
               <div className="mt-1 flex items-baseline gap-2">
-                <span className={`text-4xl font-black ${noticeResults.netBenefit >= 0 ? 'text-emerald-700' : 'text-red-700'}`}>
+                <span className={`text-4xl font-bold ${noticeResults.netBenefit >= 0 ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300'}`}>
                   ₹ {noticeResults.netBenefit.toLocaleString('en-IN')}
                 </span>
               </div>
 
-              <div className="mt-6 border-t border-indigo-150 pt-5 space-y-3 text-xs font-mono">
+              <div className="mt-6 border-t border-indigo-150 pt-5 space-y-3 text-xs font-mono dark:border-indigo-900">
                 <div className="flex justify-between">
-                  <span className="text-slate-500 font-sans">Buyout recovery cost owed (Old Co):</span>
-                  <span className="font-bold text-slate-800">₹ {noticeResults.rawBuyoutCost.toLocaleString('en-IN')}</span>
+                  <span className="text-slate-500 font-sans dark:text-slate-400">Buyout recovery cost owed (Old Co):</span>
+                  <span className="font-bold text-slate-800 dark:text-slate-200">₹ {noticeResults.rawBuyoutCost.toLocaleString('en-IN')}</span>
                 </div>
                 {isNoticeTaxable && (
                   <div className="flex justify-between">
-                    <span className="text-slate-500 font-sans">Estimated Income Tax on Recovery:</span>
-                    <span className="font-bold text-red-600">₹ {noticeResults.buyoutTax.toLocaleString('en-IN')}</span>
+                    <span className="text-slate-500 font-sans dark:text-slate-400">Estimated Income Tax on Recovery:</span>
+                    <span className="font-bold text-red-600 dark:text-red-400">₹ {noticeResults.buyoutTax.toLocaleString('en-IN')}</span>
                   </div>
                 )}
                 <div className="flex justify-between">
-                  <span className="text-slate-500 font-sans">Total Buyout Cost Burden:</span>
-                  <span className="font-bold text-slate-800">₹ {noticeResults.totalBuyoutCost.toLocaleString('en-IN')}</span>
+                  <span className="text-slate-500 font-sans dark:text-slate-400">Total Buyout Cost Burden:</span>
+                  <span className="font-bold text-slate-800 dark:text-slate-200">₹ {noticeResults.totalBuyoutCost.toLocaleString('en-IN')}</span>
                 </div>
               </div>
 
@@ -434,8 +434,8 @@ export default function RetirementSwitchCalculator({ tool }: ToolRendererProps) 
       {activeTab === 'esop-matrix' && (
         <div className="grid gap-6 lg:grid-cols-12">
           {/* Inputs */}
-          <div className="lg:col-span-5 space-y-5 rounded-2xl border border-slate-200 bg-white p-5">
-            <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider">ESOP Parameters</h3>
+          <div className="lg:col-span-5 space-y-5 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+            <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider dark:text-slate-200">Your ESOPs</h3>
             <div>
               <label className="tv-label" htmlFor="esop-gtd">Options / Shares Granted</label>
               <input
@@ -496,47 +496,47 @@ export default function RetirementSwitchCalculator({ tool }: ToolRendererProps) 
           {/* Outputs */}
           <div className="lg:col-span-7 space-y-6">
             <div className="grid gap-4 sm:grid-cols-2">
-              <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-5 shadow-sm">
-                <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">Net Intrinsic Paper Value</span>
+              <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-indigo-50 p-5 shadow-sm dark:border-indigo-900 dark:from-indigo-950/40 dark:to-indigo-950/40">
+                <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest">Net Intrinsic Paper Value</span>
                 <div className="mt-1">
-                  <span className="text-3xl font-black text-indigo-700">₹ {esopResults.netIntrinsicValue.toLocaleString('en-IN')}</span>
+                  <span className="text-3xl font-bold text-indigo-700 dark:text-indigo-300">₹ {esopResults.netIntrinsicValue.toLocaleString('en-IN')}</span>
                 </div>
-                <div className="mt-3 text-[11px] text-slate-500 font-medium">
+                <div className="mt-3 text-[11px] text-slate-500 font-medium dark:text-slate-400">
                   Total Equity worth: ₹{esopResults.totalPaperWealth.toLocaleString('en-IN')}
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-violet-100 bg-gradient-to-br from-violet-50 to-fuchsia-50 p-5 shadow-sm">
-                <span className="text-[10px] font-black text-violet-500 uppercase tracking-widest">Post-Tax Value (At Exercise)</span>
+              <div className="rounded-2xl border border-violet-100 bg-gradient-to-br from-indigo-50 to-fuchsia-50 p-5 shadow-sm dark:border-violet-900 dark:from-indigo-950/40 dark:to-fuchsia-950/40">
+                <span className="text-[10px] font-bold text-violet-500 uppercase tracking-widest">Post-Tax Value (At Exercise)</span>
                 <div className="mt-1">
-                  <span className="text-3xl font-black text-violet-700">₹ {esopResults.postTaxValue.toLocaleString('en-IN')}</span>
+                  <span className="text-3xl font-bold text-violet-700 dark:text-violet-300">₹ {esopResults.postTaxValue.toLocaleString('en-IN')}</span>
                 </div>
-                <div className="mt-3 text-[11px] text-slate-500 font-mono">
+                <div className="mt-3 text-[11px] text-slate-500 font-mono dark:text-slate-400">
                   Perk tax liability: ₹{esopResults.exerciseTax.toLocaleString('en-IN')}
                 </div>
               </div>
             </div>
 
             {/* Vesting Schedule */}
-            <div className="rounded-2xl border border-slate-200 bg-white p-5">
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
               <div className="flex justify-between items-center mb-3">
-                <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider">Vesting Matrix Schedule</h4>
+                <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider dark:text-slate-300">When your shares become yours</h4>
                 <CopyBtn value={esopCopyText} />
               </div>
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-150 text-slate-400 font-bold uppercase">
+                  <tr className="border-b border-slate-150 text-slate-400 font-bold uppercase dark:border-slate-800">
                     <th className="pb-2">Year</th>
                     <th className="pb-2 text-right">Shares Vested</th>
                     <th className="pb-2 text-right">Paper value</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-50 font-mono text-[11px] text-slate-655">
+                <tbody className="divide-y divide-slate-50 font-mono text-[11px] text-slate-655 dark:text-slate-400">
                   {esopResults.schedule.map((row) => (
                     <tr key={row.year}>
-                      <td className="py-2.5 font-sans text-slate-700">Year {row.year} ({row.pct.toFixed(0)}%)</td>
+                      <td className="py-2.5 font-sans text-slate-700 dark:text-slate-300">Year {row.year} ({row.pct.toFixed(0)}%)</td>
                       <td className="py-2.5 text-right font-semibold">{row.shares.toLocaleString('en-IN')} shares</td>
-                      <td className="py-2.5 text-right text-indigo-700">₹ {row.intrinsic.toLocaleString('en-IN')}</td>
+                      <td className="py-2.5 text-right text-indigo-700 dark:text-indigo-300">₹ {row.intrinsic.toLocaleString('en-IN')}</td>
                     </tr>
                   ))}
                 </tbody>

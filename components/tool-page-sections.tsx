@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ChevronDown, LockKeyhole, ShieldCheck, Sparkles, Star } from 'lucide-react';
+import { LockKeyhole, ShieldCheck } from 'lucide-react';
 import type { FaqItem, Tool, ToolHowToStep } from '@/lib/catalog';
 import { RecommendationTracker } from '@/components/tool/RecommendationTracker';
 import { getDataHandling, type DataHandlingKind } from '@/lib/catalog/data-handling';
@@ -16,7 +16,6 @@ function getCategoryTokenKey(catId: string): string {
     calculators: 'calc',
     'developer-tools': 'dev',
     'document-tools': 'doc',
-    'annotation-tools': 'annot',
     'finance-calculators': 'finance',
     'land-measurement-tools': 'land',
     'marketing-tools': 'marketing',
@@ -29,19 +28,21 @@ function getCategoryTokenKey(catId: string): string {
   return map[catId] ?? 'default';
 }
 
-const SLATE = 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
-const GREEN = 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400';
-const INDIGO = 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-400';
-const FREE = { label: '✓ Free, no sign-up', className: GREEN };
-
 /** Must match lib/catalog/data-handling.ts: only local tools may promise that nothing leaves the device. */
-const HERO_CHIPS: Record<DataHandlingKind, { label: string; className: string }[]> = {
-  local: [{ label: '🔒 100% Private (No Uploads)', className: SLATE }, FREE, { label: '⚡ Runs in your browser', className: INDIGO }],
-  network: [{ label: '🌐 Uses online data', className: SLATE }, FREE, { label: '⚡ Results in your browser', className: INDIGO }],
-  'optional-ai': [{ label: '🔒 Private unless you use AI', className: SLATE }, FREE, { label: '✨ Optional cloud AI', className: INDIGO }],
-  ai: [{ label: '🔒 Encrypted connection', className: SLATE }, FREE, { label: '✨ Cloud AI', className: INDIGO }],
+const TRUST_LINE: Record<DataHandlingKind, string> = {
+  local: 'Your files stay on your device',
+  network: 'Uses online data',
+  'optional-ai': 'Private unless you use AI',
+  ai: 'Your text is sent to our AI server',
 };
 
+function trustLine(tool: Tool, kind: DataHandlingKind): string {
+  const takesFiles = (tool.categoryId === 'image-tools' || tool.categoryId === 'pdf-tools') && !/generator|picker/.test(tool.id);
+  if (kind !== 'local' || takesFiles) return TRUST_LINE[kind];
+  return tool.categoryId === 'explainers' ? 'Nothing to upload' : 'What you enter stays on your device';
+}
+
+/** Kept short on purpose: the tool itself has to be visible without scrolling, on a phone too. */
 export function ToolHeroSection({
   tool,
   titleOverride,
@@ -51,51 +52,30 @@ export function ToolHeroSection({
   titleOverride?: string;
   descriptionOverride?: string;
 }) {
-  const displayTitle = titleOverride ?? tool.name;
-  const displayDescription = descriptionOverride ?? tool.description;
-  const catKey = getCategoryTokenKey(tool.categoryId);
+  const { kind, short } = getDataHandling(tool);
+  const TrustIcon = kind === 'local' || short ? LockKeyhole : ShieldCheck;
 
   return (
-    <section className="relative mt-4 overflow-hidden rounded-3xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-xl bg-white/80 dark:bg-slate-900/70 p-5 sm:p-6 shadow-md">
-      {/* Full Surface Ambient Gradient Fill */}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-indigo-500/5 via-purple-500/5 to-cyan-500/5 dark:from-indigo-500/15 dark:via-purple-500/10 dark:to-cyan-500/15" />
-
-      {/* Top-Right Soft Radial Ambient Light Spotlight */}
-      <div className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full bg-gradient-to-br from-indigo-500/20 via-purple-500/20 to-cyan-400/20 blur-3xl" />
-
-      {/* Category Accent Top Stripe */}
-      <div
-        className="relative z-10 h-[3px] w-full -mt-5 sm:-mt-6 mb-4 shrink-0 rounded-t-3xl"
-        style={{ background: `var(--cat-${catKey})` }}
-      />
-
-      <div className="relative z-10 flex flex-wrap items-start justify-between gap-3">
-        <div className="flex-1 min-w-[280px]">
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white sm:text-3xl flex items-center gap-2">
-            {displayTitle}
-            {tool.beta && (
-              <span className="inline-flex items-center rounded-md bg-amber-500/10 text-amber-800 dark:text-amber-400 border border-amber-500/20 px-2 py-0.5 text-xs font-bold uppercase tracking-wider">
-                Beta
-              </span>
-            )}
-          </h1>
-          <p className="mt-2 max-w-3xl text-sm text-slate-600 dark:text-slate-400 font-medium">{displayDescription}</p>
-
-          {/* Feature Chips */}
-          <div className="flex flex-wrap items-center gap-2 mt-3">
-            {HERO_CHIPS[getDataHandling(tool).kind].map(({ label, className }) => (
-              <span key={label} className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold ${className}`}>
-                {label}
-              </span>
-            ))}
-          </div>
-        </div>
-        <div className="shrink-0">
-          <BookmarkButton toolId={tool.id} />
-        </div>
+    <header data-tool-chrome data-category-token={getCategoryTokenKey(tool.categoryId)}>
+      <div className="flex items-start justify-between gap-3">
+        <h1 className="min-w-0 text-[22px] font-bold leading-7 tracking-[-0.02em] text-slate-900 dark:text-white sm:text-[28px] sm:leading-9">
+          {titleOverride ?? tool.name}
+          {tool.beta && (
+            <span className="ml-2 inline-flex items-center rounded-md border border-amber-500/20 bg-amber-500/10 px-2 py-0.5 align-middle text-xs font-semibold tracking-normal text-amber-800 dark:text-amber-400">
+              Beta
+            </span>
+          )}
+        </h1>
+        <BookmarkButton toolId={tool.id} />
       </div>
-
-    </section>
+      <p className="mt-1 line-clamp-2 max-w-4xl text-sm leading-5 text-slate-600 dark:text-slate-400 sm:text-[15px] sm:leading-6">
+        {descriptionOverride ?? tool.description}
+      </p>
+      <p className="mt-1.5 flex items-center gap-1.5 text-[13px] font-medium text-slate-600 dark:text-slate-400">
+        <TrustIcon aria-hidden className="h-3.5 w-3.5 shrink-0 text-indigo-700 dark:text-indigo-400" />
+        <span className="min-w-0">{short ?? trustLine(tool, kind)} · Free, no sign-up</span>
+      </p>
+    </header>
   );
 }
 
@@ -103,9 +83,8 @@ export function ToolFaqSection({ faqs }: { faqs: FaqItem[] }) {
   if (!faqs || faqs.length === 0) return null;
 
   return (
-    <section className="relative overflow-hidden mt-10 rounded-3xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-md bg-white/80 dark:bg-slate-900/70 p-6 sm:p-8 shadow-md">
-      <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-gradient-to-br from-indigo-500/10 via-purple-500/10 to-cyan-500/10 blur-2xl" />
-      <h2 className="relative z-10 text-2xl font-black tracking-tight text-slate-900 dark:text-white">Frequently Asked Questions</h2>
+    <section className="relative overflow-hidden mt-10 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8">
+      <h2 className="relative z-10 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Frequently Asked Questions</h2>
       <div className="relative z-10 mt-4 divide-y divide-slate-200/80 dark:divide-slate-800/80">
         {faqs.map((faq) => (
           <details key={faq.question} className="group py-4">
@@ -122,9 +101,8 @@ export function ToolFaqSection({ faqs }: { faqs: FaqItem[] }) {
 
 export function ToolIntroductionSection({ introduction }: { introduction: string }) {
   return (
-    <section className="relative overflow-hidden mt-10 rounded-3xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-md bg-white/80 dark:bg-slate-900/70 p-6 sm:p-8 shadow-md">
-      <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-gradient-to-br from-indigo-500/10 via-purple-500/10 to-cyan-500/10 blur-2xl" />
-      <h2 className="relative z-10 text-2xl font-black tracking-tight text-slate-900 dark:text-white">Overview</h2>
+    <section className="relative overflow-hidden mt-10 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8">
+      <h2 className="relative z-10 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Overview</h2>
       <p className="relative z-10 mt-4 text-sm leading-7 text-slate-600 dark:text-slate-300 sm:text-base whitespace-pre-line font-medium">{introduction}</p>
     </section>
   );
@@ -132,9 +110,8 @@ export function ToolIntroductionSection({ introduction }: { introduction: string
 
 export function ToolUseCasesSection({ useCases }: { useCases: string[] }) {
   return (
-    <section className="relative overflow-hidden mt-10 rounded-3xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-md bg-white/80 dark:bg-slate-900/70 p-6 sm:p-8 shadow-md">
-      <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-gradient-to-br from-cyan-500/10 via-emerald-500/10 to-indigo-500/10 blur-2xl" />
-      <h2 className="relative z-10 text-2xl font-black tracking-tight text-slate-900 dark:text-white">Common Use Cases</h2>
+    <section className="relative overflow-hidden mt-10 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8">
+      <h2 className="relative z-10 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Common Use Cases</h2>
       <ul className="relative z-10 mt-4 space-y-4">
         {useCases.map((useCase, index) => {
           const parts = useCase.split('**');
@@ -142,7 +119,7 @@ export function ToolUseCasesSection({ useCases }: { useCases: string[] }) {
             <li key={index} className="flex items-start gap-3 text-sm text-slate-600 dark:text-slate-300 sm:text-base font-medium">
               <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-emerald-500 dark:bg-emerald-400 shadow-xs" />
               <span>
-                {parts.map((part, i) => (i % 2 === 1 ? <strong key={i} className="font-extrabold text-slate-900 dark:text-white">{part}</strong> : part))}
+                {parts.map((part, i) => (i % 2 === 1 ? <strong key={i} className="font-semibold text-slate-900 dark:text-white">{part}</strong> : part))}
               </span>
             </li>
           );
@@ -158,9 +135,8 @@ export function ToolHowToSection({ toolName, howToSteps }: { toolName: string; h
   }
 
   return (
-    <section className="relative overflow-hidden mt-10 rounded-3xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-md bg-white/80 dark:bg-slate-900/70 p-6 sm:p-8 shadow-md">
-      <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-gradient-to-br from-amber-500/10 via-indigo-500/10 to-purple-500/10 blur-2xl" />
-      <h2 className="relative z-10 text-2xl font-black tracking-tight text-slate-900 dark:text-white">How To Use {toolName}</h2>
+    <section className="relative overflow-hidden mt-10 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8">
+      <h2 className="relative z-10 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">How To Use {toolName}</h2>
       <ol className="mt-4 space-y-3">
         {howToSteps.map((step, index) => (
           <li key={`${step.name}-${index}`} className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-4">

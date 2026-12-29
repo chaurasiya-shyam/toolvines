@@ -34,9 +34,6 @@ export const healthEducationGuides: ToolGuideMap = {
   "protein-intake-calculator": { how: "Your target is your body weight multiplied by a number of grams per kilogram that depends on your goal. The basic need for a healthy adult is 0.8 g per kg. People who lift weights usually aim for 1.6 to 2.2 g per kg.", faq: [
     ["How do I spread protein over the day?", "Split it across three or four meals of about 20 to 40 grams each. Two eggs give about 12 g, 100 g of cooked chicken about 30 g, and a cup of cooked dal about 15 to 18 g."],
     ["Is too much protein harmful?", "Up to about 2 g per kg is considered safe for healthy adults. Anyone with kidney disease should ask a doctor first."]] },
-  "life-timeline-simulator": { how: "The page takes your date of birth and daily habits and turns them into years. Eight hours of sleep a night is one third of a lifetime, and three hours of screen time a day adds up to about nine years over a 75-year life.", faq: [
-    ["Is this a prediction of how long I will live?", "No. It uses an average life length only to show how time adds up. It knows nothing about your health."],
-    ["What is it useful for?", "It makes small habits visible. Changing one hour a day is about 15 full days a year."]] },
   "gpa-calculator": { how: "Multiply each course's grade points by its credit hours, add the results, then divide by the total credits. An A (4.0) in a 3-credit course and a B (3.0) in a 4-credit course give (12 + 12) / 7 = 3.43.", faq: [
     ["Do courses with more credits matter more?", "Yes. A 4-credit course moves your GPA twice as much as a 2-credit course with the same grade."],
     ["Do pass/fail courses count?", "Usually they add credits but no grade points, so leave them out. Check your college's rules."]] },
@@ -55,7 +52,4 @@ export const healthEducationGuides: ToolGuideMap = {
   "attendance-calculator": { how: "Attendance is classes attended divided by classes held. If you are below the required level, the tool finds how many classes in a row you must attend. If you are above it, it finds how many you can miss.", faq: [
     ["I have attended 30 of 45 classes. How many more do I need for 75%?", "You are at 66.7%. You must attend the next 15 classes without a break, which gives 45 out of 60, or exactly 75%."],
     ["Does medical leave count?", "Many colleges relax the rule when you hand in a medical certificate, but it is rarely automatic. Ask your department."]] },
-  "rank-predictor": { how: "The tool turns your score or percentile into a likely rank using the number of candidates. With 10 lakh candidates, a 99 percentile means about 1 percent did as well or better, which is a rank near 10,000.", faq: [
-    ["Is this based on official results?", "No. It uses a general curve, not the data of a given year. Paper difficulty and cut-offs change every year, so check the official result before making admission choices."],
-    ["What is the difference between percentage and percentile?", "Percentage is the share of marks you scored. Percentile is the share of candidates you beat."]] },
 };

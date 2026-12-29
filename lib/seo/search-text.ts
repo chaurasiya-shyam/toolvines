@@ -34,6 +34,7 @@ export const SEARCH_TITLES: Record<string, string> = {
   'image-rotator': 'Rotate & Flip Image Online Free',
   'universal-image-converter': 'Image Converter – JPG, PNG, WebP Online Free',
   'image-collage-maker': 'Photo Collage Maker Online Free',
+  'annotate-image': 'Annotate Image Online – Blur, Arrows & Text',
   'image-watermark-tool': 'Add Watermark to Photo Online Free',
   'image-background-remover': 'Remove Solid Background from Image Free',
   'image-upscaler': 'Image Upscaler – Enlarge Images Online Free',
@@ -132,13 +133,12 @@ export const SEARCH_TITLES: Record<string, string> = {
   'sql-formatter': 'SQL Formatter Online Free',
   'annotation-viewer': 'Image Annotation Tool – YOLO, COCO, LabelMe',
   // Explore
-  'satellite-tracker': 'Live Satellite Tracker – Orbit Map',
-  'solar-system-explorer': '3D Solar System Explorer Online',
-  'sky-at-your-birth': 'Night Sky on Your Birthday – Star Map',
+  'satellite-tracker': 'ISS Tracker – Where Is the Space Station Now',
+  'solar-system-explorer': 'Solar System Map – Where the Planets Are Today',
   'antipode-finder': 'Antipode Map – Other Side of the World',
-  'country-stats': 'Compare Countries – Statistics Side by Side',
-  'how-upi-works': 'How UPI Works – Interactive Explainer',
-  'how-internet-works': 'How the Internet Works – Interactive Guide',
+  'country-stats': 'Compare Countries Side by Side',
+  'how-upi-works': 'How UPI Works in 5 Simple Steps',
+  'how-internet-works': 'How the Internet Works in 5 Simple Steps',
 };
 
 const ENDINGS = [' Online – Free, No Sign-Up', ' Online Free', ' – Free Online', ' – Free'];

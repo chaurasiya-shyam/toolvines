@@ -6,8 +6,6 @@ import { getSiteUrl } from '@/lib/site-url';
 
 const TOOL_ID = 'temperature-converter';
 const TOOL_PATH = '/temperature-converter';
-const SITE_URL = getSiteUrl();
-
 const title = 'Temperature Converter - Celsius, Fahrenheit, Kelvin, Rankine, Reaumur';
 const description =
   'Convert temperatures instantly between Celsius, Fahrenheit, Kelvin, Rankine, and Reaumur using a fast, free browser-based converter.';

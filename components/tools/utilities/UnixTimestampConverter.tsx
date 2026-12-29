@@ -145,32 +145,32 @@ export default function UnixTimestampConverter() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-3 rounded-2xl border border-violet-200 bg-gradient-to-r from-violet-50 to-indigo-50 p-4">
+      <div className="flex items-center gap-3 rounded-2xl border border-violet-200 bg-gradient-to-r from-indigo-50 to-indigo-50 p-4 dark:border-violet-900 dark:from-indigo-950/40 dark:to-indigo-950/40">
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-600 text-white text-lg">
           ⏱
         </div>
         <div className="min-w-0 flex-1">
           <p className="text-xs font-medium text-violet-500">Current Unix Epoch</p>
-          <p className="font-mono text-2xl font-black tracking-tight text-violet-700">{liveEpoch}</p>
+          <p className="font-mono text-2xl font-bold tracking-tight text-violet-700 dark:text-violet-300">{liveEpoch}</p>
         </div>
         <button
           type="button"
           onClick={copyLive}
-          className="rounded-xl border border-violet-200 bg-white px-3 py-2 text-xs font-semibold text-violet-600 shadow-sm transition-all hover:bg-violet-600 hover:text-white cursor-pointer"
+          className="rounded-xl border border-violet-200 bg-white px-3 py-2 text-xs font-semibold text-violet-600 shadow-sm transition-all hover:bg-violet-600 hover:text-white cursor-pointer dark:bg-slate-900 dark:border-violet-900 dark:text-violet-400"
         >
           {copied ? '✓ Copied' : 'Copy'}
         </button>
         <button
           type="button"
           onClick={() => setEpoch(String(liveEpoch))}
-          className="rounded-xl border border-violet-200 bg-white px-3 py-2 text-xs font-semibold text-violet-600 shadow-sm transition-all hover:bg-violet-600 hover:text-white cursor-pointer"
+          className="rounded-xl border border-violet-200 bg-white px-3 py-2 text-xs font-semibold text-violet-600 shadow-sm transition-all hover:bg-violet-600 hover:text-white cursor-pointer dark:bg-slate-900 dark:border-violet-900 dark:text-violet-400"
         >
           Use ↓
         </button>
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-5">
-        <p className="mb-3 text-sm font-semibold text-slate-700">Unix Timestamp → Date</p>
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+        <p className="mb-3 text-sm font-semibold text-slate-700 dark:text-slate-300">Unix Timestamp → Date</p>
 
         <div className="mb-3 flex flex-wrap gap-1.5">
           {(['auto', 'seconds', 'milliseconds', 'microseconds', 'nanoseconds'] as const).map((m) => (
@@ -179,7 +179,7 @@ export default function UnixTimestampConverter() {
               type="button"
               onClick={() => setUnitMode(m)}
               className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
-                unitMode === m ? 'bg-violet-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                unitMode === m ? 'bg-violet-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-400'
               }`}
             >
               {m === 'auto'
@@ -207,7 +207,7 @@ export default function UnixTimestampConverter() {
         />
 
         {effectiveUnit && unitMode === 'auto' && parsedDate && (
-          <p className="mt-1.5 text-xs text-violet-600 font-medium">
+          <p className="mt-1.5 text-xs text-violet-600 font-medium dark:text-violet-400">
             Auto-detected precision: <strong>{effectiveUnit}</strong>
           </p>
         )}
@@ -248,7 +248,7 @@ export default function UnixTimestampConverter() {
               type="button"
               onClick={() => setFormat(f)}
               className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
-                format === f ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                format === f ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-400'
               }`}
             >
               {f === 'iso' ? 'ISO 8601' : f === 'readable' ? 'Human' : 'UTC'}
@@ -257,8 +257,8 @@ export default function UnixTimestampConverter() {
         </div>
 
         {converted && parsedDate && (
-          <div className="mt-4 rounded-xl border border-indigo-100 bg-indigo-50 p-4">
-            <p className="break-all font-mono text-sm font-semibold text-indigo-700">{converted}</p>
+          <div className="mt-4 rounded-xl border border-indigo-100 bg-indigo-50 p-4 dark:border-indigo-900 dark:bg-indigo-950/40">
+            <p className="break-all font-mono text-sm font-semibold text-indigo-700 dark:text-indigo-300">{converted}</p>
             {relativeTime && <p className="mt-1 text-xs font-medium text-indigo-500">{relativeTime}</p>}
             <div className="mt-3"><CopyBtn value={converted} /></div>
           </div>
@@ -270,8 +270,8 @@ export default function UnixTimestampConverter() {
         )}
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-5">
-        <p className="mb-3 text-sm font-semibold text-slate-700">Date → Unix Timestamp</p>
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+        <p className="mb-3 text-sm font-semibold text-slate-700 dark:text-slate-300">Date → Unix Timestamp</p>
         <input
           id="date-to-unix-input"
           type="datetime-local"
@@ -281,10 +281,10 @@ export default function UnixTimestampConverter() {
           aria-label="Date to convert to Unix"
         />
         {unixFromDate !== null && (
-          <div className="mt-4 rounded-xl border border-emerald-100 bg-emerald-50 p-4 space-y-1">
-            <p className="text-xs font-medium text-emerald-600">Unix Timestamp (seconds)</p>
-            <p className="font-mono text-3xl font-black text-emerald-700">{unixFromDate}</p>
-            <p className="font-mono text-xs text-emerald-600">
+          <div className="mt-4 rounded-xl border border-emerald-100 bg-emerald-50 p-4 space-y-1 dark:bg-emerald-950/40 dark:border-emerald-900">
+            <p className="text-xs font-medium text-emerald-600 dark:text-emerald-400">Unix Timestamp (seconds)</p>
+            <p className="font-mono text-3xl font-bold text-emerald-700 dark:text-emerald-300">{unixFromDate}</p>
+            <p className="font-mono text-xs text-emerald-600 dark:text-emerald-400">
               ms: {unixFromDate * 1000} · µs: {unixFromDate * 1000000}
             </p>
             <div className="pt-2"><CopyBtn value={String(unixFromDate)} /></div>
@@ -298,9 +298,9 @@ export default function UnixTimestampConverter() {
       </div>
 
       {history.length > 0 && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-5">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
           <div className="flex items-center justify-between mb-3">
-            <p className="text-sm font-semibold text-slate-700">Recent Conversions</p>
+            <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">Recent Conversions</p>
             <button
               type="button"
               onClick={() => {
@@ -318,9 +318,9 @@ export default function UnixTimestampConverter() {
                 key={entry.ts}
                 type="button"
                 onClick={() => setEpoch(entry.input)}
-                className="w-full text-left flex items-center justify-between rounded-lg border border-slate-100 bg-slate-50 px-3 py-2 text-xs hover:border-indigo-200 hover:bg-indigo-50 transition-all cursor-pointer"
+                className="w-full text-left flex items-center justify-between rounded-lg border border-slate-100 bg-slate-50 px-3 py-2 text-xs hover:border-indigo-200 hover:bg-indigo-50 transition-all cursor-pointer dark:border-slate-800 dark:bg-slate-950/40 dark:hover:bg-indigo-950/40"
               >
-                <span className="font-mono text-slate-600">{entry.input}</span>
+                <span className="font-mono text-slate-600 dark:text-slate-400">{entry.input}</span>
                 <span className="text-slate-400 truncate max-w-[60%] text-right">{entry.result}</span>
               </button>
             ))}

@@ -194,7 +194,7 @@ export function AdminAnalyticsDashboard() {
               <Lock className="h-5 w-5" />
             </div>
             <div>
-              <h1 className="text-lg font-extrabold text-slate-900 dark:text-white">
+              <h1 className="text-lg font-semibold text-slate-900 dark:text-white">
                 ToolVines Owner Analytics
               </h1>
               <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -278,7 +278,7 @@ export function AdminAnalyticsDashboard() {
               <ShieldCheck className="h-4 w-4" />
               <span>Owner Analytics &amp; Insights</span>
             </div>
-            <h1 className="mt-1 text-2xl font-black text-slate-900 dark:text-white">
+            <h1 className="mt-1 text-2xl font-bold text-slate-900 dark:text-white">
               ToolVines Command Center
             </h1>
             {adminSection === 'analytics' && overview && (
@@ -394,7 +394,7 @@ export function AdminAnalyticsDashboard() {
                   <span>Pageviews ({overview.days}d)</span>
                   <Activity className="h-4 w-4 text-indigo-500" />
                 </div>
-                <p className="text-2xl font-black text-slate-900 dark:text-white">
+                <p className="text-2xl font-bold text-slate-900 dark:text-white">
                   {overview.totals.pageviews.toLocaleString()}
                 </p>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">
@@ -407,7 +407,7 @@ export function AdminAnalyticsDashboard() {
                   <span>Tool Runs Completed</span>
                   <BarChart3 className="h-4 w-4 text-emerald-500" />
                 </div>
-                <p className="text-2xl font-black text-slate-900 dark:text-white">
+                <p className="text-2xl font-bold text-slate-900 dark:text-white">
                   {overview.totals.completions.toLocaleString()}
                 </p>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">
@@ -420,7 +420,7 @@ export function AdminAnalyticsDashboard() {
                   <span>Community Sentiment</span>
                   <Star className="h-4 w-4 text-amber-400 fill-amber-400" />
                 </div>
-                <p className="text-2xl font-black text-slate-900 dark:text-white">
+                <p className="text-2xl font-bold text-slate-900 dark:text-white">
                   {overview.totals.avgSiteRating > 0
                     ? `${overview.totals.avgSiteRating.toFixed(2)} / 5`
                     : 'No stars yet'}
@@ -436,7 +436,7 @@ export function AdminAnalyticsDashboard() {
                   <span>Bedrock AI Budget Today</span>
                   <Cpu className="h-4 w-4 text-violet-500" />
                 </div>
-                <p className="text-2xl font-black text-slate-900 dark:text-white">
+                <p className="text-2xl font-bold text-slate-900 dark:text-white">
                   ${overview.aiUsage.spentUsd.toFixed(3)}{' '}
                   <span className="text-xs font-semibold text-slate-400">
                     / ${overview.aiUsage.capUsd.toFixed(0)}
@@ -455,7 +455,7 @@ export function AdminAnalyticsDashboard() {
               <div className="lg:col-span-2 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h2 className="text-sm font-extrabold text-slate-900 dark:text-white">
+                    <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
                       Daily Traffic &amp; Tool Usage
                     </h2>
                     <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -503,7 +503,7 @@ export function AdminAnalyticsDashboard() {
               {/* Traffic Sources Breakdown */}
               <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-sm font-extrabold text-slate-900 dark:text-white">
+                  <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
                     Where Traffic Comes From
                   </h2>
                   <Globe className="h-4 w-4 text-indigo-500" />
@@ -544,7 +544,7 @@ export function AdminAnalyticsDashboard() {
             {/* Referrers, Countries, Subdomains & Devices */}
             <section className="grid grid-cols-1 gap-6 md:grid-cols-3">
               <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
-                <h2 className="text-sm font-extrabold text-slate-900 dark:text-white">
+                <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
                   Top Referrers &amp; UTMs
                 </h2>
                 {overview.referrers.length === 0 && overview.utmSources.length === 0 ? (
@@ -579,7 +579,7 @@ export function AdminAnalyticsDashboard() {
               </div>
 
               <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
-                <h2 className="text-sm font-extrabold text-slate-900 dark:text-white">
+                <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
                   Top Subdomains &amp; Hosts
                 </h2>
                 {overview.hosts.length === 0 ? (
@@ -599,25 +599,25 @@ export function AdminAnalyticsDashboard() {
               </div>
 
               <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
-                <h2 className="text-sm font-extrabold text-slate-900 dark:text-white">
+                <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
                   Countries &amp; Devices
                 </h2>
                 <div className="grid grid-cols-3 gap-2 text-center">
                   <div className="rounded-xl bg-slate-50 dark:bg-slate-800/70 p-2.5">
                     <p className="text-[10px] font-bold uppercase text-slate-400">Desktop</p>
-                    <p className="text-sm font-black text-slate-900 dark:text-white">
+                    <p className="text-sm font-bold text-slate-900 dark:text-white">
                       {Math.round((overview.devices.desktop / totalDevices) * 100)}%
                     </p>
                   </div>
                   <div className="rounded-xl bg-slate-50 dark:bg-slate-800/70 p-2.5">
                     <p className="text-[10px] font-bold uppercase text-slate-400">Mobile</p>
-                    <p className="text-sm font-black text-slate-900 dark:text-white">
+                    <p className="text-sm font-bold text-slate-900 dark:text-white">
                       {Math.round((overview.devices.mobile / totalDevices) * 100)}%
                     </p>
                   </div>
                   <div className="rounded-xl bg-slate-50 dark:bg-slate-800/70 p-2.5">
                     <p className="text-[10px] font-bold uppercase text-slate-400">Tablet</p>
-                    <p className="text-sm font-black text-slate-900 dark:text-white">
+                    <p className="text-sm font-bold text-slate-900 dark:text-white">
                       {Math.round((overview.devices.tablet / totalDevices) * 100)}%
                     </p>
                   </div>
@@ -763,7 +763,7 @@ export function AdminAnalyticsDashboard() {
             <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
               <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-sm font-extrabold text-slate-900 dark:text-white">
+                  <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
                     Recent Tool Comments
                   </h2>
                   <MessageSquare className="h-4 w-4 text-indigo-500" />
@@ -837,7 +837,7 @@ export function AdminAnalyticsDashboard() {
               </div>
 
               <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
-                <h2 className="text-sm font-extrabold text-slate-900 dark:text-white">
+                <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
                   User Feedback &amp; Tool Requests
                 </h2>
                 {overview.recentFeedback.length === 0 ? (

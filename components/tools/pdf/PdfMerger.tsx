@@ -1,6 +1,7 @@
 'use client';
 
-import { FileText, Plus, Trash2, X, ZapIcon, Download, Eye, Key, RotateCcw, Loader2, ChevronUp, ChevronDown, GripVertical } from 'lucide-react';
+import { useRevealResult } from '@/lib/hooks/useRevealResult';
+import { FileText, Trash2, X, ZapIcon, Download, Eye, Key, RotateCcw, Loader2, ChevronUp, ChevronDown, GripVertical } from 'lucide-react';
 import { useState, useEffect, useMemo, useRef } from 'react';
 import type { Tool } from '@/lib/catalog';
 import type { PdfFileItem } from '@/lib/tool-types';
@@ -87,6 +88,7 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
   const [outputName, setOutputName] = useState('merged-document.pdf');
   const [status, setStatus] = useState<UiStatus>(null);
   const [mergedBlob, setMergedBlob] = useState<Blob | null>(null);
+  const resultRef = useRevealResult(mergedBlob);
   const [previewFile, setPreviewFile] = useState<File | null>(null);
   
   const [filePasswords, setFilePasswords] = useState<Record<string, string>>({});
@@ -448,16 +450,16 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
 
   return (
     <div className="space-y-5 pb-20 md:pb-0">
-      <DropZone accept="application/pdf,image/*" multiple onFiles={onFiles} label="Add PDF or Image files to merge" sublabel="Files are processed in your browser" icon={<FileText className="h-5 w-5" />} />
+      <DropZone accept="application/pdf,image/*" multiple onFiles={onFiles} compactLabel={files.length > 0 ? 'Add more files' : undefined} label="Add the PDFs or photos you want to join" icon={<FileText className="h-5 w-5" />} />
       {files.length === 0 && status ? <div className="mb-4" role="alert"><StatusBadge type={status.type}>{status.message}</StatusBadge></div> : null}
       {files.length > 0 ? (
         <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5 space-y-6">
           <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
             <div>
-              <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">{files.length} files loaded</p>
+              <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">{files.length} {files.length === 1 ? 'file' : 'files'}</p>
               <p className="text-xs text-slate-500 dark:text-slate-400">Total size: {formatBytes(totalSize)}</p>
             </div>
-            <button type="button" onClick={clearAll} className="tv-icon-btn hover:bg-red-50 hover:text-red-500" aria-label="Remove all files" title="Remove all files"><Trash2 className="h-4 w-4" /></button>
+            <button type="button" onClick={clearAll} className="tv-icon-btn hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-950/60" aria-label="Remove all files" title="Remove all files"><Trash2 className="h-4 w-4" /></button>
           </div>
 
           {/* Files List */}
@@ -480,7 +482,7 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
                       <GripVertical className="h-3.5 w-3.5 text-slate-400 shrink-0 cursor-grab" />
-                      <span className="bg-indigo-100 text-indigo-700 font-bold px-1.5 py-0.5 rounded-md text-[10px] shrink-0">{index + 1}</span>
+                      <span className="bg-indigo-100 text-indigo-700 font-bold px-1.5 py-0.5 rounded-md text-[10px] shrink-0 dark:text-indigo-300 dark:bg-indigo-950/40">{index + 1}</span>
                       <span className="truncate max-w-[130px] text-slate-800 dark:text-slate-200" title={entry.file.name}>{entry.file.name}</span>
                     </div>
                     <div className="flex items-center gap-1">
@@ -491,7 +493,7 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
                         <button
                           type="button"
                           onClick={() => moveUp(index)}
-                          className="text-slate-400 hover:text-indigo-600 transition focus:outline-hidden p-0.5"
+                          className="text-slate-400 hover:text-indigo-600 transition focus:outline-hidden p-0.5 dark:hover:text-indigo-400"
                           title="Move File Up"
                         >
                           <ChevronUp className="h-3.5 w-3.5" />
@@ -501,7 +503,7 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
                         <button
                           type="button"
                           onClick={() => moveDown(index)}
-                          className="text-slate-400 hover:text-indigo-600 transition focus:outline-hidden p-0.5"
+                          className="text-slate-400 hover:text-indigo-600 transition focus:outline-hidden p-0.5 dark:hover:text-indigo-400"
                           title="Move File Down"
                         >
                           <ChevronDown className="h-3.5 w-3.5" />
@@ -511,7 +513,7 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
                         <button
                           type="button"
                           onClick={() => setPreviewFile(entry.file)}
-                          className="text-slate-400 hover:text-indigo-600 transition focus:outline-hidden p-0.5"
+                          className="text-slate-400 hover:text-indigo-600 transition focus:outline-hidden p-0.5 dark:hover:text-indigo-400"
                           title="Preview PDF"
                         >
                           <Eye className="h-3.5 w-3.5" />
@@ -530,7 +532,7 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
 
                   {requiresPw && (
                     <div className="mt-1 space-y-1.5">
-                      <div className="flex items-center gap-1 text-[10px] font-bold text-amber-600">
+                      <div className="flex items-center gap-1 text-[10px] font-bold text-amber-600 dark:text-amber-400">
                         <Key className="h-3 w-3" /> Password Required
                       </div>
                       <div className="flex gap-1.5 items-center">
@@ -566,7 +568,7 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
           {/* Pages Grid (Drag-and-drop sortable & deletable) */}
           {pages.length > 0 && (
             <div className="space-y-2">
-              <label className="tv-label">Arrange Pages (Drag & drop to sort, delete to exclude)</label>
+              <label className="tv-label">Pages: drag to change the order, or remove the ones you do not need</label>
               <PdfPageGrid
                 pages={gridPages}
                 onPagesReorder={(next) => { setMergedBlob(null); setPages(next); }}
@@ -583,12 +585,12 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="tv-label">Output filename</label>
+              <label className="tv-label">File name</label>
               <input aria-label="Output filename" type="text" value={outputName} onChange={(event) => setOutputName(event.target.value)} className="tv-input" maxLength={120} />
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-slate-100">
+          <div className="tv-main-action flex items-center justify-end gap-3 rounded-xl bg-white dark:bg-slate-900">
             <ActionBtn
               variant="secondary"
               onClick={clearAll}
@@ -604,21 +606,21 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
               icon={<ZapIcon className="h-4 w-4" />}
               className="flex-1 sm:flex-initial"
             >
-              {mergedBlob ? 'Re-merge PDFs' : 'Merge PDFs'}
+              {mergedBlob ? 'Join again' : 'Merge PDFs'}
             </ActionBtn>
           </div>
 
           {/* Live merge progress bar */}
           {mergeProgress !== null && (
             <div className="mt-4 space-y-2">
-              <div className="flex items-center justify-between text-xs font-semibold text-slate-600">
+              <div className="flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-400">
                 <span className="flex items-center gap-2">
-                  <Loader2 className="h-3.5 w-3.5 animate-spin text-indigo-600" />
+                  <Loader2 className="h-3.5 w-3.5 animate-spin text-indigo-600 dark:text-indigo-400" />
                   Merging pages...
                 </span>
-                <span className="text-indigo-600 font-bold">{mergeProgress}%</span>
+                <span className="text-indigo-600 font-bold dark:text-indigo-400">{mergeProgress}%</span>
               </div>
-              <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
+              <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden dark:bg-slate-800">
                 <div
                   className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-cyan-500 transition-all duration-300"
                   style={{ width: `${mergeProgress}%` }}
@@ -631,11 +633,11 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
           {error ? <div className="mt-4"><StatusBadge type="error">{error}</StatusBadge></div> : null}
 
           {mergedBlob && (
-            <div className="mt-6 border-t border-slate-100 pt-6 space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-emerald-50/50 p-4 rounded-xl border border-emerald-100">
+            <div ref={resultRef} className="scroll-mt-24 mt-6 border-t border-slate-100 pt-6 space-y-4 dark:border-slate-800">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-emerald-50/50 p-4 rounded-xl border border-emerald-100 dark:bg-emerald-950/40 dark:border-emerald-900">
                 <div>
-                  <h4 className="text-sm font-semibold text-emerald-900">✅ Merged Document Ready</h4>
-                  <p className="text-xs text-slate-600 mt-0.5">Preview below or download. Use the drop zone above to add more PDFs and merge again.</p>
+                  <h4 className="text-sm font-semibold text-emerald-900 dark:text-emerald-300">Your PDF is ready</h4>
+                  <p className="text-xs text-slate-600 mt-0.5 dark:text-slate-400">Check it below, then download.</p>
                 </div>
                 <div className="flex flex-wrap gap-2 shrink-0">
                   <ActionBtn
@@ -650,7 +652,7 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
                     loading={loading}
                     icon={<ZapIcon className="h-4 w-4" />}
                   >
-                    Re-merge
+                    Join again
                   </ActionBtn>
                   <ActionBtn
                     variant="secondary"
@@ -661,7 +663,7 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
                   </ActionBtn>
                 </div>
               </div>
-              <div className="h-[450px] w-full rounded-xl overflow-hidden border border-slate-200">
+              <div className="h-[450px] w-full rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800">
                 <PdfViewer file={mergedBlob} filename={outputName} />
               </div>
             </div>
@@ -677,22 +679,22 @@ export default function PdfMerger({ tool: _tool }: { tool: Tool }) {
           aria-modal="true"
           aria-label={`Preview of ${previewFile.name}`}
         >
-          <div className="relative flex flex-col bg-white rounded-2xl shadow-xl w-full max-w-4xl h-[85vh] overflow-hidden border border-slate-200">
-            <div className="flex items-center justify-between border-b border-slate-100 p-4 bg-slate-50">
+          <div className="relative flex flex-col bg-white rounded-2xl shadow-xl w-full max-w-4xl h-[85vh] overflow-hidden border border-slate-200 dark:bg-slate-900 dark:border-slate-800">
+            <div className="flex items-center justify-between border-b border-slate-100 p-4 bg-slate-50 dark:border-slate-800 dark:bg-slate-950/40">
               <div>
-                <h3 className="text-sm font-semibold text-slate-800 truncate pr-4">{previewFile.name}</h3>
-                <p className="text-xs text-slate-500">{formatBytes(previewFile.size)}</p>
+                <h3 className="text-sm font-semibold text-slate-800 truncate pr-4 dark:text-slate-200">{previewFile.name}</h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400">{formatBytes(previewFile.size)}</p>
               </div>
               <button
                 type="button"
                 onClick={() => setPreviewFile(null)}
-                className="p-1.5 rounded-lg hover:bg-slate-200 text-slate-500 hover:text-slate-700 transition focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+                className="p-1.5 rounded-lg hover:bg-slate-200 text-slate-500 hover:text-slate-700 transition focus:outline-hidden focus:ring-2 focus:ring-indigo-500 dark:text-slate-400 dark:hover:text-slate-200"
                 aria-label="Close preview"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <div className="flex-grow overflow-hidden p-4 bg-slate-50">
+            <div className="flex-grow overflow-hidden p-4 bg-slate-50 dark:bg-slate-950/40">
               <PdfViewer file={previewFile} filename={previewFile.name} password={previewPassword} />
             </div>
           </div>

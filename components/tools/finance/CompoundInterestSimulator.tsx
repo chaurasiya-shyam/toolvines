@@ -2,12 +2,12 @@
 
 import { parseRate, parseYears } from '@/lib/finance/limits';
 import { numberLocale } from '@/lib/currency-detection';
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { readToolQuery, useToolPreset } from '@/lib/tool-preset';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, CartesianGrid } from 'recharts';
-import { Info, HelpCircle, TrendingUp, DollarSign } from 'lucide-react';
+import { HelpCircle, TrendingUp } from 'lucide-react';
 import { useCurrency } from '@/lib/contexts/CurrencyContext';
 import { ResultsCard } from '@/components/tools/shared/ResultsCard';
 import { ShareCard } from '@/components/tools/shared/ShareCard';
@@ -211,7 +211,7 @@ export default function CompoundInterestSimulator({ tool }: ToolRendererProps) {
         if (simulationTimerRef.current) clearInterval(simulationTimerRef.current);
         simulationTimerRef.current = null;
         setSimulationIndex(null);
-        success('Simulation completed successfully!');
+        success('Done.');
       } else {
         setSimulationIndex(current);
       }
@@ -265,7 +265,7 @@ export default function CompoundInterestSimulator({ tool }: ToolRendererProps) {
             mode === 'sip' ? 'bg-white text-indigo-700 shadow-sm dark:bg-slate-900 dark:text-indigo-400' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
           }`}
         >
-          📈 Systematic Plan (SIP)
+          Systematic Plan (SIP)
         </button>
         <button
           onClick={() => setMode('lumpsum')}
@@ -273,7 +273,7 @@ export default function CompoundInterestSimulator({ tool }: ToolRendererProps) {
             mode === 'lumpsum' ? 'bg-white text-indigo-700 shadow-sm dark:bg-slate-900 dark:text-indigo-400' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
           }`}
         >
-          💰 Lumpsum Mode
+          Lumpsum Mode
         </button>
       </div>
 
@@ -281,7 +281,7 @@ export default function CompoundInterestSimulator({ tool }: ToolRendererProps) {
         {/* Left Inputs Card */}
         <div className="lg:col-span-5 space-y-5 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
           <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider border-b border-slate-100 dark:border-slate-800 pb-3">
-            Simulation Inputs
+            Your details
           </h3>
 
           <div>
@@ -343,7 +343,7 @@ export default function CompoundInterestSimulator({ tool }: ToolRendererProps) {
 
           <div>
             <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1" htmlFor="compounding-in">
-              Compounding Frequency
+              Interest added
             </label>
             <select
               id="compounding-in"
@@ -362,11 +362,11 @@ export default function CompoundInterestSimulator({ tool }: ToolRendererProps) {
           <div className="border-t border-slate-100 dark:border-slate-800 pt-4 space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5">
-                <span className="text-xs font-bold text-slate-700 dark:text-slate-300">Adjust for Inflation</span>
+                <span className="text-xs font-bold text-slate-700 dark:text-slate-300">Include rising prices</span>
                 <div className="group relative">
                   <HelpCircle className="h-3.5 w-3.5 text-slate-400 cursor-pointer" />
                   <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 hidden group-hover:block w-48 rounded bg-slate-950 p-2 text-[10px] text-white shadow-md leading-relaxed z-10">
-                    Reduces future returns to show their equivalent buying power in today&apos;s money.
+                    Shows what the money would buy today.
                   </span>
                 </div>
               </div>
@@ -379,7 +379,7 @@ export default function CompoundInterestSimulator({ tool }: ToolRendererProps) {
                 }`}
               >
                 <span
-                  className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-xs ring-0 transition duration-200 ease-in-out ${
+                  className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-xs ring-0 transition duration-200 ease-in-out dark:bg-slate-900 ${
                     adjustInflation ? 'translate-x-4' : 'translate-x-0'
                   }`}
                 />
@@ -389,7 +389,7 @@ export default function CompoundInterestSimulator({ tool }: ToolRendererProps) {
             {adjustInflation && (
               <div>
                 <label className="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1" htmlFor="inflation-in">
-                  Estimated Inflation Rate (% annually)
+                  Prices rise each year by (%)
                 </label>
                 <input
                   id="inflation-in"
@@ -406,7 +406,7 @@ export default function CompoundInterestSimulator({ tool }: ToolRendererProps) {
             disabled={simulationIndex !== null}
             className={`tv-btn-primary w-full ${simulationIndex !== null ? 'opacity-80 cursor-wait' : ''}`}
           >
-            {simulationIndex !== null ? '⏳ Running Simulation...' : '🚀 Run Simulation'}
+            {simulationIndex !== null ? 'Working it out…' : 'Calculate'}
           </button>
         </div>
 
@@ -459,8 +459,8 @@ export default function CompoundInterestSimulator({ tool }: ToolRendererProps) {
                           >
                             <defs>
                               <linearGradient id="colorWealth" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="5%" stopColor="#6366f1" stopOpacity={0.4}/>
-                                <stop offset="95%" stopColor="#6366f1" stopOpacity={0.0}/>
+                                <stop offset="5%" stopColor="#0ea5e9" stopOpacity={0.4}/>
+                                <stop offset="95%" stopColor="#0ea5e9" stopOpacity={0.0}/>
                               </linearGradient>
                               <linearGradient id="colorInvested" x1="0" y1="0" x2="0" y2="1">
                                 <stop offset="5%" stopColor="#94a3b8" stopOpacity={0.2}/>
@@ -497,7 +497,7 @@ export default function CompoundInterestSimulator({ tool }: ToolRendererProps) {
                               name="Total Future Value"
                               type="monotone"
                               dataKey="wealth"
-                              stroke="#6366f1"
+                              stroke="#0ea5e9"
                               strokeWidth={2.5}
                               fillOpacity={1}
                               fill="url(#colorWealth)"

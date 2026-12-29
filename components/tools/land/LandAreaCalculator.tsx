@@ -85,17 +85,17 @@ function CoordinatePlot({ coords }: { coords: { lat: number; lng: number }[] }) 
   }).join(' ');
   const plotDescription = coords.map((c, i) => `Point ${i + 1} at Lat ${c.lat.toFixed(4)}, Lng ${c.lng.toFixed(4)}`).join(', ');
   return (
-    <div className="border border-slate-200/60 rounded-xl bg-white p-2 shadow-xs flex justify-center">
-      <svg width={viewW} height={viewH} className="bg-slate-50/50 rounded-lg" role="img" aria-label={`Coordinate polygon SVG diagram: ${plotDescription}`}>
+    <div className="border border-slate-200/60 rounded-xl bg-white p-2 shadow-xs flex justify-center dark:border-slate-800 dark:bg-slate-900">
+      <svg width={viewW} height={viewH} className="bg-slate-50/50 rounded-lg dark:bg-slate-950/40" role="img" aria-label={`Coordinate polygon SVG diagram: ${plotDescription}`}>
         {[55, 110, 165].map((y) => <line key={`h${y}`} x1="0" y1={y} x2="320" y2={y} stroke="#f1f5f9" strokeWidth="1" />)}
         {[80, 160, 240].map((x) => <line key={`v${x}`} x1={x} y1="0" x2={x} y2="220" stroke="#f1f5f9" strokeWidth="1" />)}
-        <polygon points={pointsString} fill="rgba(99,102,241,0.12)" stroke="#4f46e5" strokeWidth="2" strokeLinejoin="round" />
+        <polygon points={pointsString} fill="rgba(20,122,92,0.12)" stroke="#147a5c" strokeWidth="2" strokeLinejoin="round" />
         {projected.map((p, idx) => {
           const sx = p.x * scale + offsetX;
           const sy = viewH - (p.y * scale + offsetY);
           return (
             <g key={idx}>
-              <circle cx={sx} cy={sy} r="4" fill="#4f46e5" stroke="white" strokeWidth="1.5" />
+              <circle cx={sx} cy={sy} r="4" fill="#147a5c" stroke="white" strokeWidth="1.5" />
               <text x={sx + 6} y={sy - 6} fontSize="9" fontWeight="bold" fill="#64748b" fontFamily="sans-serif">P{idx + 1}</text>
             </g>
           );
@@ -116,9 +116,9 @@ function SliderInput({
   const stepSize = 5;
   return (
     <div className="space-y-1.5">
-      <div className="flex justify-between text-[11px] font-bold text-slate-600">
+      <div className="flex justify-between text-[11px] font-bold text-slate-600 dark:text-slate-400">
         <label htmlFor={id}>{label}</label>
-        <span className="text-indigo-600">{value} {showUnit ? dimUnit : ''}</span>
+        <span className="text-indigo-600 dark:text-indigo-400">{value} {showUnit ? dimUnit : ''}</span>
       </div>
       <input
         type="range"
@@ -128,14 +128,14 @@ function SliderInput({
         value={value}
         onChange={(e) => setValue(e.target.value)}
         aria-label={`${label} range slider`}
-        className="w-full h-2 rounded-lg bg-slate-100 accent-indigo-600 cursor-pointer"
+        className="w-full h-2 rounded-lg bg-slate-100 accent-indigo-600 cursor-pointer dark:bg-slate-800"
       />
       <div className="flex gap-1.5">
         <button
           type="button"
           onClick={() => setValue(String(Math.max(min, num - stepSize)))}
           aria-label={`Decrease ${label} by ${stepSize}`}
-          className="h-8 w-8 rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 text-sm font-bold flex items-center justify-center shrink-0 transition"
+          className="h-8 w-8 rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 text-sm font-bold flex items-center justify-center shrink-0 transition dark:border-slate-800 dark:bg-slate-950/40 dark:text-slate-400 dark:hover:bg-slate-800"
         >−</button>
         <input
           id={id}
@@ -149,7 +149,7 @@ function SliderInput({
           type="button"
           onClick={() => setValue(String(Math.min(max, num + stepSize)))}
           aria-label={`Increase ${label} by ${stepSize}`}
-          className="h-8 w-8 rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 text-sm font-bold flex items-center justify-center shrink-0 transition"
+          className="h-8 w-8 rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 text-sm font-bold flex items-center justify-center shrink-0 transition dark:border-slate-800 dark:bg-slate-950/40 dark:text-slate-400 dark:hover:bg-slate-800"
         >+</button>
       </div>
     </div>
@@ -391,7 +391,7 @@ export default function LandAreaCalculator() {
     cc.strokeStyle = '#059669'; cc.stroke();
 
     cc.beginPath(); cc.moveTo(q[0].x, q[0].y); cc.lineTo(q[2].x, q[2].y);
-    cc.strokeStyle = '#6366f1'; cc.lineWidth = 2; cc.setLineDash([4, 4]); cc.stroke(); cc.setLineDash([]);
+    cc.strokeStyle = '#147a5c'; cc.lineWidth = 2; cc.setLineDash([4, 4]); cc.stroke(); cc.setLineDash([]);
 
     q.forEach((pt, idx) => {
       cc.beginPath(); cc.arc(pt.x, pt.y, 5, 0, Math.PI * 2);
@@ -419,7 +419,7 @@ export default function LandAreaCalculator() {
     drawLabel(`B: ${sideB} ${dimUnit}`, q[1], q[2], '#0284c7');
     drawLabel(`C: ${sideC} ${dimUnit}`, q[2], q[3], '#059669');
     drawLabel(`D: ${sideD} ${dimUnit}`, q[3], q[0], '#059669');
-    drawLabel(`E: ${diagonalE} ${dimUnit}`, q[0], q[2], '#4f46e5');
+    drawLabel(`E: ${diagonalE} ${dimUnit}`, q[0], q[2], '#147a5c');
   }, [shape, sideA, sideB, sideC, sideD, diagonalE, dimUnit, calculation.error]);
 
   const copyText = calculation.error
@@ -432,7 +432,7 @@ export default function LandAreaCalculator() {
       <div
         role="tablist"
         aria-label="Select plot shape for calculation"
-        className="flex overflow-x-auto rounded-xl border border-slate-200 bg-slate-50 min-w-full shadow-sm"
+        className="flex overflow-x-auto rounded-xl border border-slate-200 bg-slate-50 min-w-full shadow-sm dark:border-slate-800 dark:bg-slate-950/40"
       >
         {(['rectangle', 'triangle', 'circle', 'trapezoid', 'irregular', 'coordinate'] as const).map((s) => (
           <button
@@ -443,14 +443,14 @@ export default function LandAreaCalculator() {
             aria-controls={`shape-panel-${s}`}
             type="button"
             onClick={() => setShape(s)}
-            className={`flex-1 py-2.5 px-4 text-xs font-semibold whitespace-nowrap text-center transition-all ${shape === s ? 'bg-indigo-600 text-white shadow-sm font-bold' : 'text-slate-500 hover:text-slate-700'}`}
+            className={`flex-1 py-2.5 px-4 text-xs font-semibold whitespace-nowrap text-center transition-all ${shape === s ? 'bg-indigo-600 text-white shadow-sm font-bold' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'}`}
           >
-            {s === 'rectangle' && '📐 Rectangle'}
-            {s === 'triangle' && '🔺 Triangle'}
+            {s === 'rectangle' && 'Rectangle'}
+            {s === 'triangle' && 'Triangle'}
             {s === 'circle' && '⭕ Circle'}
             {s === 'trapezoid' && '⏢ Trapezoid'}
-            {s === 'irregular' && '🗺️ Irregular Plot'}
-            {s === 'coordinate' && '🛰️ Coordinate Polygon'}
+            {s === 'irregular' && 'Irregular Plot'}
+            {s === 'coordinate' && 'Coordinate Polygon'}
           </button>
         ))}
       </div>
@@ -461,11 +461,11 @@ export default function LandAreaCalculator() {
           id={`shape-panel-${shape}`}
           role="tabpanel"
           aria-labelledby={`shape-tab-${shape}`}
-          className="lg:col-span-6 space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+          className="lg:col-span-6 space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900"
         >
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-            <h2 className="text-sm font-bold text-slate-800 uppercase tracking-wide flex items-center gap-2">
-              <Compass className="h-5 w-5 text-indigo-600" />
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 dark:border-slate-800">
+            <h2 className="text-sm font-bold text-slate-800 uppercase tracking-wide flex items-center gap-2 dark:text-slate-200">
+              <Compass className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
               {shape === 'irregular' ? 'Triangulation (Quadrilateral)' : shape === 'coordinate' ? 'GPS Corner Coordinates' : `Dimensions (${dimUnit === 'ft' ? 'Feet' : 'Meters'})`}
             </h2>
 
@@ -473,14 +473,14 @@ export default function LandAreaCalculator() {
             <div className="flex items-center gap-2">
               {/* Dim unit toggle */}
               {shape !== 'coordinate' && (
-                <div className="flex rounded-lg border border-slate-200 overflow-hidden text-[10px] font-bold">
+                <div className="flex rounded-lg border border-slate-200 overflow-hidden text-[10px] font-bold dark:border-slate-800">
                   {(['ft', 'm'] as const).map((u) => (
                     <button
                       key={u}
                       type="button"
                       onClick={() => setDimUnit(u)}
                       aria-label={`Switch dimension unit to ${u === 'ft' ? 'feet' : 'meters'}`}
-                      className={`px-2.5 py-1 transition ${dimUnit === u ? 'bg-indigo-600 text-white' : 'text-slate-500 hover:bg-slate-50'}`}
+                      className={`px-2.5 py-1 transition ${dimUnit === u ? 'bg-indigo-600 text-white' : 'text-slate-500 hover:bg-slate-50 dark:text-slate-400 dark:hover:bg-slate-800'}`}
                     >
                       {u}
                     </button>
@@ -493,7 +493,7 @@ export default function LandAreaCalculator() {
                 id="area-output-unit"
                 value={outputUnit}
                 onChange={(e) => setOutputUnit(e.target.value as OutputUnit)}
-                className="rounded border border-slate-200 px-2 py-1 text-xs font-semibold text-slate-600 focus:outline-indigo-600 bg-slate-50"
+                className="rounded border border-slate-200 px-2 py-1 text-xs font-semibold text-slate-600 focus:outline-indigo-600 bg-slate-50 dark:border-slate-800 dark:text-slate-400 dark:bg-slate-950/40"
                 aria-label="Output area unit"
               >
                 <optgroup label="International">
@@ -543,7 +543,7 @@ export default function LandAreaCalculator() {
 
           {shape === 'irregular' && (
             <div className="space-y-4">
-              <div className="space-y-3 bg-slate-50 rounded-xl p-4 border border-slate-100">
+              <div className="space-y-3 bg-slate-50 rounded-xl p-4 border border-slate-100 dark:bg-slate-950/40 dark:border-slate-800">
                 <span className="block text-[10px] font-sans font-bold text-slate-400 uppercase tracking-wider">Configure Quad Sides &amp; Diagonal ({dimUnit})</span>
                 <SliderInput id="side-a" label="Side A" value={sideA} setValue={setSideA} min={1} max={sliderMax} step={5} dimUnit={dimUnit} />
                 <SliderInput id="side-b" label="Side B" value={sideB} setValue={setSideB} min={1} max={sliderMax} step={5} dimUnit={dimUnit} />
@@ -557,29 +557,29 @@ export default function LandAreaCalculator() {
 
           {shape === 'coordinate' && (
             <div className="space-y-4">
-              <div className="space-y-3 bg-slate-50 rounded-xl p-4 border border-slate-100">
-                <span className="block text-[10px] font-sans font-bold text-slate-400 uppercase tracking-wider">Configure Coordinates (Lat, Lng)</span>
+              <div className="space-y-3 bg-slate-50 rounded-xl p-4 border border-slate-100 dark:bg-slate-950/40 dark:border-slate-800">
+                <span className="block text-[10px] font-sans font-bold text-slate-400 uppercase tracking-wider">Corner points (latitude, longitude)</span>
                 <div className="space-y-2 max-h-[300px] overflow-y-auto pr-1">
                   {coordinates.map((coord, index) => (
                     <div key={index} className="flex gap-2 items-center">
-                      <span className="text-xs font-bold text-slate-500 shrink-0 w-6">P{index + 1}</span>
+                      <span className="text-xs font-bold text-slate-500 shrink-0 w-6 dark:text-slate-400">P{index + 1}</span>
                       <input
                         type="number" step="any" placeholder="Latitude" value={coord.lat === 0 ? '' : coord.lat}
                         onChange={(e) => { const next = [...coordinates]; next[index] = { ...next[index], lat: e.target.value === '' ? 0 : (parseFloat(e.target.value) || 0) }; setCoordinates(next); }}
-                        className="tv-input text-xs w-full bg-white h-9"
+                        className="tv-input text-xs w-full bg-white h-9 dark:bg-slate-900"
                         aria-label={`Point ${index + 1} latitude`}
                       />
                       <input
                         type="number" step="any" placeholder="Longitude" value={coord.lng === 0 ? '' : coord.lng}
                         onChange={(e) => { const next = [...coordinates]; next[index] = { ...next[index], lng: e.target.value === '' ? 0 : (parseFloat(e.target.value) || 0) }; setCoordinates(next); }}
-                        className="tv-input text-xs w-full bg-white h-9"
+                        className="tv-input text-xs w-full bg-white h-9 dark:bg-slate-900"
                         aria-label={`Point ${index + 1} longitude`}
                       />
                       {coordinates.length > 3 && (
                         <button
                           type="button"
                           onClick={() => setCoordinates(coordinates.filter((_, idx) => idx !== index))}
-                          className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg transition shrink-0"
+                          className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg transition shrink-0 dark:hover:bg-red-950/60"
                           aria-label={`Remove coordinate point ${index + 1}`}
                         >✕</button>
                       )}
@@ -592,7 +592,7 @@ export default function LandAreaCalculator() {
                     const last = coordinates[coordinates.length - 1] ?? { lat: 28.6139, lng: 77.209 };
                     setCoordinates([...coordinates, { lat: last.lat + 0.0005, lng: last.lng + 0.0005 }]);
                   }}
-                  className="py-1 px-3 bg-indigo-50 hover:bg-indigo-100 border border-indigo-150 text-indigo-700 text-xs font-semibold rounded-lg shadow-xs transition"
+                  className="py-1 px-3 bg-indigo-50 hover:bg-indigo-100 border border-indigo-150 text-indigo-700 text-xs font-semibold rounded-lg shadow-xs transition dark:bg-indigo-950/40 dark:text-indigo-300 dark:hover:bg-indigo-950/60 dark:border-indigo-900"
                 >
                   + Add Vertex Point
                 </button>
@@ -602,18 +602,18 @@ export default function LandAreaCalculator() {
           )}
 
           {/* Reset + Share buttons */}
-          <div className="flex gap-2 pt-2 border-t border-slate-100">
+          <div className="flex gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
             <button
               type="button"
               onClick={resetToDefaults}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-600 transition"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-600 transition dark:border-slate-800 dark:bg-slate-950/40 dark:hover:bg-slate-800 dark:text-slate-400"
             >
               <RotateCcw className="h-3 w-3" /> Reset to Defaults
             </button>
             <button
               type="button"
               onClick={copyShareLink}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-xs font-semibold text-indigo-700 transition"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-xs font-semibold text-indigo-700 transition dark:border-indigo-800 dark:bg-indigo-950/40 dark:text-indigo-300 dark:hover:bg-indigo-950/60"
             >
               <Share2 className="h-3 w-3" /> Copy Share Link
             </button>
@@ -627,32 +627,32 @@ export default function LandAreaCalculator() {
               <StatusBadge type="error">{calculation.error}</StatusBadge>
             </div>
           ) : (
-            <div className="rounded-2xl border border-teal-100 bg-gradient-to-br from-teal-50 to-emerald-50 p-6 shadow-sm space-y-4">
+            <div className="rounded-2xl border border-teal-100 bg-gradient-to-br from-teal-50 to-emerald-50 p-6 shadow-sm space-y-4 dark:border-teal-900 dark:from-teal-950/40 dark:to-emerald-950/40">
               <div>
-                <p className="text-[10px] font-black text-teal-600 uppercase tracking-widest">Calculated Area</p>
+                <p className="text-[10px] font-bold text-teal-600 uppercase tracking-widest dark:text-teal-400">Calculated Area</p>
                 <div className="mt-3 flex flex-wrap items-baseline gap-2">
-                  <span className="text-5xl font-black text-teal-700">{calculation.converted}</span>
-                  <span className="text-sm font-bold text-teal-600">{calculation.label}</span>
+                  <span className="text-5xl font-bold text-teal-700 dark:text-teal-300">{calculation.converted}</span>
+                  <span className="text-sm font-bold text-teal-600 dark:text-teal-400">{calculation.label}</span>
                 </div>
                 {/* Perimeter */}
                 {calculation.perimeter > 0 && (
-                  <p className="mt-2 text-xs text-teal-700 font-semibold">
+                  <p className="mt-2 text-xs text-teal-700 font-semibold dark:text-teal-300">
                     Perimeter ≈ {calculation.perimeter.toLocaleString('en-US', { maximumFractionDigits: 2 })} {dimUnit === 'm' ? 'meters' : 'feet'}
                   </p>
                 )}
-                <div className="mt-1 text-xs text-slate-500 font-medium">
+                <div className="mt-1 text-xs text-slate-500 font-medium dark:text-slate-400">
                   <p>Absolute: {calculation.sqFt.toLocaleString('en-US', { maximumFractionDigits: 0 })} sq ft</p>
                 </div>
               </div>
 
               {/* Canvas diagram for irregular */}
               {shape === 'irregular' && (
-                <div className="space-y-2 pt-2 border-t border-teal-100/50">
-                  <span className="block text-[10px] font-sans font-bold text-teal-600 uppercase tracking-wider">Visual Plot Map (Surveyor Triangulation)</span>
-                  <div className="border border-slate-200/60 rounded-xl bg-white p-2 shadow-xs">
+                <div className="space-y-2 pt-2 border-t border-teal-100/50 dark:border-teal-900">
+                  <span className="block text-[10px] font-sans font-bold text-teal-600 uppercase tracking-wider dark:text-teal-400">Visual Plot Map (Surveyor Triangulation)</span>
+                  <div className="border border-slate-200/60 rounded-xl bg-white p-2 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                     <canvas
                       ref={canvasRef}
-                      className="w-full aspect-[4/3] rounded-lg bg-slate-50/50"
+                      className="w-full aspect-[4/3] rounded-lg bg-slate-50/50 dark:bg-slate-950/40"
                       role="img"
                       aria-label={`Triangulation plot: Side A=${sideA} ${dimUnit}, B=${sideB} ${dimUnit}, C=${sideC} ${dimUnit}, D=${sideD} ${dimUnit}, Diag E=${diagonalE} ${dimUnit}`}
                     />
@@ -662,8 +662,8 @@ export default function LandAreaCalculator() {
 
               {/* SVG Coordinate diagram */}
               {shape === 'coordinate' && (
-                <div className="space-y-2 pt-2 border-t border-teal-100/50">
-                  <span className="block text-[10px] font-sans font-bold text-teal-600 uppercase tracking-wider">Visual Plot Map (SVG Coordinate Diagram)</span>
+                <div className="space-y-2 pt-2 border-t border-teal-100/50 dark:border-teal-900">
+                  <span className="block text-[10px] font-sans font-bold text-teal-600 uppercase tracking-wider dark:text-teal-400">Visual Plot Map (SVG Coordinate Diagram)</span>
                   <CoordinatePlot coords={coordinates} />
                 </div>
               )}
@@ -676,20 +676,20 @@ export default function LandAreaCalculator() {
 
           {/* ── Multi-unit comparison table ─────────────────────────────── */}
           {unitBreakdown.length > 0 && (
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
-              <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-2">
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3 dark:border-slate-800 dark:bg-slate-900">
+              <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-2 dark:text-slate-300">
                 <Ruler className="h-4 w-4 text-indigo-500" /> All Unit Equivalents
               </h3>
               <div className="grid gap-2 grid-cols-2 sm:grid-cols-3">
                 {unitBreakdown.map((item) => (
                   <div
                     key={item.key}
-                    className={`rounded-xl p-3 border text-center ${item.key === outputUnit ? 'bg-indigo-50 border-indigo-200' : 'bg-slate-50 border-slate-100'}`}
+                    className={`rounded-xl p-3 border text-center ${item.key === outputUnit ? 'bg-indigo-50 border-indigo-200 dark:bg-indigo-950/40 dark:border-indigo-800' : 'bg-slate-50 border-slate-100 dark:bg-slate-950/40 dark:border-slate-800'}`}
                   >
-                    <span className={`block text-[10px] font-sans font-bold uppercase tracking-wide truncate ${item.key === outputUnit ? 'text-indigo-600' : 'text-slate-600'}`}>
+                    <span className={`block text-[10px] font-sans font-bold uppercase tracking-wide truncate ${item.key === outputUnit ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-600 dark:text-slate-400'}`}>
                       {item.label}
                     </span>
-                    <span className={`block text-sm font-bold mt-0.5 font-mono truncate ${item.key === outputUnit ? 'text-indigo-700' : 'text-slate-700'}`}>
+                    <span className={`block text-sm font-bold mt-0.5 font-mono truncate ${item.key === outputUnit ? 'text-indigo-700 dark:text-indigo-300' : 'text-slate-700 dark:text-slate-300'}`}>
                       {item.value}
                     </span>
                   </div>
@@ -702,20 +702,20 @@ export default function LandAreaCalculator() {
 
       {/* ── Educational Section ─────────────────────────────────────────────── */}
       <div className="w-full">
-        <details className="group border border-slate-200 rounded-2xl bg-white p-6 shadow-sm transition-all duration-350">
-          <summary className="flex items-center justify-between cursor-pointer font-bold text-slate-800 list-none">
+        <details className="group border border-slate-200 rounded-2xl bg-white p-6 shadow-sm transition-all duration-350 dark:border-slate-800 dark:bg-slate-900">
+          <summary className="flex items-center justify-between cursor-pointer font-bold text-slate-800 list-none dark:text-slate-200">
             <div className="flex items-center gap-2.5 text-base">
-              <BookOpen className="h-5 w-5 text-indigo-600" />
+              <BookOpen className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
               <span>Plot Geometry Formulas &amp; Worked Examples</span>
             </div>
             <span className="transition-transform duration-300 group-open:rotate-180">
-              <ChevronDown className="h-5 w-5 text-slate-500" />
+              <ChevronDown className="h-5 w-5 text-slate-500 dark:text-slate-400" />
             </span>
           </summary>
 
-          <div className="mt-6 border-t border-slate-100 pt-6 space-y-6 text-sm text-slate-600 leading-relaxed">
+          <div className="mt-6 border-t border-slate-100 pt-6 space-y-6 text-sm text-slate-600 leading-relaxed dark:border-slate-800 dark:text-slate-400">
             <div>
-              <h4 className="font-bold text-slate-800 text-sm flex items-center gap-2 mb-2">
+              <h4 className="font-bold text-slate-800 text-sm flex items-center gap-2 mb-2 dark:text-slate-200">
                 <Calculator className="h-4.5 w-4.5 text-indigo-500" />
                 Mathematical Formulas for Shapes
               </h4>
@@ -727,36 +727,36 @@ export default function LandAreaCalculator() {
                   { label: 'Circle', formula: 'Area = π × Radius²', peri: 'Circumference = 2π × r' },
                   { label: 'Trapezoid', formula: 'Area = 0.5 × (Base1 + Base2) × Height' },
                 ].map((item) => (
-                  <div key={item.label} className="bg-slate-50 rounded-xl p-3.5 border border-slate-100 space-y-1">
-                    <span className="font-sans font-bold text-slate-700 block">{item.label}:</span>
-                    <div className="text-indigo-700 font-bold">{item.formula}</div>
-                    {item.peri && <div className="text-teal-700 font-semibold text-[10px]">{item.peri}</div>}
+                  <div key={item.label} className="bg-slate-50 rounded-xl p-3.5 border border-slate-100 space-y-1 dark:bg-slate-950/40 dark:border-slate-800">
+                    <span className="font-sans font-bold text-slate-700 block dark:text-slate-300">{item.label}:</span>
+                    <div className="text-indigo-700 font-bold dark:text-indigo-300">{item.formula}</div>
+                    {item.peri && <div className="text-teal-700 font-semibold text-[10px] dark:text-teal-300">{item.peri}</div>}
                   </div>
                 ))}
               </div>
             </div>
 
-            <hr className="border-slate-100" />
+            <hr className="border-slate-100 dark:border-slate-800" />
 
             <div>
-              <h4 className="font-bold text-slate-800 text-sm flex items-center gap-2 mb-2">
+              <h4 className="font-bold text-slate-800 text-sm flex items-center gap-2 mb-2 dark:text-slate-200">
                 Understanding Triangulation &amp; Heron&apos;s Formula
               </h4>
               <p className="mb-3">
                 Irregular 4-sided plots are split diagonally into two triangles. Each triangle&apos;s area is computed separately using Heron&apos;s Formula, and their sum is the total plot area:
               </p>
-              <div className="bg-slate-50 rounded-xl p-4 border border-slate-100 font-mono text-xs space-y-2.5">
+              <div className="bg-slate-50 rounded-xl p-4 border border-slate-100 font-mono text-xs space-y-2.5 dark:bg-slate-950/40 dark:border-slate-800">
                 <div><span className="text-slate-400"># Semi-perimeter:</span><br />s = (a + b + c) / 2</div>
                 <div><span className="text-slate-400"># Area:</span><br />Area = √[s(s − a)(s − b)(s − c)]</div>
               </div>
               <p className="mt-3 text-xs">
                 <strong>Worked Example:</strong> Side A=100 ft, B=80 ft, C=110 ft, D=70 ft, Diagonal E=120 ft:
               </p>
-              <div className="bg-slate-50 rounded-xl p-4 border border-slate-100 font-mono text-[11px] space-y-2 mt-2 leading-relaxed">
-                <div><span className="font-sans font-bold text-slate-700 block mb-1">1. △(A=100, B=80, E=120):</span>s1 = 150 → Area1 ≈ 3,968.63 sq ft</div>
-                <div><span className="font-sans font-bold text-slate-700 block mb-1">2. △(C=110, D=70, E=120):</span>s2 = 150 → Area2 ≈ 3,794.73 sq ft</div>
-                <hr className="border-slate-200" />
-                <div className="font-bold text-indigo-700">Total = 3,968.63 + 3,794.73 ≈ 7,763.36 sq ft</div>
+              <div className="bg-slate-50 rounded-xl p-4 border border-slate-100 font-mono text-[11px] space-y-2 mt-2 leading-relaxed dark:bg-slate-950/40 dark:border-slate-800">
+                <div><span className="font-sans font-bold text-slate-700 block mb-1 dark:text-slate-300">1. △(A=100, B=80, E=120):</span>s1 = 150 → Area1 ≈ 3,968.63 sq ft</div>
+                <div><span className="font-sans font-bold text-slate-700 block mb-1 dark:text-slate-300">2. △(C=110, D=70, E=120):</span>s2 = 150 → Area2 ≈ 3,794.73 sq ft</div>
+                <hr className="border-slate-200 dark:border-slate-800" />
+                <div className="font-bold text-indigo-700 dark:text-indigo-300">Total = 3,968.63 + 3,794.73 ≈ 7,763.36 sq ft</div>
               </div>
             </div>
           </div>

@@ -39,10 +39,10 @@ function useCurrencyFormatter(currency: CurrencyKey) {
 
 // ─── Loan Presets ────────────────────────────────────────────────────────────
 const LOAN_PRESETS = [
-  { label: '🏠 Home Loan', rate: 8.5, tenure: 20 },
-  { label: '🚗 Car Loan', rate: 9.5, tenure: 5 },
-  { label: '💳 Personal', rate: 13.0, tenure: 3 },
-  { label: '🎓 Education', rate: 11.0, tenure: 7 },
+  { label: 'Home Loan', rate: 8.5, tenure: 20 },
+  { label: 'Car Loan', rate: 9.5, tenure: 5 },
+  { label: 'Personal', rate: 13.0, tenure: 3 },
+  { label: 'Education', rate: 11.0, tenure: 7 },
 ] as const;
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -130,8 +130,8 @@ function AmortizationChart({
   };
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
-      <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-2">
+    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3 dark:border-slate-800 dark:bg-slate-900">
+      <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-2 dark:text-slate-300">
         <BarChart3 className="h-4 w-4 text-indigo-500" />
         Amortization Chart
       </h3>
@@ -155,9 +155,9 @@ function AmortizationChart({
         })}
 
         {/* Balance area fill */}
-        <path d={balanceArea} fill="rgba(99,102,241,0.08)" />
+        <path d={balanceArea} fill="rgba(27, 138, 104,0.08)" />
         {/* Balance line */}
-        <path d={balancePath} fill="none" stroke="#6366f1" strokeWidth="2.5" strokeLinejoin="round" />
+        <path d={balancePath} fill="none" stroke="#0ea5e9" strokeWidth="2.5" strokeLinejoin="round" />
         {/* Cumulative interest dashed line */}
         <path d={interestPath} fill="none" stroke="#f43f5e" strokeWidth="2" strokeDasharray="5,3" strokeLinejoin="round" />
 
@@ -169,7 +169,7 @@ function AmortizationChart({
         ))}
 
         {/* Legend */}
-        <rect x={PAD.left} y={6} width="8" height="8" fill="#6366f1" rx="2" />
+        <rect x={PAD.left} y={6} width="8" height="8" fill="#0ea5e9" rx="2" />
         <text x={PAD.left + 12} y={14} fontSize="9" fill="#64748b" fontFamily="sans-serif">
           Remaining Balance
         </text>
@@ -404,15 +404,15 @@ export default function EmiCalculator({ tool }: ToolRendererProps) {
 
       {/* ── Header row: Tabs + Currency ─────────────────────────────────────── */}
       <div className="flex flex-wrap gap-3 items-center justify-between">
-        <div className="flex rounded-xl bg-slate-100 p-1 gap-1 flex-wrap">
+        <div className="flex rounded-xl bg-slate-100 p-1 gap-1 flex-wrap dark:bg-slate-800">
           {(['emi', 'prepay', 'transfer'] as const).map((t) => {
-            const labels: Record<CalcTab, string> = { emi: '📊 EMI Calculator', prepay: '🚀 Prepayment', transfer: '🔄 Balance Transfer' };
+            const labels: Record<CalcTab, string> = { emi: 'EMI Calculator', prepay: 'Prepayment', transfer: 'Balance Transfer' };
             return (
               <button
                 key={t}
                 type="button"
                 onClick={() => setTab(t)}
-                className={`rounded-lg py-2 px-4 text-center text-xs font-bold transition-all ${tab === t ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`}
+                className={`rounded-lg py-2 px-4 text-center text-xs font-bold transition-all ${tab === t ? 'bg-white text-indigo-700 shadow-sm dark:bg-slate-900 dark:text-indigo-300' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'}`}
               >
                 {labels[t]}
               </button>
@@ -422,7 +422,7 @@ export default function EmiCalculator({ tool }: ToolRendererProps) {
         <select
           value={currency}
           onChange={(e) => setCurrency(e.target.value as CurrencyKey)}
-          className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 bg-white focus:outline-indigo-500"
+          className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 bg-white focus:outline-indigo-500 dark:border-slate-800 dark:text-slate-400 dark:bg-slate-900"
           aria-label="Select currency"
         >
           {(Object.entries(CURRENCIES) as [CurrencyKey, { symbol: string; name: string; locale: string }][]).map(([k, v]) => (
@@ -439,7 +439,7 @@ export default function EmiCalculator({ tool }: ToolRendererProps) {
             key={preset.label}
             type="button"
             onClick={() => { setInterestRate(preset.rate); setTenureYears(preset.tenure); }}
-            className="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-600 hover:border-indigo-300 hover:text-indigo-700 transition-all shadow-sm"
+            className="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-600 hover:border-indigo-300 hover:text-indigo-700 transition-all shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400 dark:hover:text-indigo-300"
           >
             {preset.label}
           </button>
@@ -453,81 +453,81 @@ export default function EmiCalculator({ tool }: ToolRendererProps) {
         <div className="space-y-6">
           <div className="grid gap-6 lg:grid-cols-12">
             {/* Inputs */}
-            <div className="lg:col-span-5 space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <div className="flex items-center gap-2 pb-2 border-b border-slate-100">
-                <Landmark className="h-5 w-5 text-indigo-600" />
-                <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider">Configure Loan Details</h3>
+            <div className="lg:col-span-5 space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+              <div className="flex items-center gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
+                <Landmark className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
+                <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider dark:text-slate-200">Your loan</h3>
               </div>
 
               <div className="space-y-2">
-                <div className="flex justify-between text-xs font-semibold text-slate-600">
+                <div className="flex justify-between text-xs font-semibold text-slate-600 dark:text-slate-400">
                   <label htmlFor="emi-loan-amt" className="tv-label font-bold">Loan Amount</label>
-                  <span className="text-indigo-600 font-bold">{fmtW(loanAmount)}</span>
+                  <span className="text-indigo-600 font-bold dark:text-indigo-400">{fmtW(loanAmount)}</span>
                 </div>
-                <input id="emi-loan-slider" type="range" min="100000" max="100000000" step="50000" value={loanAmount} onChange={(e) => setLoanAmount(Number(e.target.value))} className="w-full h-2 rounded-lg bg-slate-100 accent-indigo-600 cursor-pointer" aria-label="Loan amount slider" />
+                <input id="emi-loan-slider" type="range" min="100000" max="100000000" step="50000" value={loanAmount} onChange={(e) => setLoanAmount(Number(e.target.value))} className="w-full h-2 rounded-lg bg-slate-100 accent-indigo-600 cursor-pointer dark:bg-slate-800" aria-label="Loan amount slider" />
                 <input id="emi-loan-amt" type="number" value={loanAmount === 0 ? '' : loanAmount} onChange={(e) => setLoanAmount(Number(e.target.value))} className="tv-input" min="0" placeholder="e.g. 5000000" />
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
-                  <div className="flex justify-between text-xs font-semibold text-slate-600">
+                  <div className="flex justify-between text-xs font-semibold text-slate-600 dark:text-slate-400">
                     <label htmlFor="emi-rate" className="tv-label font-bold">Interest Rate (%)</label>
-                    <span className="text-indigo-600 font-bold">{interestRate}%</span>
+                    <span className="text-indigo-600 font-bold dark:text-indigo-400">{interestRate}%</span>
                   </div>
-                  <input id="emi-rate-slider" type="range" min="1" max="25" step="0.05" value={interestRate} onChange={(e) => setInterestRate(parseRate(e.target.value))} className="w-full h-2 rounded-lg bg-slate-100 accent-indigo-600 cursor-pointer" aria-label="Interest rate slider" />
+                  <input id="emi-rate-slider" type="range" min="1" max="25" step="0.05" value={interestRate} onChange={(e) => setInterestRate(parseRate(e.target.value))} className="w-full h-2 rounded-lg bg-slate-100 accent-indigo-600 cursor-pointer dark:bg-slate-800" aria-label="Interest rate slider" />
                   <input id="emi-rate" type="number" value={interestRate === 0 ? '' : interestRate} onChange={(e) => setInterestRate(parseRate(e.target.value))} className="tv-input" step="0.05" min="0" placeholder="e.g. 8.5" />
                 </div>
                 <div className="space-y-2">
-                  <div className="flex justify-between text-xs font-semibold text-slate-600">
+                  <div className="flex justify-between text-xs font-semibold text-slate-600 dark:text-slate-400">
                     <label htmlFor="emi-tenure" className="tv-label font-bold">Tenure (Years)</label>
-                    <span className="text-indigo-600 font-bold">{tenureYears} Yrs</span>
+                    <span className="text-indigo-600 font-bold dark:text-indigo-400">{tenureYears} Yrs</span>
                   </div>
-                  <input id="emi-tenure-slider" type="range" min="1" max="40" step="1" value={tenureYears} onChange={(e) => setTenureYears(parseYears(e.target.value))} className="w-full h-2 rounded-lg bg-slate-100 accent-indigo-600 cursor-pointer" aria-label="Tenure slider" />
+                  <input id="emi-tenure-slider" type="range" min="1" max="40" step="1" value={tenureYears} onChange={(e) => setTenureYears(parseYears(e.target.value))} className="w-full h-2 rounded-lg bg-slate-100 accent-indigo-600 cursor-pointer dark:bg-slate-800" aria-label="Tenure slider" />
                   <input id="emi-tenure" type="number" value={tenureYears === 0 ? '' : tenureYears} onChange={(e) => setTenureYears(parseYears(e.target.value))} className="tv-input" min="1" placeholder="e.g. 20" />
                 </div>
               </div>
 
               {/* Affordability checker */}
-              <div className="border-t border-slate-100 pt-3 space-y-3">
+              <div className="border-t border-slate-100 pt-3 space-y-3 dark:border-slate-800">
                 <button
                   type="button"
                   onClick={() => setShowAffordability((v) => !v)}
-                  className="flex items-center gap-2 text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition"
+                  className="flex items-center gap-2 text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition dark:text-indigo-400 dark:hover:text-indigo-300"
                 >
                   <Shield className="h-3.5 w-3.5" />
                   {showAffordability ? 'Hide' : 'Check'} Affordability (FOIR)
                 </button>
                 {showAffordability && (
-                  <div className="space-y-3 p-4 bg-indigo-50 border border-indigo-100 rounded-xl">
+                  <div className="space-y-3 p-4 bg-indigo-50 border border-indigo-100 rounded-xl dark:bg-indigo-950/40 dark:border-indigo-900">
                     <div className="space-y-2">
-                      <div className="flex justify-between text-xs font-semibold text-slate-600">
+                      <div className="flex justify-between text-xs font-semibold text-slate-600 dark:text-slate-400">
                         <label htmlFor="monthly-income" className="font-bold">Monthly Net Income</label>
-                        <span className="text-indigo-700 font-bold">{fmtW(monthlyIncome)}</span>
+                        <span className="text-indigo-700 font-bold dark:text-indigo-300">{fmtW(monthlyIncome)}</span>
                       </div>
                       <input
                         id="monthly-income"
                         type="number"
                         value={monthlyIncome === 0 ? '' : monthlyIncome}
                         onChange={(e) => setMonthlyIncome(Number(e.target.value))}
-                        className="tv-input bg-white"
+                        className="tv-input bg-white dark:bg-slate-900"
                         min="0"
                         placeholder="Enter monthly take-home"
                       />
                     </div>
                     <div className="grid grid-cols-2 gap-2 text-xs">
-                      <div className="bg-white rounded-lg p-2.5 border border-indigo-100">
+                      <div className="bg-white rounded-lg p-2.5 border border-indigo-100 dark:bg-slate-900 dark:border-indigo-900">
                         <span className="block text-slate-400">Safe EMI (40%)</span>
-                        <span className="font-bold text-indigo-700">{fmt(affordability.safeEmi)}</span>
+                        <span className="font-bold text-indigo-700 dark:text-indigo-300">{fmt(affordability.safeEmi)}</span>
                       </div>
-                      <div className="bg-white rounded-lg p-2.5 border border-indigo-100">
+                      <div className="bg-white rounded-lg p-2.5 border border-indigo-100 dark:bg-slate-900 dark:border-indigo-900">
                         <span className="block text-slate-400">Max Eligible Loan</span>
-                        <span className="font-bold text-indigo-700">{fmtW(affordability.maxLoan)}</span>
+                        <span className="font-bold text-indigo-700 dark:text-indigo-300">{fmtW(affordability.maxLoan)}</span>
                       </div>
                     </div>
-                    <div className={`text-xs font-semibold px-3 py-2 rounded-lg ${affordability.currentEmiPct <= 40 ? 'bg-emerald-50 text-emerald-700 border border-emerald-100' : 'bg-red-50 text-red-700 border border-red-100'}`}>
+                    <div className={`text-xs font-semibold px-3 py-2 rounded-lg ${affordability.currentEmiPct <= 40 ? 'bg-emerald-50 text-emerald-700 border border-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-900' : 'bg-red-50 text-red-700 border border-red-100 dark:bg-red-950/40 dark:text-red-300 dark:border-red-900'}`}>
                       {affordability.currentEmiPct <= 40
                         ? `✅ EMI is ${affordability.currentEmiPct}% of income — within safe FOIR limits.`
-                        : `⚠️ EMI is ${affordability.currentEmiPct}% of income — exceeds 40% FOIR safety limit.`}
+                        : `EMI is ${affordability.currentEmiPct}% of income — exceeds 40% FOIR safety limit.`}
                     </div>
                   </div>
                 )}
@@ -536,24 +536,24 @@ export default function EmiCalculator({ tool }: ToolRendererProps) {
 
             {/* Outputs */}
             <div className="lg:col-span-7 space-y-5">
-              <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-sm">
-                <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">Equated Monthly Installment (EMI)</span>
+              <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-indigo-50 p-6 shadow-sm dark:border-indigo-900 dark:from-indigo-950/40 dark:to-indigo-950/40">
+                <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest">You pay every month (EMI)</span>
                 <div className="mt-1">
-                  <span className="text-4xl font-black text-indigo-700">{fmt(emiResults.emi)}</span>
-                  <span className="text-xs text-slate-500 font-medium ml-1">/ month</span>
+                  <span className="text-4xl font-bold text-indigo-700 dark:text-indigo-300">{fmt(emiResults.emi)}</span>
+                  <span className="text-xs text-slate-500 font-medium ml-1 dark:text-slate-400">/ month</span>
                 </div>
-                <div className="mt-5 grid grid-cols-3 gap-3 border-t border-indigo-100 pt-4">
+                <div className="mt-5 grid grid-cols-3 gap-3 border-t border-indigo-100 pt-4 dark:border-indigo-900">
                   <div>
-                    <span className="block text-[10px] text-slate-500">Total Interest</span>
-                    <span className="text-sm font-bold text-red-600">{fmtW(emiResults.totalInterest)}</span>
+                    <span className="block text-[10px] text-slate-500 dark:text-slate-400">Total Interest</span>
+                    <span className="text-sm font-bold text-red-600 dark:text-red-400">{fmtW(emiResults.totalInterest)}</span>
                   </div>
                   <div>
-                    <span className="block text-[10px] text-slate-500">Total Payable</span>
-                    <span className="text-sm font-bold text-emerald-600">{fmtW(emiResults.totalPayment)}</span>
+                    <span className="block text-[10px] text-slate-500 dark:text-slate-400">Total Payable</span>
+                    <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400">{fmtW(emiResults.totalPayment)}</span>
                   </div>
                   <div>
-                    <span className="block text-[10px] text-slate-500">Interest Burden</span>
-                    <span className="text-sm font-bold text-orange-600">{emiResults.effectiveRate.toFixed(1)}%</span>
+                    <span className="block text-[10px] text-slate-500 dark:text-slate-400">Interest share</span>
+                    <span className="text-sm font-bold text-orange-600 dark:text-orange-400">{emiResults.effectiveRate.toFixed(1)}%</span>
                   </div>
                 </div>
                 <div className="mt-4 space-y-1.5">
@@ -561,7 +561,7 @@ export default function EmiCalculator({ tool }: ToolRendererProps) {
                     <div style={{ width: `${emiResults.principalPct}%` }} className="bg-indigo-600 transition-all duration-500" />
                     <div style={{ width: `${emiResults.interestPct}%` }} className="bg-rose-400 transition-all duration-500" />
                   </div>
-                  <div className="flex justify-between text-[10px] font-semibold text-slate-500">
+                  <div className="flex justify-between text-[10px] font-semibold text-slate-500 dark:text-slate-400">
                     <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-indigo-600 inline-block" /> Principal: {emiResults.principalPct}%</span>
                     <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-rose-400 inline-block" /> Interest: {emiResults.interestPct}%</span>
                   </div>
@@ -578,9 +578,9 @@ export default function EmiCalculator({ tool }: ToolRendererProps) {
                   { label: 'Annual Interest', value: fmtW(tenureYears > 0 ? emiResults.totalInterest / tenureYears : 0) },
                   { label: 'Total Payments', value: String(tenureYears * 12) },
                 ].map((s) => (
-                  <div key={s.label} className="rounded-xl border border-slate-200 bg-white p-3 text-center shadow-sm">
+                  <div key={s.label} className="rounded-xl border border-slate-200 bg-white p-3 text-center shadow-sm dark:border-slate-800 dark:bg-slate-900">
                     <div className="text-[10px] text-slate-400 font-semibold uppercase">{s.label}</div>
-                    <div className="text-sm font-bold text-slate-800 mt-0.5">{s.value}</div>
+                    <div className="text-sm font-bold text-slate-800 mt-0.5 dark:text-slate-200">{s.value}</div>
                   </div>
                 ))}
               </div>
@@ -591,14 +591,14 @@ export default function EmiCalculator({ tool }: ToolRendererProps) {
           <AmortizationChart schedule={emiResults.schedule} fmtW={fmtW} />
 
           {/* Rate comparison */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
-            <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-2">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3 dark:border-slate-800 dark:bg-slate-900">
+            <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-2 dark:text-slate-300">
               <BarChart3 className="h-4 w-4 text-indigo-500" /> Rate Sensitivity Comparison
             </h3>
             <div className="overflow-x-auto">
               <table className="w-full text-xs border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-200 text-slate-400 font-bold uppercase text-[10px]">
+                  <tr className="border-b border-slate-200 text-slate-400 font-bold uppercase text-[10px] dark:border-slate-800">
                     <th className="pb-2 text-left">Rate</th>
                     <th className="pb-2 text-right">Monthly EMI</th>
                     <th className="pb-2 text-right">Total Interest</th>
@@ -610,11 +610,11 @@ export default function EmiCalculator({ tool }: ToolRendererProps) {
                     const isCurrent = i === 1;
                     const diff = isCurrent ? 0 : row.totalInterest - emiResults.totalInterest;
                     return (
-                      <tr key={i} className={isCurrent ? 'bg-indigo-50/60' : 'hover:bg-slate-50'}>
-                        <td className="py-2 font-sans font-semibold text-slate-700">{row.rate.toFixed(2)}%{isCurrent ? ' ← current' : ''}</td>
-                        <td className="py-2 text-right text-slate-600">{fmt(row.emi)}</td>
-                        <td className={`py-2 text-right ${i === 0 ? 'text-emerald-600' : i > 1 ? 'text-red-500' : 'text-slate-600'}`}>{fmtW(row.totalInterest)}</td>
-                        <td className={`py-2 text-right font-bold ${diff < 0 ? 'text-emerald-600' : diff > 0 ? 'text-red-500' : 'text-slate-400'}`}>
+                      <tr key={i} className={isCurrent ? 'bg-indigo-50/60 dark:bg-indigo-950/40' : 'hover:bg-slate-50 dark:hover:bg-slate-800'}>
+                        <td className="py-2 font-sans font-semibold text-slate-700 dark:text-slate-300">{row.rate.toFixed(2)}%{isCurrent ? ' ← current' : ''}</td>
+                        <td className="py-2 text-right text-slate-600 dark:text-slate-400">{fmt(row.emi)}</td>
+                        <td className={`py-2 text-right ${i === 0 ? 'text-emerald-600 dark:text-emerald-400' : i > 1 ? 'text-red-500' : 'text-slate-600 dark:text-slate-400'}`}>{fmtW(row.totalInterest)}</td>
+                        <td className={`py-2 text-right font-bold ${diff < 0 ? 'text-emerald-600 dark:text-emerald-400' : diff > 0 ? 'text-red-500' : 'text-slate-400'}`}>
                           {isCurrent ? '—' : diff < 0 ? `−${fmtW(-diff)}` : `+${fmtW(diff)}`}
                         </td>
                       </tr>
@@ -627,13 +627,13 @@ export default function EmiCalculator({ tool }: ToolRendererProps) {
 
           {/* Tax benefit — India-only */}
           {currency === 'INR' && (
-            <div className="rounded-2xl border border-amber-200 bg-amber-50/50 p-5 shadow-sm space-y-3">
+            <div className="rounded-2xl border border-amber-200 bg-amber-50/50 p-5 shadow-sm space-y-3 dark:border-amber-900 dark:bg-amber-950/40">
               <div className="flex items-center justify-between">
-                <h3 className="text-xs font-bold text-amber-800 uppercase tracking-wider">🏛️ Tax Benefit Calculator (Home Loan)</h3>
+                <h3 className="text-xs font-bold text-amber-800 uppercase tracking-wider dark:text-amber-200">Tax you save on a home loan</h3>
                 <button
                   type="button"
                   onClick={() => setShowTax((v) => !v)}
-                  className="text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition"
+                  className="text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition dark:text-indigo-400 dark:hover:text-indigo-300"
                 >
                   {showTax ? 'Hide' : 'Show'} details
                 </button>
@@ -642,7 +642,7 @@ export default function EmiCalculator({ tool }: ToolRendererProps) {
                 <div className="space-y-3">
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="text-xs font-semibold text-slate-600" htmlFor="tax-slab">Your Income Tax Slab</label>
+                      <label className="text-xs font-semibold text-slate-600 dark:text-slate-400" htmlFor="tax-slab">Your Income Tax Slab</label>
                       <select
                         id="tax-slab"
                         value={taxSlab}
@@ -654,24 +654,24 @@ export default function EmiCalculator({ tool }: ToolRendererProps) {
                         <option value={30}>30% Slab</option>
                       </select>
                     </div>
-                    <div className="bg-white rounded-xl p-3 border border-amber-200 text-center flex flex-col justify-center">
-                      <span className="block text-[10px] text-slate-500">Annual Tax Saved</span>
-                      <span className="text-xl font-black text-amber-700">{fmt(taxBenefit.taxSaved)}</span>
+                    <div className="bg-white rounded-xl p-3 border border-amber-200 text-center flex flex-col justify-center dark:bg-slate-900 dark:border-amber-900">
+                      <span className="block text-[10px] text-slate-500 dark:text-slate-400">Annual Tax Saved</span>
+                      <span className="text-xl font-bold text-amber-700 dark:text-amber-300">{fmt(taxBenefit.taxSaved)}</span>
                     </div>
                   </div>
                   <div className="grid grid-cols-2 gap-2 text-xs">
-                    <div className="bg-white rounded-lg p-2.5 border border-amber-100">
-                      <span className="block text-slate-500">Sec 24B (Interest up to ₹2L)</span>
-                      <span className="font-bold text-slate-700">{fmt(taxBenefit.sec24B)} / yr</span>
+                    <div className="bg-white rounded-lg p-2.5 border border-amber-100 dark:bg-slate-900 dark:border-amber-900">
+                      <span className="block text-slate-500 dark:text-slate-400">Sec 24B (Interest up to ₹2L)</span>
+                      <span className="font-bold text-slate-700 dark:text-slate-300">{fmt(taxBenefit.sec24B)} / yr</span>
                       <span className="block text-[10px] text-slate-400">Year 1 interest: {fmt(taxBenefit.annualInterest)}</span>
                     </div>
-                    <div className="bg-white rounded-lg p-2.5 border border-amber-100">
-                      <span className="block text-slate-500">Sec 80C (Principal up to ₹1.5L)</span>
-                      <span className="font-bold text-slate-700">{fmt(taxBenefit.sec80C)} / yr</span>
+                    <div className="bg-white rounded-lg p-2.5 border border-amber-100 dark:bg-slate-900 dark:border-amber-900">
+                      <span className="block text-slate-500 dark:text-slate-400">Sec 80C (Principal up to ₹1.5L)</span>
+                      <span className="font-bold text-slate-700 dark:text-slate-300">{fmt(taxBenefit.sec80C)} / yr</span>
                       <span className="block text-[10px] text-slate-400">Year 1 principal: {fmt(taxBenefit.annualPrincipal)}</span>
                     </div>
                   </div>
-                  <p className="text-[10px] text-amber-700 leading-normal">
+                  <p className="text-[10px] text-amber-700 leading-normal dark:text-amber-300">
                     *Applicable on self-occupied home loans. Sec 24B allows interest deduction up to ₹2L p.a. Sec 80C allows principal repayment up to ₹1.5L p.a. Consult a CA for actual tax filing.
                   </p>
                 </div>
@@ -680,14 +680,14 @@ export default function EmiCalculator({ tool }: ToolRendererProps) {
           )}
 
           {/* Amortization schedule table */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
             <div className="flex justify-between items-center mb-4">
-              <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider">Yearly Amortization Schedule</h3>
+              <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider dark:text-slate-300">Year by year</h3>
               <button
                 onClick={exportToCsv}
                 type="button"
                 disabled={emiResults.schedule.length === 0}
-                className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-bold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition-all disabled:opacity-40"
+                className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-bold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition-all disabled:opacity-40 dark:text-indigo-400 dark:bg-indigo-950/40 dark:hover:bg-indigo-950/60"
                 aria-label="Export amortization schedule to CSV"
               >
                 <FileDown className="h-3.5 w-3.5" />Export CSV
@@ -696,7 +696,7 @@ export default function EmiCalculator({ tool }: ToolRendererProps) {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-200 text-slate-400 font-bold uppercase tracking-wider text-[10px]">
+                  <tr className="border-b border-slate-200 text-slate-400 font-bold uppercase tracking-wider text-[10px] dark:border-slate-800">
                     <th className="pb-2 pr-3">Year</th>
                     <th className="pb-2 text-right pr-3">Principal Paid</th>
                     <th className="pb-2 text-right pr-3">Interest Paid</th>
@@ -704,14 +704,14 @@ export default function EmiCalculator({ tool }: ToolRendererProps) {
                     <th className="pb-2 text-right">Balance</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-50 font-mono text-[11px] text-slate-600">
+                <tbody className="divide-y divide-slate-50 font-mono text-[11px] text-slate-600 dark:text-slate-400">
                   {emiResults.schedule.map((row) => (
-                    <tr key={row.year} className="hover:bg-slate-50 transition-colors">
-                      <td className="py-2 pr-3 font-semibold text-slate-700">Year {row.year}</td>
-                      <td className="py-2 pr-3 text-right text-indigo-600">{fmt(row.principalPaid)}</td>
+                    <tr key={row.year} className="hover:bg-slate-50 transition-colors dark:hover:bg-slate-800">
+                      <td className="py-2 pr-3 font-semibold text-slate-700 dark:text-slate-300">Year {row.year}</td>
+                      <td className="py-2 pr-3 text-right text-indigo-600 dark:text-indigo-400">{fmt(row.principalPaid)}</td>
                       <td className="py-2 pr-3 text-right text-rose-500 font-bold">{fmt(row.interestPaid)}</td>
-                      <td className="py-2 pr-3 text-right text-slate-500">{fmt(row.cumulativePrincipal)}</td>
-                      <td className="py-2 text-right text-emerald-600 font-bold">{fmt(row.balance)}</td>
+                      <td className="py-2 pr-3 text-right text-slate-500 dark:text-slate-400">{fmt(row.cumulativePrincipal)}</td>
+                      <td className="py-2 text-right text-emerald-600 font-bold dark:text-emerald-400">{fmt(row.balance)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -727,36 +727,36 @@ export default function EmiCalculator({ tool }: ToolRendererProps) {
       {tab === 'prepay' && (
         <div className="space-y-6">
           <div className="grid gap-6 lg:grid-cols-12">
-            <div className="lg:col-span-5 space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <div className="flex items-center gap-2 pb-2 border-b border-slate-100">
-                <TrendingDown className="h-5 w-5 text-emerald-600" />
-                <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider">Prepayment Settings</h3>
+            <div className="lg:col-span-5 space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+              <div className="flex items-center gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
+                <TrendingDown className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
+                <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider dark:text-slate-200">Pay extra</h3>
               </div>
-              <div className="rounded-lg bg-indigo-50 border border-indigo-100 p-3 text-[11px] text-indigo-700">
+              <div className="rounded-lg bg-indigo-50 border border-indigo-100 p-3 text-[11px] text-indigo-700 dark:bg-indigo-950/40 dark:border-indigo-900 dark:text-indigo-300">
                 Based on: <strong>{fmtW(loanAmount)}</strong> @ <strong>{interestRate}%</strong> for <strong>{tenureYears} yrs</strong>. Change in EMI tab.
               </div>
               <div className="space-y-2">
                 <label className="tv-label font-bold">Prepayment Frequency</label>
-                <div className="flex rounded-lg bg-slate-100 p-1 mt-1">
-                  <button type="button" onClick={() => setPrepayFrequency('annual')} className={`flex-1 rounded-md py-1.5 text-xs font-bold transition-all ${prepayFrequency === 'annual' ? 'bg-white text-emerald-700 shadow-sm' : 'text-slate-600'}`}>Annual Extra Payment</button>
-                  <button type="button" onClick={() => setPrepayFrequency('one-time')} className={`flex-1 rounded-md py-1.5 text-xs font-bold transition-all ${prepayFrequency === 'one-time' ? 'bg-white text-emerald-700 shadow-sm' : 'text-slate-600'}`}>One-Time Lump Sum</button>
+                <div className="flex rounded-lg bg-slate-100 p-1 mt-1 dark:bg-slate-800">
+                  <button type="button" onClick={() => setPrepayFrequency('annual')} className={`flex-1 rounded-md py-1.5 text-xs font-bold transition-all ${prepayFrequency === 'annual' ? 'bg-white text-emerald-700 shadow-sm dark:bg-slate-900 dark:text-emerald-300' : 'text-slate-600 dark:text-slate-400'}`}>Annual Extra Payment</button>
+                  <button type="button" onClick={() => setPrepayFrequency('one-time')} className={`flex-1 rounded-md py-1.5 text-xs font-bold transition-all ${prepayFrequency === 'one-time' ? 'bg-white text-emerald-700 shadow-sm dark:bg-slate-900 dark:text-emerald-300' : 'text-slate-600 dark:text-slate-400'}`}>One-Time Lump Sum</button>
                 </div>
               </div>
               <div className="space-y-2">
-                <div className="flex justify-between text-xs font-semibold text-slate-600">
+                <div className="flex justify-between text-xs font-semibold text-slate-600 dark:text-slate-400">
                   <label className="tv-label font-bold">Extra Payment Amount</label>
-                  <span className="text-emerald-600 font-bold">{fmtW(prepayAmount)}</span>
+                  <span className="text-emerald-600 font-bold dark:text-emerald-400">{fmtW(prepayAmount)}</span>
                 </div>
-                <input type="range" min="10000" max="2000000" step="10000" value={prepayAmount} onChange={(e) => setPrepayAmount(Number(e.target.value))} className="w-full h-2 rounded-lg bg-slate-100 accent-emerald-600 cursor-pointer" aria-label="Prepayment amount slider" />
+                <input type="range" min="10000" max="2000000" step="10000" value={prepayAmount} onChange={(e) => setPrepayAmount(Number(e.target.value))} className="w-full h-2 rounded-lg bg-slate-100 accent-emerald-600 cursor-pointer dark:bg-slate-800" aria-label="Prepayment amount slider" />
                 <input aria-label="Prepayment amount" type="number" value={prepayAmount === 0 ? '' : prepayAmount} onChange={(e) => setPrepayAmount(Number(e.target.value))} className="tv-input" placeholder="Extra payment amount" />
               </div>
               {prepayFrequency === 'one-time' && (
                 <div className="space-y-2">
-                  <div className="flex justify-between text-xs font-semibold text-slate-600">
+                  <div className="flex justify-between text-xs font-semibold text-slate-600 dark:text-slate-400">
                     <label className="tv-label font-bold">Prepay at End of Year</label>
-                    <span className="text-emerald-600 font-bold">Year {prepayYear}</span>
+                    <span className="text-emerald-600 font-bold dark:text-emerald-400">Year {prepayYear}</span>
                   </div>
-                  <input type="range" min="1" max={tenureYears} step="1" value={prepayYear || 1} onChange={(e) => setPrepayYear(Number(e.target.value))} className="w-full h-2 rounded-lg bg-slate-100 accent-emerald-600 cursor-pointer" aria-label="Year to prepay slider" />
+                  <input type="range" min="1" max={tenureYears} step="1" value={prepayYear || 1} onChange={(e) => setPrepayYear(Number(e.target.value))} className="w-full h-2 rounded-lg bg-slate-100 accent-emerald-600 cursor-pointer dark:bg-slate-800" aria-label="Year to prepay slider" />
                   <input aria-label="Prepayment year"
                     type="number"
                     value={prepayYear === 0 ? '' : prepayYear}
@@ -781,17 +781,17 @@ export default function EmiCalculator({ tool }: ToolRendererProps) {
             <div className="lg:col-span-7 space-y-5">
               {prepayResults ? (
                 <>
-                  <div className="rounded-2xl border border-emerald-100 bg-gradient-to-br from-emerald-50 to-teal-50 p-6 shadow-sm">
-                    <span className="text-[10px] font-black text-emerald-600 uppercase tracking-widest">Total Interest Saved</span>
-                    <div className="mt-1"><span className="text-4xl font-black text-emerald-700">{fmtW(prepayResults.savedInterest)}</span></div>
-                    <div className="mt-5 grid grid-cols-2 gap-4 border-t border-emerald-100 pt-4">
+                  <div className="rounded-2xl border border-emerald-100 bg-gradient-to-br from-emerald-50 to-teal-50 p-6 shadow-sm dark:border-emerald-900 dark:from-emerald-950/40 dark:to-teal-950/40">
+                    <span className="text-[10px] font-bold text-emerald-600 uppercase tracking-widest dark:text-emerald-400">Total Interest Saved</span>
+                    <div className="mt-1"><span className="text-4xl font-bold text-emerald-700 dark:text-emerald-300">{fmtW(prepayResults.savedInterest)}</span></div>
+                    <div className="mt-5 grid grid-cols-2 gap-4 border-t border-emerald-100 pt-4 dark:border-emerald-900">
                       <div>
-                        <span className="block text-[10px] text-slate-500">New Loan Tenure</span>
-                        <span className="text-sm font-bold text-slate-800">{prepayResults.newTenureYears} yrs {prepayResults.newTenureMonths} mos</span>
+                        <span className="block text-[10px] text-slate-500 dark:text-slate-400">New Loan Tenure</span>
+                        <span className="text-sm font-bold text-slate-800 dark:text-slate-200">{prepayResults.newTenureYears} yrs {prepayResults.newTenureMonths} mos</span>
                       </div>
                       <div>
-                        <span className="block text-[10px] text-slate-500">Time Saved</span>
-                        <span className="text-sm font-bold text-emerald-600">
+                        <span className="block text-[10px] text-slate-500 dark:text-slate-400">Time Saved</span>
+                        <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400">
                           {prepayResults.savedYears > 0 ? `${prepayResults.savedYears} yr${prepayResults.savedYears > 1 ? 's' : ''} ` : ''}
                           {prepayResults.savedRemainingMonths > 0 ? `${prepayResults.savedRemainingMonths} mos` : ''}
                           {prepayResults.savedYears === 0 && prepayResults.savedRemainingMonths === 0 ? '0 months' : ''}
@@ -799,32 +799,32 @@ export default function EmiCalculator({ tool }: ToolRendererProps) {
                       </div>
                     </div>
                   </div>
-                  <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                    <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-4">Before vs After Prepayment</h4>
+                  <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-4 dark:text-slate-300">Before vs After Prepayment</h4>
                     <div className="overflow-x-auto">
                       <table className="w-full text-xs border-collapse">
                         <thead>
-                          <tr className="border-b border-slate-200 text-slate-400 font-bold uppercase text-[10px]">
+                          <tr className="border-b border-slate-200 text-slate-400 font-bold uppercase text-[10px] dark:border-slate-800">
                             <th className="pb-2 text-left">Metric</th>
                             <th className="pb-2 text-right">Without Prepay</th>
-                            <th className="pb-2 text-right text-emerald-600">With Prepay</th>
+                            <th className="pb-2 text-right text-emerald-600 dark:text-emerald-400">With Prepay</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-50 font-mono text-[11px] text-slate-600">
-                          <tr><td className="py-2.5 font-sans text-slate-700">Loan Tenure</td><td className="py-2.5 text-right">{tenureYears} years</td><td className="py-2.5 text-right text-emerald-600 font-bold">{prepayResults.newTenureYears} yrs {prepayResults.newTenureMonths} mos</td></tr>
-                          <tr><td className="py-2.5 font-sans text-slate-700">Total Interest</td><td className="py-2.5 text-right text-red-500">{fmtW(emiResults.totalInterest)}</td><td className="py-2.5 text-right text-emerald-600 font-bold">{fmtW(prepayResults.totalInterestPaid)}</td></tr>
-                          <tr><td className="py-2.5 font-sans text-slate-700">Total Payment</td><td className="py-2.5 text-right">{fmtW(emiResults.totalPayment)}</td><td className="py-2.5 text-right text-emerald-600 font-bold">{fmtW(loanAmount + prepayResults.totalInterestPaid)}</td></tr>
-                          <tr className="bg-emerald-50/50"><td className="py-2.5 font-sans font-bold text-emerald-800">Net Savings</td><td className="py-2.5 text-right text-slate-400">—</td><td className="py-2.5 text-right font-bold text-emerald-700">{fmtW(prepayResults.savedInterest)}</td></tr>
+                        <tbody className="divide-y divide-slate-50 font-mono text-[11px] text-slate-600 dark:text-slate-400">
+                          <tr><td className="py-2.5 font-sans text-slate-700 dark:text-slate-300">Loan Tenure</td><td className="py-2.5 text-right">{tenureYears} years</td><td className="py-2.5 text-right text-emerald-600 font-bold dark:text-emerald-400">{prepayResults.newTenureYears} yrs {prepayResults.newTenureMonths} mos</td></tr>
+                          <tr><td className="py-2.5 font-sans text-slate-700 dark:text-slate-300">Total Interest</td><td className="py-2.5 text-right text-red-500">{fmtW(emiResults.totalInterest)}</td><td className="py-2.5 text-right text-emerald-600 font-bold dark:text-emerald-400">{fmtW(prepayResults.totalInterestPaid)}</td></tr>
+                          <tr><td className="py-2.5 font-sans text-slate-700 dark:text-slate-300">Total Payment</td><td className="py-2.5 text-right">{fmtW(emiResults.totalPayment)}</td><td className="py-2.5 text-right text-emerald-600 font-bold dark:text-emerald-400">{fmtW(loanAmount + prepayResults.totalInterestPaid)}</td></tr>
+                          <tr className="bg-emerald-50/50 dark:bg-emerald-950/40"><td className="py-2.5 font-sans font-bold text-emerald-800 dark:text-emerald-300">Net Savings</td><td className="py-2.5 text-right text-slate-400">—</td><td className="py-2.5 text-right font-bold text-emerald-700 dark:text-emerald-300">{fmtW(prepayResults.savedInterest)}</td></tr>
                         </tbody>
                       </table>
                     </div>
-                    <div className="mt-4 rounded-lg bg-amber-50 border border-amber-100 p-3 text-[11px] text-amber-700">
-                      💡 <strong>Tip:</strong> Making prepayments in the early years saves the most interest since interest is front-loaded. Confirm prepayment charges with your lender (usually 0–2% of prepaid amount).
+                    <div className="mt-4 rounded-lg bg-amber-50 border border-amber-100 p-3 text-[11px] text-amber-700 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-900">
+                      <strong>Tip:</strong> Making prepayments in the early years saves the most interest since interest is front-loaded. Confirm prepayment charges with your lender (usually 0–2% of prepaid amount).
                     </div>
                   </div>
                 </>
               ) : (
-                <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center text-slate-400 text-sm">Configure prepayment settings to see savings.</div>
+                <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center text-slate-400 text-sm dark:border-slate-800 dark:bg-slate-900">Add an extra payment to see how much you save.</div>
               )}
             </div>
           </div>
@@ -837,55 +837,55 @@ export default function EmiCalculator({ tool }: ToolRendererProps) {
       {tab === 'transfer' && (
         <div className="space-y-6">
           <div className="grid gap-6 lg:grid-cols-12">
-            <div className="lg:col-span-5 space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <div className="flex items-center gap-2 pb-2 border-b border-slate-100">
-                <ArrowLeftRight className="h-5 w-5 text-violet-600" />
-                <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider">Balance Transfer Details</h3>
+            <div className="lg:col-span-5 space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+              <div className="flex items-center gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
+                <ArrowLeftRight className="h-5 w-5 text-violet-600 dark:text-violet-400" />
+                <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider dark:text-slate-200">Balance Transfer Details</h3>
               </div>
-              <p className="text-xs text-slate-500">Enter your outstanding loan and new lender&apos;s offer to see if switching banks makes financial sense.</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Enter your outstanding loan and new lender&apos;s offer to see if switching banks makes financial sense.</p>
 
-              <div className="space-y-2 p-3 bg-slate-50 rounded-xl border border-slate-100">
-                <div className="flex justify-between text-xs font-semibold text-slate-600">
+              <div className="space-y-2 p-3 bg-slate-50 rounded-xl border border-slate-100 dark:bg-slate-950/40 dark:border-slate-800">
+                <div className="flex justify-between text-xs font-semibold text-slate-600 dark:text-slate-400">
                   <span className="font-bold">Outstanding Loan Amount</span>
-                  <span className="text-violet-600 font-bold">{fmtW(loanAmount)}</span>
+                  <span className="text-violet-600 font-bold dark:text-violet-400">{fmtW(loanAmount)}</span>
                 </div>
                 <p className="text-[10px] text-slate-400">Uses loan amount from EMI tab. Change it there.</p>
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
-                  <div className="flex justify-between text-xs font-semibold text-slate-600">
+                  <div className="flex justify-between text-xs font-semibold text-slate-600 dark:text-slate-400">
                     <label htmlFor="bt-current-rate" className="tv-label font-bold">Current Bank Rate (%)</label>
                     <span className="text-red-500 font-bold">{btCurrentRate}%</span>
                   </div>
-                  <input id="bt-current-rate-slider" type="range" min="5" max="25" step="0.1" value={btCurrentRate} onChange={(e) => setBtCurrentRate(parseRate(e.target.value))} className="w-full h-2 rounded-lg bg-slate-100 accent-red-500 cursor-pointer" aria-label="Current bank rate slider" />
+                  <input id="bt-current-rate-slider" type="range" min="5" max="25" step="0.1" value={btCurrentRate} onChange={(e) => setBtCurrentRate(parseRate(e.target.value))} className="w-full h-2 rounded-lg bg-slate-100 accent-red-500 cursor-pointer dark:bg-slate-800" aria-label="Current bank rate slider" />
                   <input id="bt-current-rate" type="number" placeholder="0" value={btCurrentRate === 0 ? '' : btCurrentRate} onChange={(e) => setBtCurrentRate(parseRate(e.target.value))} className="tv-input" step="0.1" min="0" />
                 </div>
                 <div className="space-y-2">
-                  <div className="flex justify-between text-xs font-semibold text-slate-600">
+                  <div className="flex justify-between text-xs font-semibold text-slate-600 dark:text-slate-400">
                     <label htmlFor="bt-new-rate" className="tv-label font-bold">New Bank Rate (%)</label>
-                    <span className="text-emerald-600 font-bold">{btNewRate}%</span>
+                    <span className="text-emerald-600 font-bold dark:text-emerald-400">{btNewRate}%</span>
                   </div>
-                  <input id="bt-new-rate-slider" type="range" min="5" max="25" step="0.1" value={btNewRate} onChange={(e) => setBtNewRate(parseRate(e.target.value))} className="w-full h-2 rounded-lg bg-slate-100 accent-emerald-500 cursor-pointer" aria-label="New bank rate slider" />
+                  <input id="bt-new-rate-slider" type="range" min="5" max="25" step="0.1" value={btNewRate} onChange={(e) => setBtNewRate(parseRate(e.target.value))} className="w-full h-2 rounded-lg bg-slate-100 accent-emerald-500 cursor-pointer dark:bg-slate-800" aria-label="New bank rate slider" />
                   <input id="bt-new-rate" type="number" placeholder="0" value={btNewRate === 0 ? '' : btNewRate} onChange={(e) => setBtNewRate(parseRate(e.target.value))} className="tv-input" step="0.1" min="0" />
                 </div>
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
-                  <div className="flex justify-between text-xs font-semibold text-slate-600">
+                  <div className="flex justify-between text-xs font-semibold text-slate-600 dark:text-slate-400">
                     <label htmlFor="bt-remaining" className="tv-label font-bold">Remaining Tenure (Yrs)</label>
-                    <span className="text-violet-600 font-bold">{btRemainingTenure} Yrs</span>
+                    <span className="text-violet-600 font-bold dark:text-violet-400">{btRemainingTenure} Yrs</span>
                   </div>
-                  <input id="bt-remaining-slider" type="range" min="1" max="40" step="1" value={btRemainingTenure} onChange={(e) => setBtRemainingTenure(parseYears(e.target.value))} className="w-full h-2 rounded-lg bg-slate-100 accent-violet-500 cursor-pointer" aria-label="Remaining tenure slider" />
+                  <input id="bt-remaining-slider" type="range" min="1" max="40" step="1" value={btRemainingTenure} onChange={(e) => setBtRemainingTenure(parseYears(e.target.value))} className="w-full h-2 rounded-lg bg-slate-100 accent-violet-500 cursor-pointer dark:bg-slate-800" aria-label="Remaining tenure slider" />
                   <input id="bt-remaining" type="number" placeholder="0" value={btRemainingTenure === 0 ? '' : btRemainingTenure} onChange={(e) => setBtRemainingTenure(parseYears(e.target.value))} className="tv-input" min="1" />
                 </div>
                 <div className="space-y-2">
-                  <div className="flex justify-between text-xs font-semibold text-slate-600">
+                  <div className="flex justify-between text-xs font-semibold text-slate-600 dark:text-slate-400">
                     <label htmlFor="bt-fee" className="tv-label font-bold">Processing Fee (%)</label>
-                    <span className="text-violet-600 font-bold">{btProcessingFee}%</span>
+                    <span className="text-violet-600 font-bold dark:text-violet-400">{btProcessingFee}%</span>
                   </div>
-                  <input id="bt-fee-slider" type="range" min="0" max="3" step="0.1" value={btProcessingFee} onChange={(e) => setBtProcessingFee(Number(e.target.value))} className="w-full h-2 rounded-lg bg-slate-100 accent-violet-500 cursor-pointer" aria-label="Processing fee percentage slider" />
+                  <input id="bt-fee-slider" type="range" min="0" max="3" step="0.1" value={btProcessingFee} onChange={(e) => setBtProcessingFee(Number(e.target.value))} className="w-full h-2 rounded-lg bg-slate-100 accent-violet-500 cursor-pointer dark:bg-slate-800" aria-label="Processing fee percentage slider" />
                   <input id="bt-fee" type="number" placeholder="0" value={btProcessingFee === 0 ? '' : btProcessingFee} onChange={(e) => setBtProcessingFee(Number(e.target.value))} className="tv-input" step="0.1" min="0" />
                 </div>
               </div>
@@ -894,47 +894,47 @@ export default function EmiCalculator({ tool }: ToolRendererProps) {
             <div className="lg:col-span-7 space-y-5">
               {btResults ? (
                 <>
-                  <div className={`rounded-2xl border p-6 shadow-sm ${btResults.worthIt ? 'border-emerald-100 bg-gradient-to-br from-emerald-50 to-teal-50' : 'border-red-100 bg-gradient-to-br from-red-50 to-rose-50'}`}>
-                    <span className={`text-[10px] font-black uppercase tracking-widest ${btResults.worthIt ? 'text-emerald-600' : 'text-red-600'}`}>
+                  <div className={`rounded-2xl border p-6 shadow-sm ${btResults.worthIt ? 'border-emerald-100 bg-gradient-to-br from-emerald-50 to-teal-50 dark:border-emerald-900 dark:from-emerald-950/40 dark:to-teal-950/40' : 'border-red-100 bg-gradient-to-br from-red-50 to-rose-50 dark:border-red-900 dark:from-red-950/40 dark:to-rose-950/40'}`}>
+                    <span className={`text-[10px] font-bold uppercase tracking-widest ${btResults.worthIt ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
                       {btResults.worthIt ? '✅ Balance Transfer is Worth It!' : '❌ Transfer Not Recommended'}
                     </span>
                     <div className="mt-1">
-                      <span className={`text-4xl font-black ${btResults.worthIt ? 'text-emerald-700' : 'text-red-700'}`}>{fmtW(Math.abs(btResults.netSaving))}</span>
-                      <span className="text-xs text-slate-500 ml-1 font-medium">{btResults.worthIt ? 'net savings' : 'net loss after fees'}</span>
+                      <span className={`text-4xl font-bold ${btResults.worthIt ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300'}`}>{fmtW(Math.abs(btResults.netSaving))}</span>
+                      <span className="text-xs text-slate-500 ml-1 font-medium dark:text-slate-400">{btResults.worthIt ? 'net savings' : 'net loss after fees'}</span>
                     </div>
-                    <div className={`mt-5 grid grid-cols-2 gap-4 border-t pt-4 ${btResults.worthIt ? 'border-emerald-100' : 'border-red-100'}`}>
+                    <div className={`mt-5 grid grid-cols-2 gap-4 border-t pt-4 ${btResults.worthIt ? 'border-emerald-100 dark:border-emerald-900' : 'border-red-100 dark:border-red-900'}`}>
                       <div>
-                        <span className="block text-[10px] text-slate-500">Monthly EMI Saving</span>
-                        <span className="text-sm font-bold text-slate-800">{fmt(btResults.emiC - btResults.emiN)} / mo</span>
+                        <span className="block text-[10px] text-slate-500 dark:text-slate-400">Monthly EMI Saving</span>
+                        <span className="text-sm font-bold text-slate-800 dark:text-slate-200">{fmt(btResults.emiC - btResults.emiN)} / mo</span>
                       </div>
                       <div>
-                        <span className="block text-[10px] text-slate-500">Break-even Period</span>
-                        <span className="text-sm font-bold text-slate-800">{btResults.breakEvenMonths > 0 ? `${btResults.breakEvenMonths} months` : 'N/A'}</span>
+                        <span className="block text-[10px] text-slate-500 dark:text-slate-400">Break-even Period</span>
+                        <span className="text-sm font-bold text-slate-800 dark:text-slate-200">{btResults.breakEvenMonths > 0 ? `${btResults.breakEvenMonths} months` : 'N/A'}</span>
                       </div>
                     </div>
                   </div>
 
-                  <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                    <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-4">Current Bank vs New Bank</h4>
+                  <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-4 dark:text-slate-300">Current Bank vs New Bank</h4>
                     <div className="overflow-x-auto">
                       <table className="w-full text-xs border-collapse">
                         <thead>
-                          <tr className="border-b border-slate-200 text-slate-400 font-bold uppercase text-[10px]">
+                          <tr className="border-b border-slate-200 text-slate-400 font-bold uppercase text-[10px] dark:border-slate-800">
                             <th className="pb-2 text-left">Metric</th>
                             <th className="pb-2 text-right text-red-500">Current Bank</th>
-                            <th className="pb-2 text-right text-emerald-600">New Bank</th>
+                            <th className="pb-2 text-right text-emerald-600 dark:text-emerald-400">New Bank</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-50 font-mono text-[11px] text-slate-600">
-                          <tr><td className="py-2.5 font-sans text-slate-700">Interest Rate</td><td className="py-2.5 text-right text-red-500">{btCurrentRate}%</td><td className="py-2.5 text-right text-emerald-600 font-bold">{btNewRate}%</td></tr>
-                          <tr><td className="py-2.5 font-sans text-slate-700">Monthly EMI</td><td className="py-2.5 text-right">{fmt(btResults.emiC)}</td><td className="py-2.5 text-right text-emerald-600 font-bold">{fmt(btResults.emiN)}</td></tr>
-                          <tr><td className="py-2.5 font-sans text-slate-700">Total Outflow</td><td className="py-2.5 text-right text-red-500">{fmtW(btResults.totalC)}</td><td className="py-2.5 text-right text-emerald-600 font-bold">{fmtW(btResults.totalN)}</td></tr>
-                          <tr><td className="py-2.5 font-sans text-slate-700">Gross Saving</td><td className="py-2.5 text-right text-slate-400">—</td><td className="py-2.5 text-right text-emerald-600 font-bold">{fmtW(btResults.grossSaving)}</td></tr>
-                          <tr><td className="py-2.5 font-sans text-slate-700">Processing Fee</td><td className="py-2.5 text-right text-slate-400">—</td><td className="py-2.5 text-right text-amber-600">−{fmt(btResults.processingFeeAmt)}</td></tr>
-                          <tr className={btResults.worthIt ? 'bg-emerald-50/60' : 'bg-red-50/60'}>
-                            <td className={`py-2.5 font-sans font-bold ${btResults.worthIt ? 'text-emerald-800' : 'text-red-800'}`}>Net Saving / Loss</td>
+                        <tbody className="divide-y divide-slate-50 font-mono text-[11px] text-slate-600 dark:text-slate-400">
+                          <tr><td className="py-2.5 font-sans text-slate-700 dark:text-slate-300">Interest Rate</td><td className="py-2.5 text-right text-red-500">{btCurrentRate}%</td><td className="py-2.5 text-right text-emerald-600 font-bold dark:text-emerald-400">{btNewRate}%</td></tr>
+                          <tr><td className="py-2.5 font-sans text-slate-700 dark:text-slate-300">Monthly EMI</td><td className="py-2.5 text-right">{fmt(btResults.emiC)}</td><td className="py-2.5 text-right text-emerald-600 font-bold dark:text-emerald-400">{fmt(btResults.emiN)}</td></tr>
+                          <tr><td className="py-2.5 font-sans text-slate-700 dark:text-slate-300">Total Outflow</td><td className="py-2.5 text-right text-red-500">{fmtW(btResults.totalC)}</td><td className="py-2.5 text-right text-emerald-600 font-bold dark:text-emerald-400">{fmtW(btResults.totalN)}</td></tr>
+                          <tr><td className="py-2.5 font-sans text-slate-700 dark:text-slate-300">Gross Saving</td><td className="py-2.5 text-right text-slate-400">—</td><td className="py-2.5 text-right text-emerald-600 font-bold dark:text-emerald-400">{fmtW(btResults.grossSaving)}</td></tr>
+                          <tr><td className="py-2.5 font-sans text-slate-700 dark:text-slate-300">Processing Fee</td><td className="py-2.5 text-right text-slate-400">—</td><td className="py-2.5 text-right text-amber-600 dark:text-amber-400">−{fmt(btResults.processingFeeAmt)}</td></tr>
+                          <tr className={btResults.worthIt ? 'bg-emerald-50/60 dark:bg-emerald-950/40' : 'bg-red-50/60 dark:bg-red-950/40'}>
+                            <td className={`py-2.5 font-sans font-bold ${btResults.worthIt ? 'text-emerald-800 dark:text-emerald-300' : 'text-red-800 dark:text-red-300'}`}>Net Saving / Loss</td>
                             <td className="py-2.5 text-right text-slate-400">—</td>
-                            <td className={`py-2.5 text-right font-bold ${btResults.worthIt ? 'text-emerald-700' : 'text-red-700'}`}>
+                            <td className={`py-2.5 text-right font-bold ${btResults.worthIt ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300'}`}>
                               {btResults.worthIt ? '+' : '−'}{fmtW(Math.abs(btResults.netSaving))}
                             </td>
                           </tr>
@@ -945,7 +945,7 @@ export default function EmiCalculator({ tool }: ToolRendererProps) {
                   </div>
                 </>
               ) : (
-                <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center text-slate-400 text-sm">Configure balance transfer details to see comparison.</div>
+                <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center text-slate-400 text-sm dark:border-slate-800 dark:bg-slate-900">Add the new loan details to compare.</div>
               )}
             </div>
           </div>
@@ -954,33 +954,33 @@ export default function EmiCalculator({ tool }: ToolRendererProps) {
 
       {/* ── FAQ / Education ────────────────────────────────────────────────── */}
       <div className="w-full">
-        <details className="group border border-slate-200 rounded-2xl bg-white p-6 shadow-sm transition-all">
-          <summary className="flex items-center justify-between cursor-pointer font-bold text-slate-800 list-none">
+        <details className="group border border-slate-200 rounded-2xl bg-white p-6 shadow-sm transition-all dark:border-slate-800 dark:bg-slate-900">
+          <summary className="flex items-center justify-between cursor-pointer font-bold text-slate-800 list-none dark:text-slate-200">
             <div className="flex items-center gap-2.5 text-base">
-              <BookOpen className="h-5 w-5 text-indigo-600" />
+              <BookOpen className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
               <span>EMI Formula, Examples &amp; FAQs</span>
             </div>
             <span className="transition-transform duration-300 group-open:rotate-180">
-              <ChevronDown className="h-5 w-5 text-slate-500" />
+              <ChevronDown className="h-5 w-5 text-slate-500 dark:text-slate-400" />
             </span>
           </summary>
-          <div className="mt-6 border-t border-slate-100 pt-6 space-y-6 text-sm text-slate-600 leading-relaxed">
+          <div className="mt-6 border-t border-slate-100 pt-6 space-y-6 text-sm text-slate-600 leading-relaxed dark:border-slate-800 dark:text-slate-400">
             <div>
-              <h4 className="font-bold text-slate-800 text-sm flex items-center gap-2 mb-2">
+              <h4 className="font-bold text-slate-800 text-sm flex items-center gap-2 mb-2 dark:text-slate-200">
                 <Calculator className="h-4 w-4 text-indigo-500" /> EMI Formula
               </h4>
-              <div className="bg-slate-50 rounded-xl p-4 flex justify-center font-mono text-indigo-700 text-base border border-slate-100">
+              <div className="bg-slate-50 rounded-xl p-4 flex justify-center font-mono text-indigo-700 text-base border border-slate-100 dark:bg-slate-950/40 dark:text-indigo-300 dark:border-slate-800">
                 EMI = [P × r × (1 + r)ⁿ] / [(1 + r)ⁿ − 1]
               </div>
-              <ul className="list-disc pl-5 mt-3 text-xs space-y-1 text-slate-500">
+              <ul className="list-disc pl-5 mt-3 text-xs space-y-1 text-slate-500 dark:text-slate-400">
                 <li><strong>P</strong> = Principal Loan Amount</li>
                 <li><strong>r</strong> = Monthly Interest Rate = Annual Rate / 12 / 100</li>
                 <li><strong>n</strong> = Tenure in Months = Years × 12</li>
               </ul>
             </div>
-            <hr className="border-slate-100" />
+            <hr className="border-slate-100 dark:border-slate-800" />
             <div className="space-y-3">
-              <h4 className="font-bold text-slate-800 text-sm">Frequently Asked Questions</h4>
+              <h4 className="font-bold text-slate-800 text-sm dark:text-slate-200">Frequently Asked Questions</h4>
               {[
                 { q: 'What is the difference between Flat Rate and Reducing Balance EMI?', a: 'Flat rate interest is calculated on the original principal throughout the tenure. Reducing balance (this calculator) computes interest only on the outstanding balance each month, making it significantly cheaper.' },
                 { q: 'How does loan tenure affect total interest paid?', a: 'Longer tenure = lower EMI but much higher total interest. Shorter tenure = higher EMI but substantial interest savings. Use the prepayment planner to find the optimal middle ground.' },
@@ -988,8 +988,8 @@ export default function EmiCalculator({ tool }: ToolRendererProps) {
                 { q: 'What is FOIR and how do banks use it?', a: 'Fixed Obligation to Income Ratio (FOIR) limits total EMI obligations to 40–60% of net monthly income. Banks compute your loan eligibility using this rule to ensure repayment capacity.' },
               ].map((faq, i) => (
                 <div key={i}>
-                  <h5 className="font-semibold text-slate-700 text-xs">{faq.q}</h5>
-                  <p className="text-xs text-slate-500 mt-1">{faq.a}</p>
+                  <h5 className="font-semibold text-slate-700 text-xs dark:text-slate-300">{faq.q}</h5>
+                  <p className="text-xs text-slate-500 mt-1 dark:text-slate-400">{faq.a}</p>
                 </div>
               ))}
             </div>

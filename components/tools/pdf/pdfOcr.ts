@@ -61,12 +61,12 @@ export function joinTextItems(items: readonly PdfTextItem[]): string {
   return text.replace(/[ \t]+\n/g, '\n').trim();
 }
 
-async function createTesseractWorker(language: string): Promise<OcrWorker> {
+export async function createOcrWorker(language: string): Promise<OcrWorker> {
   const { createWorker } = await import('tesseract.js');
   return createWorker(language.split('+')) as unknown as Promise<OcrWorker>;
 }
 
-async function renderPage(page: any): Promise<HTMLCanvasElement> {
+export async function renderPage(page: any): Promise<HTMLCanvasElement> {
   const base = page.getViewport({ scale: 1 });
   const scale = Math.min(300 / 72, MAX_RENDER_PX / Math.max(base.width, base.height));
   const viewport = page.getViewport({ scale });
@@ -80,7 +80,7 @@ async function renderPage(page: any): Promise<HTMLCanvasElement> {
 }
 
 export async function extractPdfText(pdf: any, options: ExtractPdfTextOptions): Promise<ExtractPdfTextResult> {
-  const { language, forceOcr = false, signal, onProgress, createOcrWorker = createTesseractWorker } = options;
+  const { language, forceOcr = false, signal, onProgress, createOcrWorker: makeWorker = createOcrWorker } = options;
   const totalPages: number = pdf.numPages;
   const sections: string[] = [];
   let worker: OcrWorker | null = null;
@@ -98,7 +98,7 @@ export async function extractPdfText(pdf: any, options: ExtractPdfTextOptions): 
       if (forceOcr || text.replace(/\s/g, '').length < MIN_EMBEDDED_CHARS) {
         if (!worker) {
           onProgress?.('Downloading the text recognition engine. This happens once per language.');
-          worker = await createOcrWorker(language);
+          worker = await makeWorker(language);
           if (signal?.aborted) break;
         }
         onProgress?.(`Recognising text on page ${pageNumber} of ${totalPages}...`);

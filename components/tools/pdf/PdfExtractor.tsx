@@ -1,5 +1,6 @@
 'use client';
 
+import { useRevealResult } from '@/lib/hooks/useRevealResult';
 import { Download, FileText, X, Key, RotateCcw, Eye } from 'lucide-react';
 import { useState, useMemo, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
@@ -106,50 +107,50 @@ function PdfSelectedPagesPreviewModal({
       onClick={onClose}
     >
       <div
-        className="relative flex flex-col bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-hidden border border-slate-200 animate-scale-up"
+        className="relative flex flex-col bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-hidden border border-slate-200 animate-scale-up dark:bg-slate-900 dark:border-slate-800"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-slate-100 p-4 bg-slate-50">
+        <div className="flex items-center justify-between border-b border-slate-100 p-4 bg-slate-50 dark:border-slate-800 dark:bg-slate-950/40">
           <div>
-            <h3 className="text-sm font-bold text-slate-800">Preview Selected Pages</h3>
-            <p className="text-[10px] text-slate-500 font-semibold mt-0.5 uppercase tracking-wider">
+            <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200">Preview Selected Pages</h3>
+            <p className="text-[10px] text-slate-500 font-semibold mt-0.5 uppercase tracking-wider dark:text-slate-400">
               Previewing page {currentPageIdx + 1} of {selectedPagesArray.length} (Original Page {selectedPagesArray[currentPageIdx] + 1})
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg hover:bg-slate-200 text-slate-500 hover:text-slate-700 transition"
+            className="p-1.5 rounded-lg hover:bg-slate-200 text-slate-500 hover:text-slate-700 transition dark:text-slate-400 dark:hover:text-slate-200"
             aria-label="Close preview"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <div className="flex-grow overflow-auto p-4 bg-slate-100/50 flex items-center justify-center min-h-[300px]">
+        <div className="flex-grow overflow-auto p-4 bg-slate-100/50 flex items-center justify-center min-h-[300px] dark:bg-slate-800">
           {loading ? (
             <div className="flex flex-col items-center gap-2">
               <div className="h-7 w-7 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin" />
-              <span className="text-xs font-bold text-slate-500">Loading preview engine...</span>
+              <span className="text-xs font-bold text-slate-500 dark:text-slate-400">Loading preview engine...</span>
             </div>
           ) : (
-            <div className="relative shadow-lg border border-slate-200 bg-white rounded-lg overflow-hidden">
+            <div className="relative shadow-lg border border-slate-200 bg-white rounded-lg overflow-hidden dark:border-slate-800 dark:bg-slate-900">
               <canvas ref={canvasRef} />
             </div>
           )}
         </div>
 
-        <div className="flex items-center justify-between border-t border-slate-100 p-4 bg-slate-50">
+        <div className="flex items-center justify-between border-t border-slate-100 p-4 bg-slate-50 dark:border-slate-800 dark:bg-slate-950/40">
           <button
             type="button"
             disabled={currentPageIdx === 0 || loading}
             onClick={() => setCurrentPageIdx((p) => p - 1)}
-            className="px-4 py-2 bg-white border border-slate-200 hover:bg-slate-50 disabled:opacity-40 disabled:hover:bg-white text-slate-700 rounded-xl text-xs font-bold transition shadow-xs"
+            className="px-4 py-2 bg-white border border-slate-200 hover:bg-slate-50 disabled:opacity-40 disabled:hover:bg-white text-slate-700 rounded-xl text-xs font-bold transition shadow-xs dark:bg-slate-900 dark:border-slate-800 dark:hover:bg-slate-800 dark:text-slate-300"
           >
             Previous Page
           </button>
           
-          <span className="text-xs font-black text-slate-650 bg-slate-200/60 px-3 py-1.5 rounded-lg">
+          <span className="text-xs font-bold text-slate-650 bg-slate-200/60 px-3 py-1.5 rounded-lg">
             {currentPageIdx + 1} / {selectedPagesArray.length}
           </span>
 
@@ -157,7 +158,7 @@ function PdfSelectedPagesPreviewModal({
             type="button"
             disabled={currentPageIdx === selectedPagesArray.length - 1 || loading}
             onClick={() => setCurrentPageIdx((p) => p + 1)}
-            className="px-4 py-2 bg-white border border-slate-200 hover:bg-slate-50 disabled:opacity-40 disabled:hover:bg-white text-slate-700 rounded-xl text-xs font-bold transition shadow-xs"
+            className="px-4 py-2 bg-white border border-slate-200 hover:bg-slate-50 disabled:opacity-40 disabled:hover:bg-white text-slate-700 rounded-xl text-xs font-bold transition shadow-xs dark:bg-slate-900 dark:border-slate-800 dark:hover:bg-slate-800 dark:text-slate-300"
           >
             Next Page
           </button>
@@ -209,6 +210,7 @@ export default function PdfExtractor({ tool: _tool }: { tool: Tool }) {
   const [outputName, setOutputName] = useState('extracted-pages.pdf');
   const [status, setStatus] = useState<UiStatus>(null);
   const [extractedBlob, setExtractedBlob] = useState<Blob | null>(null);
+  const resultRef = useRevealResult(extractedBlob);
   const [pdfPassword, setPdfPassword] = useState('');
   const [requiresPassword, setRequiresPassword] = useState(false);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
@@ -365,26 +367,26 @@ export default function PdfExtractor({ tool: _tool }: { tool: Tool }) {
     <div className="space-y-5">
       {!file && status ? <div className="mb-4" role="alert"><StatusBadge type={status.type}>{status.message}</StatusBadge></div> : null}
       {!file ? (
-        <DropZone accept="application/pdf" onFiles={onFiles} label="Upload a PDF to extract pages from" sublabel="All processing happens in your browser" icon={<FileText className="h-5 w-5" />} />
+        <DropZone accept="application/pdf" onFiles={onFiles} icon={<FileText className="h-5 w-5" />} />
       ) : (
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-6">
-          <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-3">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-6 dark:border-slate-800 dark:bg-slate-900">
+          <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-3 dark:border-slate-800">
             <div>
-              <p className="font-semibold text-slate-800">{file.name}</p>
+              <p className="font-semibold text-slate-800 dark:text-slate-200">{file.name}</p>
               {requiresPassword ? (
-                <p className="text-sm font-semibold text-amber-600 flex items-center gap-1.5 mt-0.5">
+                <p className="text-sm font-semibold text-amber-600 flex items-center gap-1.5 mt-0.5 dark:text-amber-400">
                   <Key className="h-4 w-4" /> Password Required
                 </p>
               ) : (
-                <p className="text-sm text-slate-500">{formatBytes(file.size)} · {pageCount} pages</p>
+                <p className="text-sm text-slate-500 dark:text-slate-400">{formatBytes(file.size)} · {pageCount} pages</p>
               )}
             </div>
-            <button type="button" onClick={() => { setFile(null); setPageCount(0); setRanges(''); setSelectedPages(new Set()); setStatus(null); setExtractedBlob(null); setRequiresPassword(false); setPdfPassword(''); }} className="tv-icon-btn hover:bg-red-50 hover:text-red-500"><X className="h-4 w-4" /></button>
+            <button type="button" onClick={() => { setFile(null); setPageCount(0); setRanges(''); setSelectedPages(new Set()); setStatus(null); setExtractedBlob(null); setRequiresPassword(false); setPdfPassword(''); }} className="tv-icon-btn hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-950/60"><X className="h-4 w-4" /></button>
           </div>
 
           {requiresPassword ? (
-            <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-2.5 animate-fade-in">
-              <p className="text-xs text-amber-700 font-medium">This PDF is password-protected. Enter the password below to decrypt and load it.</p>
+            <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-2.5 animate-fade-in dark:bg-amber-950/40 dark:border-amber-900">
+              <p className="text-xs text-amber-700 font-medium dark:text-amber-300">This PDF is password-protected. Type the password to open it.</p>
               <div className="flex gap-2">
                 <PasswordInput
                   placeholder="Enter PDF Password"
@@ -399,12 +401,12 @@ export default function PdfExtractor({ tool: _tool }: { tool: Tool }) {
                       try {
                         const unlocked = await tryLoadPdf(file, pdfPassword);
                         if (unlocked) {
-                          setStatus(successStatus('PDF decrypted successfully!'));
+                          setStatus(successStatus('PDF opened.'));
                         } else {
                           setStatus(errorStatus('Incorrect password. Please try again.'));
                         }
                       } catch {
-                        setStatus(errorStatus('Decryption failed. Please verify the password key.'));
+                        setStatus(errorStatus('That did not work. Please check the password.'));
                       }
                     }
                   }}
@@ -415,12 +417,12 @@ export default function PdfExtractor({ tool: _tool }: { tool: Tool }) {
                     try {
                       const unlocked = await tryLoadPdf(file, pdfPassword);
                       if (unlocked) {
-                        setStatus(successStatus('PDF decrypted successfully!'));
+                        setStatus(successStatus('PDF opened.'));
                       } else {
                         setStatus(errorStatus('Incorrect password. Please try again.'));
                       }
                     } catch {
-                      setStatus(errorStatus('Decryption failed. Please verify the password key.'));
+                      setStatus(errorStatus('That did not work. Please check the password.'));
                     }
                   }}
                   className="!py-1.5 !px-4"
@@ -437,21 +439,21 @@ export default function PdfExtractor({ tool: _tool }: { tool: Tool }) {
                   <input aria-label="Page range" type="text" value={ranges} onChange={(event) => handleRangeChange(event.target.value)} placeholder="1-3, 5, 7-9" className="tv-input" maxLength={200} pattern="[0-9,\-\s]+" inputMode="text" />
                 </div>
                 <div>
-                  <label className="tv-label">Output filename</label>
+                  <label className="tv-label">File name</label>
                   <input aria-label="Output filename" type="text" value={outputName} onChange={(event) => setOutputName(event.target.value)} className="tv-input" maxLength={120} />
                 </div>
               </div>
 
               <div className="flex flex-wrap gap-2 text-xs">
                 {[{ label: 'First page', value: '1' }, { label: 'Last page', value: `${pageCount}` }, { label: 'All pages', value: `1-${pageCount}` }].map((preset) => (
-                  <button key={preset.label} type="button" onClick={() => applyPreset(preset.value)} className="min-h-11 rounded-full border border-slate-300 bg-white px-3 py-1 font-semibold text-slate-700 hover:border-indigo-300 hover:text-indigo-700">{preset.label}</button>
+                  <button key={preset.label} type="button" onClick={() => applyPreset(preset.value)} className="min-h-11 rounded-full border border-slate-300 bg-white px-3 py-1 font-semibold text-slate-700 hover:border-indigo-300 hover:text-indigo-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:text-indigo-300">{preset.label}</button>
                 ))}
               </div>
 
               {/* Visual page grid checkbox selector */}
               {file && pageCount > 0 && (
                 <div className="space-y-2">
-                  <label className="tv-label">Visual Page Selection (Toggle checkboxes to customize selection)</label>
+                  <label className="tv-label">Tap the pages you want</label>
                   <PdfPageGrid
                     file={file}
                     pageCount={pageCount}
@@ -463,13 +465,13 @@ export default function PdfExtractor({ tool: _tool }: { tool: Tool }) {
                 </div>
               )}
 
-              <div className="flex flex-wrap gap-3">
+              <div className="tv-main-action flex flex-wrap gap-2 rounded-xl bg-white dark:bg-slate-900">
                 <ActionBtn
                   onClick={extract}
                   loading={loading}
                   icon={<Download className="h-4 w-4" />}
                 >
-                  {extractedBlob ? 'Re-extract Pages' : 'Extract Pages'}
+                  {extractedBlob ? 'Extract again' : 'Extract pages'}
                 </ActionBtn>
                 <ActionBtn
                   variant="ghost"
@@ -499,11 +501,11 @@ export default function PdfExtractor({ tool: _tool }: { tool: Tool }) {
           {error ? <div className="mt-4"><StatusBadge type="error">{error}</StatusBadge></div> : null}
 
           {extractedBlob && (
-            <div className="mt-6 rounded-2xl border border-emerald-100 bg-emerald-50/50 p-4 space-y-3">
+            <div ref={resultRef} className="mt-6 scroll-mt-24 space-y-3 rounded-2xl border border-emerald-100 bg-emerald-50/50 p-4 dark:bg-emerald-950/40 dark:border-emerald-900">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div>
-                  <h4 className="text-sm font-semibold text-emerald-900">✅ Pages Extracted Successfully</h4>
-                  <p className="text-xs text-slate-600 mt-0.5">Preview below. Change page range and re-extract, or load a new file.</p>
+                  <h4 className="text-sm font-semibold text-emerald-900 dark:text-emerald-300">Your PDF is ready</h4>
+                  <p className="text-xs text-slate-600 mt-0.5 dark:text-slate-400">Check it below, then download.</p>
                 </div>
                 <div className="flex flex-wrap gap-2 shrink-0">
                   <ActionBtn
@@ -518,11 +520,11 @@ export default function PdfExtractor({ tool: _tool }: { tool: Tool }) {
                     loading={loading}
                     icon={<Download className="h-4 w-4" />}
                   >
-                    Re-extract
+                    Extract again
                   </ActionBtn>
                 </div>
               </div>
-              <div className="h-[380px] w-full rounded-xl overflow-hidden border border-slate-200">
+              <div className="h-[380px] w-full rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800">
                 <PdfViewer file={extractedBlob} filename={outputName} />
               </div>
             </div>

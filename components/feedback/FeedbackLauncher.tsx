@@ -7,7 +7,7 @@ import type { FeedbackRequest } from './FeedbackWidget';
 
 const FeedbackWidget = dynamic(() => import('./FeedbackWidget').then((mod) => mod.FeedbackWidget), { ssr: false });
 
-/** The round feedback button. The form itself is only downloaded once someone asks for it. */
+/** The round feedback button. On a phone it would cover the tool, so the footer link opens the form there. The form itself is only downloaded once someone asks for it. */
 export function FeedbackLauncher() {
   const [request, setRequest] = useState<FeedbackRequest | null>(null);
 
@@ -21,11 +21,11 @@ export function FeedbackLauncher() {
   if (request) return <FeedbackWidget initialRequest={request} />;
 
   return (
-    <div className="fixed bottom-6 right-6 z-40 font-sans">
+    <div className="fixed bottom-6 right-6 z-40 hidden font-sans md:block">
       <button
         type="button"
         onClick={() => setRequest({})}
-        className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-xl shadow-indigo-500/35 transition-transform hover:scale-108 active:scale-95"
+        className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-indigo-600 text-white shadow-xl shadow-indigo-500/35 transition-transform"
         aria-label="Submit Feedback"
       >
         <MessageSquare className="h-5 w-5" aria-hidden="true" />

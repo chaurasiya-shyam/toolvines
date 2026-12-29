@@ -1,4 +1,3 @@
-import { notFound } from 'next/navigation';
 import { categories, getToolsByCategory, type Tool } from '@/lib/catalog';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import Link from 'next/link';

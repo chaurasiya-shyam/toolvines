@@ -229,8 +229,8 @@ export function PreviewPanel({
 
   return (
     <>
-      <div className="w-full min-w-0 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-3">
-        <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">{title}</p>
+      <div className="w-full min-w-0 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-950/40">
+        <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{title}</p>
         <div className="relative h-44 w-full overflow-hidden rounded-lg bg-[conic-gradient(#e2e8f0_25%,#f8fafc_25%,#f8fafc_50%,#e2e8f0_50%,#e2e8f0_75%,#f8fafc_75%)] bg-size-[16px_16px] sm:h-52">
           {src ? (
             <div 
@@ -242,13 +242,13 @@ export function PreviewPanel({
             >
               <NextImage src={src} alt={alt} fill unoptimized className="object-contain transition-transform duration-200 group-hover:scale-[1.02]" />
               <div className="absolute inset-0 bg-slate-950/20 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity duration-200">
-                <span className="bg-white/95 px-3 py-1.5 rounded-lg text-xs font-bold text-slate-800 shadow-sm flex items-center gap-1.5">
+                <span className="bg-white/95 px-3 py-1.5 rounded-lg text-xs font-bold text-slate-800 shadow-sm flex items-center gap-1.5 dark:bg-slate-900 dark:text-slate-200">
                   <ZoomIn className="h-3.5 w-3.5" /> Click to Preview
                 </span>
               </div>
             </div>
           ) : (
-            <div className="flex h-full items-center justify-center bg-white text-sm text-slate-500">{emptyLabel}</div>
+            <div className="flex h-full items-center justify-center bg-white text-sm text-slate-500 dark:bg-slate-900 dark:text-slate-400">{emptyLabel}</div>
           )}
         </div>
       </div>
@@ -261,12 +261,12 @@ export function PreviewPanel({
           onClick={() => closeModal()}
         >
           <div
-            className="relative flex flex-col bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[85vh] overflow-hidden border border-slate-200 animate-scale-up"
+            className="relative flex flex-col bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[85vh] overflow-hidden border border-slate-200 animate-scale-up dark:bg-slate-900 dark:border-slate-800"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-slate-100 p-4 bg-slate-50">
+            <div className="flex items-center justify-between border-b border-slate-100 p-4 bg-slate-50 dark:border-slate-800 dark:bg-slate-950/40">
               <div className="flex items-center gap-2 pr-4 min-w-0 flex-1">
-                <h3 className="text-sm font-semibold text-slate-800 truncate max-w-[200px] sm:max-w-xs">{alt}</h3>
+                <h3 className="text-sm font-semibold text-slate-800 truncate max-w-[200px] sm:max-w-xs dark:text-slate-200">{alt}</h3>
                 {onCrop && (
                   <div className="flex items-center gap-1.5 shrink-0 ml-3">
                     {isCropping ? (
@@ -299,7 +299,7 @@ export function PreviewPanel({
                                 }
                               }
                             }}
-                            className="text-[10px] sm:text-xs font-bold text-slate-600 bg-white border border-slate-200 rounded-lg px-2 py-1 outline-hidden"
+                            className="text-[10px] sm:text-xs font-bold text-slate-600 bg-white border border-slate-200 rounded-lg px-2 py-1 outline-hidden dark:text-slate-400 dark:bg-slate-900 dark:border-slate-800"
                           >
                             <option value="free">Free Ratio</option>
                             <option value="1">1:1 Square</option>
@@ -308,7 +308,7 @@ export function PreviewPanel({
                             <option value="1.3333333333333333">4:3 Standard</option>
                           </select>
                         ) : (
-                          <span className="text-[10px] sm:text-xs font-bold text-indigo-600 bg-indigo-50 border border-indigo-200 rounded-lg px-2.5 py-1 select-none">
+                          <span className="text-[10px] sm:text-xs font-bold text-indigo-600 bg-indigo-50 border border-indigo-200 rounded-lg px-2.5 py-1 select-none dark:text-indigo-400 dark:bg-indigo-950/40 dark:border-indigo-800">
                             Locked Ratio
                           </span>
                         )}
@@ -322,7 +322,7 @@ export function PreviewPanel({
                         <button
                           type="button"
                           onClick={() => { setIsCropping(false); setCropBox({ x: 10, y: 10, w: 80, h: 80 }); }}
-                          className="inline-flex items-center gap-1 bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 px-2.5 py-1 rounded-lg text-xs font-bold transition"
+                          className="inline-flex items-center gap-1 bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 px-2.5 py-1 rounded-lg text-xs font-bold transition dark:bg-slate-900 dark:hover:bg-slate-800 dark:border-slate-800 dark:text-slate-300"
                         >
                           <X className="h-3.5 w-3.5" /> Cancel
                         </button>
@@ -331,7 +331,7 @@ export function PreviewPanel({
                       <button
                         type="button"
                         onClick={() => setIsCropping(true)}
-                        className="inline-flex items-center gap-1 bg-white hover:bg-slate-100 border border-slate-200 text-indigo-600 hover:text-indigo-700 px-2.5 py-1 rounded-lg text-xs font-bold transition shadow-xs"
+                        className="inline-flex items-center gap-1 bg-white hover:bg-slate-100 border border-slate-200 text-indigo-600 hover:text-indigo-700 px-2.5 py-1 rounded-lg text-xs font-bold transition shadow-xs dark:bg-slate-900 dark:hover:bg-slate-800 dark:border-slate-800 dark:text-indigo-400 dark:hover:text-indigo-300"
                       >
                         <Crop className="h-3.5 w-3.5" /> Crop Image
                       </button>
@@ -342,13 +342,13 @@ export function PreviewPanel({
               <button
                 type="button"
                 onClick={() => closeModal()}
-                className="p-1.5 rounded-lg hover:bg-slate-200 text-slate-500 hover:text-slate-700 transition focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+                className="p-1.5 rounded-lg hover:bg-slate-200 text-slate-500 hover:text-slate-700 transition focus:outline-hidden focus:ring-2 focus:ring-indigo-500 dark:text-slate-400 dark:hover:text-slate-200"
                 aria-label="Close preview"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <div className="flex-grow overflow-auto p-6 bg-slate-100/50 flex items-center justify-center">
+            <div className="flex-grow overflow-auto p-6 bg-slate-100/50 flex items-center justify-center dark:bg-slate-800">
               {isCropping ? (
                 <div
                   ref={cropContainerRef}
@@ -363,7 +363,7 @@ export function PreviewPanel({
                     src={src}
                     alt={alt}
                     onLoad={handleImageLoad}
-                    className="max-h-[60vh] max-w-full object-contain rounded-lg shadow-sm border border-slate-200 bg-white"
+                    className="max-h-[60vh] max-w-full object-contain rounded-lg shadow-sm border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
                   />
                   <div
                     style={{

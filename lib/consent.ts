@@ -102,9 +102,9 @@ function js(value: unknown): string {
 
 export function buildBlogConsentHtml(options: { gaId: string; clarityId: string; adsClientId: string }): string {
   const button =
-    'min-height:44px;flex:1;padding:0 16px;border-radius:12px;border:1px solid #4338ca;background:#fff;color:#3730a3;font-weight:700;font-size:14px;cursor:pointer';
+    'min-height:44px;flex:1;padding:0 16px;border-radius:12px;border:1px solid #147a5c;background:#fff;color:#0f5f47;font-weight:700;font-size:14px;cursor:pointer';
   return `<section id="tv-consent" role="region" aria-label="Cookie choices" hidden style="position:fixed;left:12px;right:12px;bottom:12px;z-index:60;max-width:480px;margin:0 auto;padding:16px;border-radius:16px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;box-shadow:0 12px 32px rgba(15,23,42,.18)">
-    <p style="font-size:14px;line-height:1.5;margin:0 0 12px">May we use analytics cookies to improve ToolVines, and cookies for personalised ads? The site works either way. <a href="/cookie-policy" style="color:#4338ca;text-decoration:underline">Cookie policy</a></p>
+    <p style="font-size:14px;line-height:1.5;margin:0 0 12px">May we use analytics cookies to improve ToolVines, and cookies for personalised ads? The site works either way. <a href="/cookie-policy" style="color:#147a5c;text-decoration:underline">Cookie policy</a></p>
     <div style="display:flex;gap:8px"><button type="button" data-tv-consent="0" style="${button}">Reject</button><button type="button" data-tv-consent="1" style="${button}">Accept</button></div>
   </section>
   <script>
