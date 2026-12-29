@@ -117,7 +117,7 @@ export class ToolVinesBackendStack extends cdk.Stack {
     const apiFn = new lambda.Function(this, 'ApiFunction', {
       functionName: 'tv-api',
       description: 'ToolVines Hono API with Amazon Bedrock SSE streaming & DynamoDB quotas',
-      runtime: lambda.Runtime.NODEJS_22_X,
+      runtime: lambda.Runtime.NODEJS_24_X,
       architecture: lambda.Architecture.ARM_64,
       handler: 'index.handler',
       code: lambda.Code.fromAsset(path.resolve(__dirname, '../../services/api/dist')),

@@ -412,7 +412,7 @@ export function LocalWork({ locale }: { locale: Locale }) {
       event.preventDefault();
   }
   return (
-    <div
+    <main
       lang={locale}
       className="mx-auto max-w-4xl px-4 py-8 space-y-6"
       onChangeCapture={() => setUnsavedWork(true)}
@@ -601,6 +601,6 @@ export function LocalWork({ locale }: { locale: Locale }) {
           </ol>
         )}
       </section>
-    </div>
+    </main>
   );
 }

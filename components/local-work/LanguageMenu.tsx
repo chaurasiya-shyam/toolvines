@@ -16,7 +16,7 @@ type Locale = "en" | "hi";
 
 const copy = {
   en: {
-    button: "Language: English",
+    button: "Language: English (EN)",
     short: "EN",
     hindiNote: "Photo, PDF and calculator workspace",
     workspace: "English workspace",
