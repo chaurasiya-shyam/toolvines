@@ -162,9 +162,9 @@ test("Hindi route displays localized shell with honest English fallback links", 
   ).toHaveAttribute("href", "/privacy");
   await expect(page.locator("html")).toHaveAttribute("lang", "hi");
   await expect(
-    page.locator("link[rel=alternate][hreflang=hi-IN]"),
+    page.locator("link[rel=alternate][hreflang=hi]"),
   ).toHaveAttribute("href", /\/hi$/);
   await expect(
-    page.locator("link[rel=alternate][hreflang=en-IN]"),
+    page.locator("link[rel=alternate][hreflang=en]"),
   ).toHaveAttribute("href", /\/local-work$/);
 });

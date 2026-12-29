@@ -110,7 +110,7 @@ export const TOOL_FAMILIES: readonly FamilyDefinition[] = [
   {
     title: 'Image tools',
     groups: [
-      ['Edit', ['image-compressor', 'image-resizer', 'image-cropper', 'image-rotator', 'image-background-remover', 'image-upscaler', 'image-watermark-tool', 'image-collage-maker', 'screenshot-mockup-suite']],
+      ['Edit', ['image-compressor', 'image-resizer', 'image-cropper', 'image-rotator', 'image-background-remover', 'image-upscaler', 'annotate-image', 'image-watermark-tool', 'image-collage-maker', 'screenshot-mockup-suite']],
       ['Social sizes', ['social-media-resizer', 'instagram-resizer', 'facebook-resizer', 'youtube-resizer', 'linkedin-resizer', 'twitter-resizer']],
       ['Convert and inspect', ['universal-image-converter', 'svg-to-png', 'image-to-text', 'color-palette-extractor', 'image-metadata-viewer', 'exif-viewer', 'image-diff-viewer']],
       ['Codes', ['qr-code-generator', 'qr-code-scanner', 'barcode-generator']],

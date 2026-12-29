@@ -10,6 +10,7 @@ import { formatBytes, triggerDownload } from '@/lib/tool-utils';
 import { errorStatus, successStatus, type UiStatus } from '@/lib/ui-status';
 import { usePdfLib } from '@/lib/hooks/usePdfLib';
 import { sanitizeDownloadFilename } from '@/lib/validation';
+import { placeOnPage, type PageMargin, type PageOrientation, type PaperSize } from '@/lib/pdf/page-layout';
 
 type Item = {
   id: string;
@@ -149,6 +150,9 @@ export default function ImageToPdf({ tool: _tool }: { tool: Tool }) {
   const [progressTotal, setProgressTotal] = useState(0);
   const [isProcessing, setIsProcessing] = useState(false);
   const [optimizeImages, setOptimizeImages] = useState(true);
+  const [paper, setPaper] = useState<PaperSize>('fit');
+  const [orientation, setOrientation] = useState<PageOrientation>('auto');
+  const [margin, setMargin] = useState<PageMargin>('small');
 
   // Revoke thumbnail URLs only when the tool unmounts. A cleanup keyed on `items` would
   // revoke the URLs of images that are still queued every time one is removed or moved.
@@ -268,7 +272,8 @@ export default function ImageToPdf({ tool: _tool }: { tool: Tool }) {
         const mime = file.type.toLowerCase();
         const src = item.src || URL.createObjectURL(file);
         const dimensions = await imageDimensions(src);
-        const page = document.addPage([dimensions.width, dimensions.height]);
+        const { page: pageSize, ...placement } = placeOnPage(dimensions, { paper, orientation, margin });
+        const page = document.addPage(pageSize);
 
         const shouldOptimize = optimizeImages && (
           file.size > 1.5 * 1024 * 1024 || dimensions.width > 1920 || dimensions.height > 1920
@@ -279,18 +284,18 @@ export default function ImageToPdf({ tool: _tool }: { tool: Tool }) {
           const embedded = optMime === 'image/png' 
             ? await document.embedPng(buffer)
             : await document.embedJpg(buffer);
-          page.drawImage(embedded, { x: 0, y: 0, width: dimensions.width, height: dimensions.height });
+          page.drawImage(embedded, placement);
         } else {
           if (mime === 'image/png') {
             const embedded = await document.embedPng(await file.arrayBuffer());
-            page.drawImage(embedded, { x: 0, y: 0, width: dimensions.width, height: dimensions.height });
+            page.drawImage(embedded, placement);
           } else if (mime === 'image/jpeg' || mime === 'image/jpg') {
             const embedded = await document.embedJpg(await file.arrayBuffer());
-            page.drawImage(embedded, { x: 0, y: 0, width: dimensions.width, height: dimensions.height });
+            page.drawImage(embedded, placement);
           } else {
             const converted = await convertToPngBuffer(file);
             const embedded = await document.embedPng(converted);
-            page.drawImage(embedded, { x: 0, y: 0, width: dimensions.width, height: dimensions.height });
+            page.drawImage(embedded, placement);
           }
         }
       }
@@ -375,6 +380,37 @@ export default function ImageToPdf({ tool: _tool }: { tool: Tool }) {
           <div className="mt-4">
             <label className="tv-label">Output filename</label>
             <input aria-label="Output filename" value={outputName} onChange={(event) => setOutputName(event.target.value)} disabled={isProcessing} className="tv-input" maxLength={120} />
+          </div>
+
+          <div className="mt-3 grid gap-3 sm:grid-cols-3">
+            <label className="block">
+              <span className="tv-label">Page size</span>
+              <select value={paper} disabled={isProcessing} onChange={(event) => { setPaper(event.target.value as PaperSize); setPdfBlob(null); }} className="tv-input">
+                <option value="fit">Same as picture</option>
+                <option value="a4">A4 (print)</option>
+                <option value="letter">US Letter</option>
+              </select>
+            </label>
+            {paper !== 'fit' ? (
+              <>
+                <label className="block">
+                  <span className="tv-label">Direction</span>
+                  <select value={orientation} disabled={isProcessing} onChange={(event) => { setOrientation(event.target.value as PageOrientation); setPdfBlob(null); }} className="tv-input">
+                    <option value="auto">Match each picture</option>
+                    <option value="portrait">Portrait</option>
+                    <option value="landscape">Landscape</option>
+                  </select>
+                </label>
+                <label className="block">
+                  <span className="tv-label">Margin</span>
+                  <select value={margin} disabled={isProcessing} onChange={(event) => { setMargin(event.target.value as PageMargin); setPdfBlob(null); }} className="tv-input">
+                    <option value="none">None</option>
+                    <option value="small">Small</option>
+                    <option value="large">Large</option>
+                  </select>
+                </label>
+              </>
+            ) : null}
           </div>
 
           <div className="mt-3 flex items-center gap-2">

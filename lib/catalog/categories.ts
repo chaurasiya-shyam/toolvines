@@ -62,14 +62,6 @@ export const categories: Category[] = [
     type: 'core',
   },
   {
-    id: 'annotation-tools',
-    name: 'Annotation Tools',
-    icon: '🏷️',
-    description: 'Universal browser-first dataset builder and image annotator tools.',
-    isCore: true,
-    type: 'core',
-  },
-  {
     id: 'land-measurement-tools',
     name: 'Land & Property Tools',
     icon: '🏡',

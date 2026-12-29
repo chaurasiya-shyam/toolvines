@@ -33,6 +33,10 @@ const SIZE_PRESETS = [
   { label: '500 KB', value: '500' },
 ] as const;
 
+/** Print units: how many of each fit in one inch. */
+const PRINT_UNITS = { cm: 2.54, mm: 25.4, inch: 1 } as const;
+type PrintUnit = keyof typeof PRINT_UNITS;
+
 function asDataUrl(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(String(reader.result)); reader.onerror = () => reject(new Error('Preview failed.')); reader.readAsDataURL(blob); });
 }
@@ -57,6 +61,8 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
   const [useTargetSize, setUseTargetSize] = useState(true);
   const [targetKb, setTargetKb] = useState('');
   const [locked, setLocked] = useState(true);
+  const [printUnit, setPrintUnit] = useState<PrintUnit>('cm');
+  const [dpi, setDpi] = useState(300);
   const [rawStatus, setRawStatus] = useState<UiStatus>(null);
   const [statusKey, setStatusKey] = useState<string | null>(null);
 
@@ -147,6 +153,15 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
     if (locked) { const nW = Math.max(1, Math.round(value * ratio)); setWidth(nW); setWidthInput(String(nW)); }
     if (origH > 0) setScale(Math.round((value / origH) * 100));
     return { error: null, value };
+  }
+
+  /** A blank or unchanged field keeps the exact pixels instead of a rounded copy. */
+  function commitPrintSize(raw: string, shown: string, commit: typeof commitWidth) {
+    if (!raw.trim() || raw === shown) return;
+    const size = Number(raw.replace(',', '.'));
+    if (!(size > 0)) { setStatus(errorStatus('Enter a size above 0, such as 3.5.')); return; }
+    const result = commit(String(Math.round((size / PRINT_UNITS[printUnit]) * dpi)));
+    setStatus(result.error ? errorStatus(result.error) : null);
   }
 
   function onScaleChange(s: number) {
@@ -465,6 +480,36 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
               </div>
             </div>
             <p className="text-[10px] text-slate-400 leading-snug">Leave a field blank to keep the original dimension.</p>
+
+            <details className="rounded-xl border border-slate-200 p-3 dark:border-slate-700">
+              <summary className="cursor-pointer text-xs font-semibold text-slate-700 dark:text-slate-200">Set the size in cm, mm or inches</summary>
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                {([['Width', width, commitWidth], ['Height', height, commitHeight]] as const).map(([label, pixels, commit]) => {
+                  const shown = String(Number(((pixels / dpi) * PRINT_UNITS[printUnit]).toFixed(2)));
+                  return (
+                    <label key={label} className="block text-xs text-slate-600 dark:text-slate-300">
+                      {label} ({printUnit})
+                      <input key={`${pixels}-${dpi}-${printUnit}`} type="text" inputMode="decimal" defaultValue={shown} onBlur={(event) => commitPrintSize(event.target.value, shown, commit)} className="tv-input mt-1 text-center font-bold" />
+                    </label>
+                  );
+                })}
+                <label className="block text-xs text-slate-600 dark:text-slate-300">
+                  Unit
+                  <select value={printUnit} onChange={(event) => setPrintUnit(event.target.value as PrintUnit)} className="tv-input mt-1">
+                    {Object.keys(PRINT_UNITS).map((unit) => <option key={unit}>{unit}</option>)}
+                  </select>
+                </label>
+                <label className="block text-xs text-slate-600 dark:text-slate-300">
+                  Print quality
+                  <select value={dpi} onChange={(event) => setDpi(Number(event.target.value))} className="tv-input mt-1">
+                    {[72, 96, 150, 200, 300, 600].map((value) => <option key={value} value={value}>{value} DPI</option>)}
+                  </select>
+                </label>
+              </div>
+              <p className="mt-2 text-xs text-slate-600 dark:text-slate-300">
+                {width} × {height} pixels at {dpi} DPI. To set both sides yourself, press “Ratio locked” first. Crop the photo to the right shape before that, or it will look stretched.
+              </p>
+            </details>
 
             {/* Scale % presets */}
             <div>

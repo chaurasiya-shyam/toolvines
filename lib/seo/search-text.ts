@@ -34,6 +34,7 @@ export const SEARCH_TITLES: Record<string, string> = {
   'image-rotator': 'Rotate & Flip Image Online Free',
   'universal-image-converter': 'Image Converter – JPG, PNG, WebP Online Free',
   'image-collage-maker': 'Photo Collage Maker Online Free',
+  'annotate-image': 'Annotate Image Online – Blur, Arrows & Text',
   'image-watermark-tool': 'Add Watermark to Photo Online Free',
   'image-background-remover': 'Remove Solid Background from Image Free',
   'image-upscaler': 'Image Upscaler – Enlarge Images Online Free',

@@ -1,11 +1,25 @@
 'use client';
 
 import { parseRate, parseYears, recurringDepositMaturity } from '@/lib/finance/limits';
+import { fixedDepositGrowth, recurringDepositGrowth, withdrawalAnswer, withdrawalGrowth } from '@/lib/finance/growth';
 import { useMemo, useState } from 'react';
+import { YearGraph } from './YearGraph';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
 
 type TabType = 'swp' | 'fd' | 'rd';
+
+function formatMonths(total: number) {
+  const years = Math.floor(total / 12);
+  const months = total % 12;
+  const parts = [years ? `${years} ${years === 1 ? 'year' : 'years'}` : '', months ? `${months} ${months === 1 ? 'month' : 'months'}` : ''];
+  return parts.filter(Boolean).join(' and ');
+}
+
+const depositSeries = (growth: { value: number[]; invested: number[] }) => [
+  { label: 'Total value', values: growth.value, line: 'stroke-indigo-600 dark:stroke-indigo-400', area: 'fill-indigo-600/10', dot: 'bg-indigo-600 dark:bg-indigo-400' },
+  { label: 'Money you put in', values: growth.invested, line: 'stroke-amber-600', dot: 'bg-amber-600', dashed: true },
+];
 
 export default function InvestmentCalculators({ tool }: ToolRendererProps) {
   const activeTab: TabType = tool.id === 'fd-calculator' ? 'fd' : tool.id === 'rd-calculator' ? 'rd' : 'swp';
@@ -119,6 +133,11 @@ export default function InvestmentCalculators({ tool }: ToolRendererProps) {
       gainsPct,
     };
   }, [rdMonthly, rdRate, rdYears]);
+  const fdGrowth = useMemo(() => fixedDepositGrowth(fdPrincipal, fdRate, fdYears, fdCompounding), [fdPrincipal, fdRate, fdYears, fdCompounding]);
+  const rdGrowth = useMemo(() => recurringDepositGrowth(rdMonthly, rdRate, rdYears), [rdMonthly, rdRate, rdYears]);
+  const swpGrowth = useMemo(() => withdrawalGrowth(initialInvestment, monthlyWithdrawal, swpReturnRate, swpTenureYears), [initialInvestment, monthlyWithdrawal, swpReturnRate, swpTenureYears]);
+  const swpAnswer = withdrawalAnswer(initialInvestment, monthlyWithdrawal, swpReturnRate);
+
   const swpCopy = `SWP Payout Projections\nInitial Balance: ₹ ${initialInvestment.toLocaleString('en-IN')}\nMonthly Withdrawal: ₹ ${monthlyWithdrawal.toLocaleString('en-IN')}\nEstimated Return: ${swpReturnRate}%\nSWP Tenure: ${swpTenureYears} Years\nTotal Payout: ₹ ${swpResults.totalWithdrawn.toLocaleString('en-IN')}\nRemaining Balance: ₹ ${swpResults.finalBalance.toLocaleString('en-IN')}`;
   const fdCopy = `Fixed Deposit returns\nPrincipal: ₹ ${fdPrincipal.toLocaleString('en-IN')}\nInterest Rate: ${fdRate}%\nTenure: ${fdYears} Years\nMaturity Value: ₹ ${fdResults.wealth.toLocaleString('en-IN')}\nInterest Earned: ₹ ${fdResults.interest.toLocaleString('en-IN')}`;
   const rdCopy = `Recurring Deposit returns\nMonthly Deposit: ₹ ${rdMonthly.toLocaleString('en-IN')}\nInterest Rate: ${rdRate}%\nTenure: ${rdYears} Years\nTotal Invested: ₹ ${rdResults.invested.toLocaleString('en-IN')}\nMaturity Value: ₹ ${rdResults.wealth.toLocaleString('en-IN')}\nInterest Earned: ₹ ${rdResults.interest.toLocaleString('en-IN')}`;
@@ -201,6 +220,27 @@ export default function InvestmentCalculators({ tool }: ToolRendererProps) {
                 <CopyBtn value={swpCopy} />
               </div>
             </div>
+
+            {initialInvestment > 0 && monthlyWithdrawal > 0 ? (
+              <div className="rounded-2xl border border-slate-200 bg-white p-5 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
+                <p className="font-semibold text-slate-900 dark:text-white">
+                  {swpAnswer.monthsUntilEmpty === null
+                    ? 'At this return, your money never runs out.'
+                    : `Your money lasts about ${formatMonths(swpAnswer.monthsUntilEmpty)}.`}
+                </p>
+                <p className="mt-1">
+                  You can take up to ₹ {swpAnswer.safeMonthly.toLocaleString('en-IN')} a month without touching the starting amount, if the return stays at {swpReturnRate}% every year. Real returns go up and down.
+                </p>
+              </div>
+            ) : null}
+            <YearGraph
+              title="Balance and withdrawals by year"
+              years={swpGrowth.years}
+              series={[
+                { label: 'Balance left', values: swpGrowth.balance, line: 'stroke-indigo-600 dark:stroke-indigo-400', area: 'fill-indigo-600/10', dot: 'bg-indigo-600 dark:bg-indigo-400' },
+                { label: 'Taken out so far', values: swpGrowth.withdrawn, line: 'stroke-amber-600', dot: 'bg-amber-600', dashed: true },
+              ]}
+            />
 
             {/* SWP Yearly Schedule */}
             {swpResults.schedule.length > 0 && (
@@ -324,6 +364,9 @@ export default function InvestmentCalculators({ tool }: ToolRendererProps) {
                 <CopyBtn value={fdCopy} />
               </div>
             </div>
+            <div className="mt-6">
+              <YearGraph title="How your money grows" years={fdGrowth.years} series={depositSeries(fdGrowth)} />
+            </div>
           </div>
         </div>
       )}
@@ -404,6 +447,9 @@ export default function InvestmentCalculators({ tool }: ToolRendererProps) {
               <div className="mt-5 flex justify-end">
                 <CopyBtn value={rdCopy} />
               </div>
+            </div>
+            <div className="mt-6">
+              <YearGraph title="How your money grows" years={rdGrowth.years} series={depositSeries(rdGrowth)} />
             </div>
           </div>
         </div>

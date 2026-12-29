@@ -17,7 +17,6 @@ function getCategoryTokenKey(catId: string): string {
     calculators: 'calc',
     'developer-tools': 'dev',
     'document-tools': 'doc',
-    'annotation-tools': 'annot',
     'finance-calculators': 'finance',
     'land-measurement-tools': 'land',
     'marketing-tools': 'marketing',

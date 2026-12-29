@@ -77,13 +77,6 @@ const ICON_CONFIG: Record<
     border: 'border-amber-400/30',
     color: 'text-white',
   },
-  'annotation-tools': {
-    icon: Crop,
-    gradient: 'from-fuchsia-500 via-purple-500 to-violet-600',
-    shadow: 'shadow-fuchsia-500/25',
-    border: 'border-fuchsia-400/30',
-    color: 'text-white',
-  },
   'finance-calculators': {
     icon: TrendingUp,
     gradient: 'from-green-500 via-emerald-500 to-emerald-600',

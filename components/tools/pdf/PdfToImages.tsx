@@ -26,6 +26,14 @@ interface ConvertedPage {
 type OutputFormat = 'png' | 'jpg' | 'webp';
 
 import { loadPdfJs } from '@/lib/pdf/loader';
+import { fitPixels, stackPages } from '@/lib/image/fit-pixels';
+
+/** PDF pages are measured in points, 72 to the inch. */
+const RESOLUTIONS = [
+  { dpi: 96, label: 'Small', hint: '96 DPI: smallest files, fine for chat and email.' },
+  { dpi: 144, label: 'Normal', hint: '144 DPI: sharp on screens.' },
+  { dpi: 300, label: 'Print', hint: '300 DPI: for printing and small text. Files are larger and slower to make.' },
+];
 
 function parseRanges(input: string, maxPages: number): number[] | null {
   const parts = input.split(',').map((value) => value.trim()).filter(Boolean);
@@ -98,6 +106,8 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
     readToolQuery(preset).get('format') === 'jpeg' ? 'jpg' : 'png',
   );
   const [quality, setQuality] = useState(92);
+  const [dpi, setDpi] = useState(144);
+  const [joining, setJoining] = useState(false);
   const [status, setStatus] = useState<UiStatus>(null);
   const [running, setRunning] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -305,7 +315,9 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
         const pageNumber = pages[i];
         setStatus(infoStatus(`Rendering page ${i + 1} of ${pages.length}...`));
         const page = await doc.getPage(pageNumber);
-        const viewport = page.getViewport({ scale: 2 });
+        const natural = page.getViewport({ scale: dpi / 72 });
+        const allowed = fitPixels(natural.width, natural.height);
+        const viewport = page.getViewport({ scale: (dpi / 72) * Math.min(1, allowed.width / natural.width) });
         let blob: Blob;
 
         if (typeof OffscreenCanvas !== 'undefined') {
@@ -372,6 +384,35 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
     } finally {
       await task?.destroy().catch(() => {});
       setRunning(false);
+    }
+  }
+
+  async function downloadLongImage() {
+    if (!file || convertedPages.length < 2) return;
+    setJoining(true);
+    try {
+      const layout = stackPages(convertedPages);
+      const canvas = document.createElement('canvas');
+      canvas.width = layout.width;
+      canvas.height = layout.height;
+      const context = canvas.getContext('2d');
+      if (!context) throw new Error('Canvas context not available.');
+      context.fillStyle = '#ffffff';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      for (const [index, page] of convertedPages.entries()) {
+        const bitmap = await createImageBitmap(page.blob);
+        context.drawImage(bitmap, 0, layout.slots[index].y, layout.width, layout.slots[index].height);
+        bitmap.close();
+      }
+      const blob = await canvasToBlob(canvas, outputFormat, quality);
+      triggerDownload(blob, sanitizeDownloadFilename(`${file.name.replace(/\.[^.]+$/, '')}-long.${outputFormat}`, `pdf-long.${outputFormat}`));
+      setStatus(successStatus(layout.reduced
+        ? 'Saved as one long image. It was made smaller to fit the browser limit, so choose fewer pages for sharper text.'
+        : 'Saved as one long image.'));
+    } catch {
+      setStatus(errorStatus('The pages could not be joined. Try fewer pages or the Small resolution.'));
+    } finally {
+      setJoining(false);
     }
   }
 
@@ -646,6 +687,26 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
                     </div>
                   </div>
 
+                  <div>
+                    <span id="pdf-resolution" className="mb-2 block text-xs font-semibold text-slate-700 dark:text-slate-200">Resolution</span>
+                    <div role="group" aria-labelledby="pdf-resolution" className="flex gap-2">
+                      {RESOLUTIONS.map((entry) => (
+                        <button
+                          key={entry.dpi}
+                          type="button"
+                          aria-pressed={dpi === entry.dpi}
+                          onClick={() => setDpi(entry.dpi)}
+                          className={`min-h-11 flex-1 cursor-pointer rounded-xl text-xs font-bold transition-colors ${
+                            dpi === entry.dpi ? 'bg-indigo-600 text-white' : 'border border-slate-200 bg-slate-50 text-slate-700 hover:border-indigo-200'
+                          }`}
+                        >
+                          {entry.label}
+                        </button>
+                      ))}
+                    </div>
+                    <p className="mt-1.5 text-xs text-slate-600 dark:text-slate-300">{RESOLUTIONS.find((entry) => entry.dpi === dpi)?.hint}</p>
+                  </div>
+
                   {/* Range select */}
                   <div>
                     <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400 block mb-1">Page Ranges</label>
@@ -719,6 +780,9 @@ export default function PdfToImages({ tool: _tool }: { tool: Tool }) {
                 >
                   <Download className="h-4 w-4" /> Download ZIP
                 </button>
+                <ActionBtn variant="secondary" fullWidth loading={joining} onClick={() => void downloadLongImage()} icon={<Images className="h-4 w-4" />}>
+                  Download as one long image
+                </ActionBtn>
               </div>
             )}
 

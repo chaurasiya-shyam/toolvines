@@ -31,6 +31,9 @@ export const filesCodeTimeGuides: ToolGuideMap = {
   "image-rotator": { how: "Turn a picture by 90 degrees or mirror it left to right or top to bottom, then save the new copy.", faq: [
     ["Why does my photo look right on my phone but sideways elsewhere?", "Phones save a note saying which way is up instead of turning the pixels, and some programs ignore it. Saving a rotated copy fixes it for good."],
     ["What is mirroring good for?", "It fixes selfies in which text reads backwards."]] },
+  "annotate-image": { how: "Marks sit above your picture until you save, so you can move or remove them. When you download, they are painted into the picture. Blur swaps an area for large squares, and Hide replaces it with one flat colour.", faq: [
+    ["Why is Hide safer than Blur?", "Blur keeps a rough average of the colours, which can hint at short numbers. A solid block keeps nothing."],
+    ["Can I mark up a long phone screenshot?", "Yes. Press the zoom button and scroll inside the picture area to reach small text."]] },
   "image-watermark-tool": { how: "Add text or a logo on top of your photo and choose its size, place and transparency. About 30% to 50% transparency can be seen without spoiling the picture.", faq: [
     ["Where should a watermark go?", "A corner looks clean but is easy to crop off. Across the main subject is harder to remove."],
     ["Does a watermark give me copyright?", "In most countries you own the copyright as soon as you take the photo. The mark tells people whose it is."]] },

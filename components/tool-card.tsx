@@ -126,13 +126,6 @@ const categoryConfig: Record<string, {
     arrowColor: 'text-orange-600 dark:text-orange-400',
     dotColor: 'text-orange-600',
   },
-  'annotation-tools': {
-    glowClass: 'cat-glow-annot',
-    badge: 'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/30 dark:text-purple-400 dark:border-purple-900/50',
-    accentBorder: 'group-hover:border-t-purple-500',
-    arrowColor: 'text-purple-500 dark:text-purple-400',
-    dotColor: 'text-purple-500',
-  },
 };
 
 const defaultConfig = {
@@ -158,7 +151,6 @@ const focusConfig: Record<string, string> = {
   'earth-simulation-tools': 'focus-visible:ring-teal-600',
   utilities: 'focus-visible:ring-slate-500',
   explainers: 'focus-visible:ring-orange-600',
-  'annotation-tools': 'focus-visible:ring-purple-500',
 };
 
 const TAG_CONFIG: Record<ToolTag, { label: string; className: string }> = {

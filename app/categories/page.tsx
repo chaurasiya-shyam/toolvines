@@ -28,7 +28,6 @@ const CATEGORY_GLOW_MAP: Record<string, string> = {
   'earth-simulation-tools': 'cat-glow-earth',
   utilities: 'cat-glow-utils',
   explainers: 'cat-glow-explain',
-  'annotation-tools': 'cat-glow-annot',
 };
 
 const CATEGORY_TOKEN_MAP: Record<string, string> = {
@@ -46,7 +45,6 @@ const CATEGORY_TOKEN_MAP: Record<string, string> = {
   'earth-simulation-tools': 'earth',
   utilities: 'utils',
   explainers: 'explain',
-  'annotation-tools': 'annot',
 };
 
 export default function CategoriesPage() {

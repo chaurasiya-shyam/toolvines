@@ -8,7 +8,7 @@
 - WebMCP & API Catalog: https://toolvines.com/.well-known/api-catalog
 - Agent Card: https://toolvines.com/.well-known/agent-card.json
 - Data handling: Most tools run in the browser and do not upload files. AI tools send submitted text to a server, and live-data tools call outside services. Each tool page states which applies.
-- Total Tools: 312
+- Total Tools: 313
 
 ---
 
@@ -49,7 +49,7 @@ Hub URL: https://toolvines.com/categories/pdf-tools
 - [PDF to Word](https://toolvines.com/tools/pdf-to-word): PDF to Word extracts text layouts client-side and exports them as real Open XML .docx files compatible with Microsoft Word and Google Docs. Preserves headings, bold, italic, and page structure.
   - Capabilities: pdf to word, pdf to docx, convert pdf to word free online, convert pdf to docx browser, pdf text to docx converter, convert pdf to editable word document
 
-### Image Tools (25 tools)
+### Image Tools (26 tools)
 > Resize, compress, and optimize images without leaving your browser.
 Hub URL: https://toolvines.com/categories/image-tools
 
@@ -73,6 +73,8 @@ Hub URL: https://toolvines.com/categories/image-tools
   - Capabilities: image cropper, crop photo online, crop boundaries tool, resize image selection, crop image to specific size, crop image to square online
 - [Image Rotator and Flipper](https://toolvines.com/tools/image-rotator): Image Rotator and Flipper flips and shifts image orientation, maintaining original dimensions and exporting files locally without quality loss.
   - Capabilities: image rotator, rotate photo online, flip image horizontal, mirror photo layout, rotate image 90 degrees online, fix photo orientation online
+- [Annotate Image & Blur Screenshot](https://toolvines.com/tools/annotate-image): Paste a screenshot or open a photo, then point things out with arrows, boxes, text, highlights and numbered steps. Blur faces, or cover card numbers and passwords with a solid block before you share. Everything happens in your browser.
+  - Capabilities: annotate image, annotate screenshot online, blur screenshot, blur part of image, hide text in image, redact image online
 - [Image Watermark Overlay](https://toolvines.com/tools/image-watermark-tool): Add your name or logo to a photo. Set the size, position and transparency, then download the marked image. Your photo stays in your browser.
   - Capabilities: image watermark tool, add watermark to photo, logo overlay on image, secure photo copy, add text watermark to image online, watermark photo free no signup
 - [Solid Background Remover](https://toolvines.com/tools/image-background-remover): Pick a background colour and make every matching area transparent, then save a PNG. It works on plain backgrounds such as white or green screens. It does not detect people or objects in a busy photo.
@@ -320,7 +322,7 @@ Hub URL: https://toolvines.com/categories/utilities
 - [Random Curiosity Generator](https://toolvines.com/tools/random-curiosity-generator): Random Curiosity Generator displays daily deterministic facts or random curiosity facts, offering instant internal linking to tools on our platform.
   - Capabilities: random curiosity generator, daily curiosity, fun facts, did you know facts
 
-### Developer Tools (77 tools)
+### Developer Tools (78 tools)
 > Developer-focused tools for formatting, encoding, debugging, and productivity workflows.
 Hub URL: https://toolvines.com/categories/developer-tools
 
@@ -478,12 +480,7 @@ Hub URL: https://toolvines.com/categories/developer-tools
   - Capabilities: css animation generator, keyframe builder tool, animate components online, css transitions exporter
 - [CSS Button Style Generator](https://toolvines.com/tools/css-button-generator): Design a button with your own size, border, hover effect and shadow, then copy the CSS.
   - Capabilities: css button generator, button styles builder, generate ui buttons, button design code
-
-### Annotation Tools (1 tools)
-> Universal browser-first dataset builder and image annotator tools.
-Hub URL: https://toolvines.com/categories/annotation-tools
-
-- [Universal Annotation Tool & Dataset Builder](https://toolvines.com/tools/annotation-viewer): Draw annotations (bounding boxes, polygons, circles, lines) on images for machine learning datasets (like window, door, facade, or object detection training datasets). Manage classes, and import/export datasets in COCO, LabelMe, and YOLO formats with a real-time synchronized JSON editor.
+- [Dataset Labelling Tool (YOLO, COCO)](https://toolvines.com/tools/annotation-viewer): Draw annotations (bounding boxes, polygons, circles, lines) on images for machine learning datasets (like window, door, facade, or object detection training datasets). Manage classes, and import/export datasets in COCO, LabelMe, and YOLO formats with a real-time synchronized JSON editor.
   - Capabilities: image annotation tool, coco dataset builder, labelme editor, yolo bounding box maker, annotation viewer, window door annotation
 
 ### Land & Property Tools (22 tools)

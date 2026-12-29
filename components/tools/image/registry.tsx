@@ -8,6 +8,7 @@ const UniversalImageConverter = dynamic(() => import('@/components/tools/image/U
 const ImageCollageMaker = dynamic(() => import('./ImageCollageMaker'));
 const ImageCropper = dynamic(() => import('./ImageCropper'));
 const ImageRotator = dynamic(() => import('./ImageRotator'));
+const AnnotateImage = dynamic(() => import('./AnnotateImage'));
 const ImageWatermarkTool = dynamic(() => import('./ImageWatermarkTool'));
 const ImageBackgroundRemover = dynamic(() => import('./ImageBackgroundRemover'));
 const ImageMetadataViewer = dynamic(() => import('./ImageMetadataViewer'));
@@ -69,6 +70,7 @@ export const imageToolRenderers: ToolRendererMap = {
   'screenshot-mockup-suite': (props) => <ScreenshotMockupSuite {...props} />,
   'image-cropper': (props) => <ImageCropper {...props} />,
   'image-rotator': (props) => <ImageRotator {...props} />,
+  'annotate-image': (props) => <AnnotateImage {...props} />,
   'image-watermark-tool': (props) => <ImageWatermarkTool {...props} />,
   'image-background-remover': (props) => <ImageBackgroundRemover {...props} />,
   'image-metadata-viewer': (props) => <ImageMetadataViewer {...props} />,

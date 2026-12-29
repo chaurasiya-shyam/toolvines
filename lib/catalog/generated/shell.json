@@ -46,15 +46,6 @@
    ]
   },
   {
-   "id": "annotation-tools",
-   "tools": [
-    {
-     "id": "annotation-viewer",
-     "name": "Universal Annotation Tool & Dataset Builder"
-    }
-   ]
-  },
-  {
    "id": "document-tools",
    "tools": [
     {

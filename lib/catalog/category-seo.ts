@@ -76,30 +76,6 @@ export const categorySeoContent: Record<string, CategorySeoContent> = {
     relatedCategoryIds: ['utilities', 'document-tools'],
     featuredToolIds: ['image-resizer', 'image-compressor'],
   },
-  'annotation-tools': {
-    intro: 'Draw, edit, and export image annotations for machine learning datasets—including window, door, facade, and architectural annotation targets.',
-    seoDescription: 'Explore free online image annotation tools. Generate bounding boxes and polygons for machine learning datasets and computer vision models completely locally in your browser.',
-    faq: [
-      {
-        question: 'What annotation shapes are supported?',
-        answer: 'Our universal annotation tool supports rectangles, circles, triangles, polygons, lines, points, and custom paths.',
-      },
-      {
-        question: 'Can I import existing datasets?',
-        answer: 'Yes. You can import existing annotations in COCO JSON, LabelMe JSON, or YOLO text formats to visualize and edit them.',
-      },
-      {
-        question: 'Are my annotation datasets uploaded to any server?',
-        answer: 'No. The universal annotation tool runs entirely client-side. Your images and bounding box/polygon files never leave your computer.',
-      },
-      {
-        question: 'Which machine learning export formats are supported?',
-        answer: 'You can export your dataset overlays in COCO JSON, LabelMe JSON, YOLO text, Pascal VOC XML, and CSV formats.',
-      },
-    ],
-    relatedCategoryIds: ['image-tools', 'developer-tools', 'utilities'],
-    featuredToolIds: ['annotation-viewer'],
-  },
   'document-tools': {
     intro: 'Document text utilities for cleanup, counting, and formatting when handling raw copied content.',
     seoDescription: 'Explore document tools to clean extracted text, analyze writing length, and prep content for publishing.',

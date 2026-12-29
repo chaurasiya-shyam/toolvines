@@ -3,16 +3,15 @@ import type { Tool } from '@/lib/catalog/types';
 export const annotationTools: Tool[] = [
   {
     id: 'annotation-viewer',
-    name: 'Universal Annotation Tool & Dataset Builder',
-    description: 'Draw, edit, and inspect image annotations with interactive canvas and COCO, LabelMe, and YOLO import/export support.',
+    name: 'Dataset Labelling Tool (YOLO, COCO)',
+    description: 'Label objects in images to train AI models. Draw boxes and polygons, then export YOLO, COCO or LabelMe files.',
     fullDescription:
       'Draw annotations (bounding boxes, polygons, circles, lines) on images for machine learning datasets (like window, door, facade, or object detection training datasets). Manage classes, and import/export datasets in COCO, LabelMe, and YOLO formats with a real-time synchronized JSON editor.',
-    categoryId: 'annotation-tools',
-    category: 'Annotation Tools',
+    categoryId: 'developer-tools',
+    category: 'Developer Tools',
     family: 'developer',
     icon: '🎨',
     available: true,
-    tags: ['ai', 'new'],
     keywords: [
       'image annotation tool',
       'coco dataset builder',

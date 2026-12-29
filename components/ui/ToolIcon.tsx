@@ -490,7 +490,12 @@ const TOOL_ICONS: Record<string, IconDef> = {
     color: 'text-white',
   },
 
-  // ── Annotation Tools ──
+  'annotate-image': {
+    icon: PencilRuler,
+    gradient: 'from-emerald-500 via-green-500 to-teal-600',
+    border: 'border-emerald-400/30',
+    color: 'text-white',
+  },
   'annotation-viewer': {
     icon: PencilRuler,
     gradient: 'from-purple-600 via-fuchsia-500 to-violet-700',
@@ -752,12 +757,6 @@ const CATEGORY_FALLBACKS: Record<string, IconDef> = {
     icon: Globe,
     gradient: 'from-teal-600 via-cyan-500 to-teal-700',
     border: 'border-teal-400/30',
-    color: 'text-white',
-  },
-  'annotation-tools': {
-    icon: PencilRuler,
-    gradient: 'from-purple-600 via-fuchsia-500 to-violet-700',
-    border: 'border-purple-400/30',
     color: 'text-white',
   },
 };

@@ -190,6 +190,7 @@ import { cssAnimationGeneratorManifest } from '@/lib/catalog/manifests/css-anima
 import { cssButtonGeneratorManifest } from '@/lib/catalog/manifests/css-button-generator.manifest';
 import { imageCropperManifest } from '@/lib/catalog/manifests/image-cropper.manifest';
 import { imageRotatorManifest } from '@/lib/catalog/manifests/image-rotator.manifest';
+import { annotateImageManifest } from '@/lib/catalog/manifests/annotate-image.manifest';
 import { imageWatermarkToolManifest } from '@/lib/catalog/manifests/image-watermark-tool.manifest';
 import { imageBackgroundRemoverManifest } from '@/lib/catalog/manifests/image-background-remover.manifest';
 import { imageMetadataViewerManifest } from '@/lib/catalog/manifests/image-metadata-viewer.manifest';
@@ -512,6 +513,7 @@ const manifests: ToolManifest[] = [
   cssButtonGeneratorManifest,
   imageCropperManifest,
   imageRotatorManifest,
+  annotateImageManifest,
   imageWatermarkToolManifest,
   imageBackgroundRemoverManifest,
   imageMetadataViewerManifest,

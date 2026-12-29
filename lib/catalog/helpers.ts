@@ -209,6 +209,7 @@ export const strategicCrossLinks: Record<string, string[]> = {
 
   // Image tools cluster
   'image-resizer':    ['image-compressor', 'image-cropper', 'image-to-pdf', 'universal-image-converter'],
+  'annotate-image':   ['image-cropper', 'image-compressor', 'screenshot-mockup-suite', 'image-watermark-tool'],
   'image-compressor': ['image-resizer', 'pdf-compressor', 'image-to-pdf', 'image-watermark-tool'],
 
   // PDF cluster

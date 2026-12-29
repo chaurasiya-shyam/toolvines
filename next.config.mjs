@@ -194,7 +194,7 @@ const nextConfig = {
       },
       {
         source: '/tools/image-annotator',
-        destination: '/tools/annotation-viewer',
+        destination: '/tools/annotate-image',
         permanent: true,
       },
       {
@@ -246,6 +246,11 @@ const nextConfig = {
       {
         source: '/tools/ai-resume-builder',
         destination: '/tools',
+        permanent: true,
+      },
+      {
+        source: '/categories/annotation-tools',
+        destination: '/tools/annotation-viewer',
         permanent: true,
       },
       {
