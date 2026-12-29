@@ -14,6 +14,9 @@ export const imageTools: Tool[] = [
     featured: true,
     tags: ['popular'],
     keywords: [
+      'passport photo size',
+      'passport size photo 3.5 x 4.5 cm',
+      'resize image in cm',
       'resize image',
       'image dimensions',
       'jpg resizer',
