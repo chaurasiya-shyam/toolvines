@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { buildPageMetadata } from '@/lib/seo/metadata';
 import Link from 'next/link';
 import { Mail, Clock, ShieldCheck, HelpCircle } from 'lucide-react';
 import { Linkedin, Facebook, Instagram, Youtube, Twitter } from '@/components/social-icons';
@@ -7,20 +8,12 @@ import { Card3DTilt } from '@/components/effects/Card3DTilt';
 
 const SITE_URL = getSiteUrl();
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: 'Contact ToolVines Support',
   description: 'Reach out to the ToolVines support team for questions, feature requests, partnership queries, or site feedback.',
-  alternates: {
-    canonical: '/contact',
-  },
-  openGraph: {
-    title: 'Contact ToolVines | Customer Support & Feedback',
-    description: 'Get in touch with us. We respond to support inquiries, bug reports, and suggestions within 24 to 48 hours.',
-    url: '/contact',
-    siteName: 'ToolVines',
-    type: 'website',
-  },
-};
+  canonicalPath: '/contact',
+  ogAlt: 'Contact ToolVines Support',
+});
 
 export default function ContactPage() {
   const schemaGraph = {

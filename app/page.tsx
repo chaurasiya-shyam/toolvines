@@ -178,7 +178,7 @@ export default function Home() {
         <div className="mx-auto max-w-3xl text-center">
           <p className="text-sm font-semibold text-indigo-700 dark:text-indigo-300">Free online tools · No sign-up</p>
           <h1 className="mt-3 text-[2rem] font-bold leading-[1.12] tracking-[-0.025em] text-slate-900 dark:text-white sm:text-5xl">
-            The private toolkit for everyday work
+            Free online PDF, image and everyday tools
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-base leading-7 text-slate-600 dark:text-slate-400 sm:text-lg">
             Merge and compress PDFs, resize photos, work out EMI and GST, format code. Free PDF, image, AI and

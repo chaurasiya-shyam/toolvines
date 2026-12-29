@@ -1,16 +1,16 @@
 import type { Metadata } from 'next';
+import { buildPageMetadata } from '@/lib/seo/metadata';
 import Link from 'next/link';
 import { getSiteUrl } from '@/lib/site-url';
 
 const SITE_URL = getSiteUrl();
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: 'AI Usage Policy',
   description: 'Understand how ToolVines leverages AI systems, handles text inputs, protects user data, and complies with privacy-first standards.',
-  alternates: {
-    canonical: '/ai-usage-policy',
-  },
-};
+  canonicalPath: '/ai-usage-policy',
+  ogAlt: 'AI Usage Policy',
+});
 
 export default function AiUsagePolicyPage() {
   return (

@@ -1,16 +1,16 @@
 import type { Metadata } from 'next';
+import { buildPageMetadata } from '@/lib/seo/metadata';
 import Link from 'next/link';
 import { getSiteUrl } from '@/lib/site-url';
 
 const SITE_URL = getSiteUrl();
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: 'Editorial and Accuracy Policy',
   description: 'Learn how ToolVines researches, audits, and validates calculator equations, converter ratios, and digital tool configurations.',
-  alternates: {
-    canonical: '/editorial-policy',
-  },
-};
+  canonicalPath: '/editorial-policy',
+  ogAlt: 'Editorial and Accuracy Policy',
+});
 
 export default function EditorialPolicyPage() {
   return (

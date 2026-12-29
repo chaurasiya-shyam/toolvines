@@ -3,9 +3,9 @@ import { LocalWork } from "@/components/local-work/LocalWork";
 const shareDescription =
   "Prepare photos, PDFs and application files, and run everyday calculations on your device.";
 export const metadata: Metadata = {
-  title: "Local work: photo, PDF, application files and calculators",
+  title: "Photo, PDF and application file workspace",
   description:
-    "Prepare images to specified KB and pixel dimensions, prepare application photos and signatures, join or extract PDF pages, and calculate land units, age, GST and EMI.",
+    "Resize photos to an exact KB or pixel size, prepare application photos and signatures, join or extract PDF pages, and work out land units, age, GST and EMI.",
   alternates: {
     canonical: "/local-work",
     languages: {

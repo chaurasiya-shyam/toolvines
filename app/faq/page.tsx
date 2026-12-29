@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { buildPageMetadata } from '@/lib/seo/metadata';
 import Link from 'next/link';
 import { HelpCircle } from 'lucide-react';
 import { getSiteUrl } from '@/lib/site-url';
@@ -6,13 +7,12 @@ import { Card3DTilt } from '@/components/effects/Card3DTilt';
 
 const SITE_URL = getSiteUrl();
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: 'Frequently Asked Questions (FAQ)',
   description: 'Find answers about ToolVines tool safety, client-side browser processing, data privacy, and supported file formats.',
-  alternates: {
-    canonical: '/faq',
-  },
-};
+  canonicalPath: '/faq',
+  ogAlt: 'Frequently Asked Questions (FAQ)',
+});
 
 const faqs = [
   {

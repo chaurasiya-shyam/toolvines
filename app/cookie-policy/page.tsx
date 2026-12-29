@@ -1,14 +1,14 @@
 import { CookiePreferencesWidget } from '@/components/ui/CookiePreferencesWidget';
 import type { Metadata } from 'next';
+import { buildPageMetadata } from '@/lib/seo/metadata';
 import Link from 'next/link';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: 'Cookie Policy',
   description: 'Understand how ToolVines uses cookies, local browser storage, and caching mechanisms to optimize tool speeds and respect API limits.',
-  alternates: {
-    canonical: '/cookie-policy',
-  },
-};
+  canonicalPath: '/cookie-policy',
+  ogAlt: 'Cookie Policy',
+});
 
 export default function CookiePolicyPage() {
   return (
