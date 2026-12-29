@@ -86,9 +86,11 @@ const dailyAiBudgetRaw = Number(
 const dailyAiBudgetUsd =
   Number.isFinite(dailyAiBudgetRaw) && dailyAiBudgetRaw > 0 ? dailyAiBudgetRaw : 12;
 
+// Off by default: AWS keeps at least 10 executions unreserved, so a reservation fails the deploy until
+// the account's Lambda concurrency quota is raised. Set TV_API_RESERVED_CONCURRENCY after that.
 const reservedConcRaw = Number(
   process.env.TV_API_RESERVED_CONCURRENCY ||
-    String(app.node.tryGetContext('apiReservedConcurrency') || '30'),
+    String(app.node.tryGetContext('apiReservedConcurrency') || '0'),
 );
 const reservedConcurrentExecutions =
   Number.isFinite(reservedConcRaw) && reservedConcRaw > 0 ? Math.round(reservedConcRaw) : undefined;
