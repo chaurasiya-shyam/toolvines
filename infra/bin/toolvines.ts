@@ -86,9 +86,13 @@ const dailyAiBudgetRaw = Number(
 const dailyAiBudgetUsd =
   Number.isFinite(dailyAiBudgetRaw) && dailyAiBudgetRaw > 0 ? dailyAiBudgetRaw : 12;
 
+// Off by default. Lambda refuses a reservation that would leave the account with
+// fewer than 10 unreserved executions, and new accounts often have a total of 10,
+// so a fixed default fails the whole deploy. Set TV_API_RESERVED_CONCURRENCY only
+// after checking the account's concurrency quota (total minus 10 is the maximum).
 const reservedConcRaw = Number(
   process.env.TV_API_RESERVED_CONCURRENCY ||
-    String(app.node.tryGetContext('apiReservedConcurrency') || '30'),
+    String(app.node.tryGetContext('apiReservedConcurrency') || '0'),
 );
 const reservedConcurrentExecutions =
   Number.isFinite(reservedConcRaw) && reservedConcRaw > 0 ? Math.round(reservedConcRaw) : undefined;
