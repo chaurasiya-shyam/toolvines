@@ -1,3 +1,4 @@
+import * as crypto from 'node:crypto';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import * as cdk from 'aws-cdk-lib';
@@ -43,11 +44,20 @@ export class ToolVinesEdgeStack extends cdk.Stack {
 
     // 2. CloudFront KeyValueStore seeded with 301/308 redirects & subdomain maps
     const kvsSeedPath = path.resolve(__dirname, '../generated/kvs-seed.json');
-    const kvsSeedSource = fs.existsSync(kvsSeedPath)
+    const kvsSeedExists = fs.existsSync(kvsSeedPath);
+    const kvsSeedSource = kvsSeedExists
       ? cloudfront.ImportSource.fromAsset(kvsSeedPath)
       : undefined;
+    // A KeyValueStore's import source can only be set when it is created, so any change
+    // to the redirect map means a new store. CloudFormation cannot replace a named
+    // resource under the same name, so the name carries a hash of the seed: a changed
+    // map creates a new store, repoints the viewer-request function and removes the old one.
+    const kvsSeedHash = kvsSeedExists
+      ? crypto.createHash('sha256').update(fs.readFileSync(kvsSeedPath)).digest('hex').slice(0, 12)
+      : 'empty';
 
     const edgeKvs = new cloudfront.KeyValueStore(this, 'EdgeRouterKvs', {
+      keyValueStoreName: `tv-edge-router-${kvsSeedHash}`,
       comment: 'Subdomain rewrites and 301 redirects for ToolVines',
       ...(kvsSeedSource ? { source: kvsSeedSource } : {}),
     });
