@@ -51,6 +51,9 @@ type Picture = { canvas: HTMLCanvasElement; name: string };
 type Drag = { mode: 'draw' | 'move' | 'handle' | 'crop' | 'text'; from: Point; original: Mark | null; handle: number };
 type TextEdit = { at: Point; id: string | null; initial: string };
 
+/** Runs once when the editor appears, so the tools and the whole picture are on screen together. */
+const showEditor = (node: HTMLElement | null) => node?.scrollIntoView?.({ block: 'start' });
+
 const newId = () => Math.random().toString(36).slice(2);
 
 function drawSample(): Picture {
@@ -505,7 +508,7 @@ export default function AnnotateImage({ tool }: ToolRendererProps) {
   const textStyle = editedMark ?? { color: markColor, size };
 
   return (
-    <div className="space-y-3">
+    <div ref={showEditor} className="scroll-mt-20 space-y-3">
       <div className="rounded-xl border border-slate-200 bg-white p-2 dark:border-slate-700 dark:bg-slate-900">
         <div role="toolbar" aria-label="Drawing tools" className="grid grid-cols-5 gap-1 sm:flex sm:flex-wrap">
           {MODES.map(({ id, label, key, icon: Icon }) => (
@@ -558,7 +561,7 @@ export default function AnnotateImage({ tool }: ToolRendererProps) {
             className={`block bg-white focus-visible:outline-2 focus-visible:outline-indigo-500 ${mode === 'select' ? 'cursor-default' : mode === 'text' ? 'cursor-text' : 'cursor-crosshair'}`}
             style={{
               touchAction: 'pinch-zoom',
-              ...(zoom === 1 ? { maxWidth: '100%', maxHeight: '70vh' } : { width: fitWidth * zoom, maxWidth: 'none' }),
+              ...(zoom === 1 ? { maxWidth: '100%', maxHeight: 'max(280px, calc(100dvh - 22rem))' } : { width: fitWidth * zoom, maxWidth: 'none' }),
             }}
           />
           {textEdit ? (
