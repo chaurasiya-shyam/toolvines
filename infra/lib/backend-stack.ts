@@ -218,6 +218,8 @@ export class ToolVinesBackendStack extends cdk.Stack {
     });
 
     // 5. Daily & Monthly Cost Budgets (track gross usage even when AWS Credits offset net invoice)
+    // CloudFormation replaces a budget when its subscribers change, and the replacement cannot reuse
+    // the old name. Whenever the alert email changes, change both budgetName values too.
     if (props.budgetAlertEmail) {
       const grossCostTypes: budgets.CfnBudget.CostTypesProperty = {
         includeCredit: false,
@@ -235,7 +237,7 @@ export class ToolVinesBackendStack extends cdk.Stack {
 
       new budgets.CfnBudget(this, 'DailyAiCostBudget', {
         budget: {
-          budgetName: 'toolvines-daily-cost-budget',
+          budgetName: 'toolvines-daily-aws-cost',
           budgetType: 'COST',
           timeUnit: 'DAILY',
           budgetLimit: { amount: dailyAwsAlertUsd, unit: 'USD' },
@@ -265,7 +267,7 @@ export class ToolVinesBackendStack extends cdk.Stack {
 
       new budgets.CfnBudget(this, 'MonthlyBudget', {
         budget: {
-          budgetName: 'toolvines-monthly-cost-budget',
+          budgetName: 'toolvines-monthly-aws-cost',
           budgetType: 'COST',
           timeUnit: 'MONTHLY',
           budgetLimit: { amount: monthlyBudgetUsd, unit: 'USD' },
