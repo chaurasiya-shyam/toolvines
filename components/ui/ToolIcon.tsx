@@ -1,7 +1,6 @@
 import {
   ScanText,
   FileCode2,
-  Archive,
   Maximize2,
   Combine,
   Scissors,
@@ -12,8 +11,6 @@ import {
   Scaling,
   FileArchive,
   RefreshCw,
-  Eye,
-  UserCheck,
   Briefcase,
   FileText,
   Eraser,
@@ -26,7 +23,6 @@ import {
   Calendar,
   Activity,
   Heart,
-  Clock,
   Globe,
   Timer,
   Wrench,
@@ -55,8 +51,6 @@ import {
   Stars,
   SunMoon,
   MapPinned,
-  Network,
-  Waves,
   Flame,
   PencilRuler,
   Thermometer,
@@ -97,10 +91,6 @@ import {
   BrainCircuit,
   Languages,
   Percent,
-  Apple,
-  CalendarDays,
-  Film,
-  Captions,
   TrendingUp,
 } from 'lucide-react';
 
@@ -229,6 +219,12 @@ const TOOL_ICONS: Record<string, IconDef> = {
     icon: ImagePlus,
     gradient: 'from-emerald-500 via-teal-500 to-red-600',
     border: 'border-emerald-400/30',
+    color: 'text-white',
+  },
+  'pdf-viewer': {
+    icon: BookOpen,
+    gradient: 'from-red-500 via-rose-500 to-indigo-600',
+    border: 'border-red-400/30',
     color: 'text-white',
   },
   'pdf-to-word': {

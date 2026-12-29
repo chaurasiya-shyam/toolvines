@@ -13,6 +13,7 @@ const require=createRequire(path.join(repo,'package.json'));
 await rm(output,{recursive:true,force:true});
 await mkdir(output,{recursive:true});
 await Promise.all(['manifest.json','panel.html','panel.css','background.js'].map(f=>cp(path.join(here,f),path.join(output,f))));
+await cp(path.join(here,'icons'),path.join(output,'icons'),{recursive:true});
 await build({entryPoints:[path.join(here,'panel-ui.js')],outfile:path.join(output,'panel.js'),bundle:true,platform:'browser',format:'esm',target:'chrome116',minify:true,legalComments:'linked'});
 // Optional local model bundle. Never download models automatically at runtime.
 if(process.env.TOOLVINES_OCR_LANG_DIR){

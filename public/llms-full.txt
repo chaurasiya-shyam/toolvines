@@ -8,21 +8,21 @@
 - WebMCP & API Catalog: https://toolvines.com/.well-known/api-catalog
 - Agent Card: https://toolvines.com/.well-known/agent-card.json
 - Data handling: Most tools run in the browser and do not upload files. AI tools send submitted text to a server, and live-data tools call outside services. Each tool page states which applies.
-- Total Tools: 313
+- Total Tools: 279
 
 ---
 
 ## Tool Categories & Utilities Directory
 
-### PDF Tools (15 tools)
+### PDF Tools (16 tools)
 > Split, merge, and convert PDF files with browser-based workflows.
 Hub URL: https://toolvines.com/categories/pdf-tools
 
-- [PDF Merger](https://toolvines.com/tools/pdf-merger): Merge multiple PDF files into one organized document entirely in your browser. Upload files, drag to reorder pages, and download the combined PDF instantly — no watermarks, no file size limits, no account required. Works offline once loaded.
+- [PDF Merger](https://toolvines.com/tools/pdf-merger): Merge multiple PDF files into one organized document entirely in your browser. Upload files, drag to reorder pages, and download the combined PDF instantly — no watermarks and no account required. Works offline once loaded.
   - Capabilities: merge pdf, combine pdf files, pdf organizer, combine pdf files free online no signup, merge pdf without adobe, merge multiple pdf files into one
 - [PDF Page Extractor](https://toolvines.com/tools/pdf-page-extractor): Extract exactly the pages you need from any PDF file. Enter page ranges like 1-5, 8, 12-15, preview the selection, and download a focused PDF instantly. All processing runs in your browser — no server upload required.
   - Capabilities: extract pdf pages, split pdf, pdf page range, split pdf into individual pages, extract one page from pdf free, separate pdf pages online
-- [PDF File Compressor](https://toolvines.com/tools/pdf-compressor): Reduce your PDF file size significantly without losing critical content. The compressor optimizes embedded images by adjusting DPI and compression settings, shrinking large scanned PDFs to fit email limits, government portals, and storage requirements — no server uploads needed.
+- [PDF File Compressor](https://toolvines.com/tools/pdf-compressor): Make a PDF small enough for email or an online form. Scans and photo-heavy PDFs shrink the most, because the pictures inside are saved again at a sensible size. Text stays sharp and selectable at the normal levels. A PDF that is only text is usually small already, and the tool tells you when there is little to save.
   - Capabilities: pdf compressor, reduce pdf size, compress pdf online, pdf quality optimizer, compress pdf without losing quality, reduce pdf file size free online
 - [PDF Splitter - Extract PDF Pages Online](https://toolvines.com/tools/pdf-splitter): Split any PDF into separate pages or extract custom page ranges in seconds. Define ranges like 1-3, 5, 8-10, download each split section as a PDF, and export multiple parts as a ZIP — all processed locally with no server upload.
   - Capabilities: pdf splitter, split pdf pages, extract pdf range, separate pdf chapters, split pdf into individual pages, extract one page from pdf free
@@ -44,17 +44,19 @@ Hub URL: https://toolvines.com/categories/pdf-tools
   - Capabilities: pdf ocr tool, extract text from pdf, scanned pdf text reader, pdf ocr online, extract text from scanned pdf, pdf ocr online free no signup
 - [Sign PDF Online](https://toolvines.com/tools/pdf-signer): Open your PDF, draw, type or upload your signature, and place it on any page. This adds a visible signature image. It is not a certificate-based digital signature.
   - Capabilities: sign pdf, esign pdf, add signature to pdf, draw signature online, pdf signer free, sign pdf document online no signup
-- [Word to PDF](https://toolvines.com/tools/word-to-pdf): Turn a Word DOCX file into a PDF in your browser. Text, headings and alignment are kept, and the document is not uploaded.
-  - Capabilities: word to pdf, docx to pdf, convert word to pdf free online, convert docx to pdf client side, convert word to pdf without email, convert docx to pdf no upload limit
-- [PDF to Word](https://toolvines.com/tools/pdf-to-word): PDF to Word extracts text layouts client-side and exports them as real Open XML .docx files compatible with Microsoft Word and Google Docs. Preserves headings, bold, italic, and page structure.
-  - Capabilities: pdf to word, pdf to docx, convert pdf to word free online, convert pdf to docx browser, pdf text to docx converter, convert pdf to editable word document
+- [Word to PDF](https://toolvines.com/tools/word-to-pdf): See your Word file as pages, then save it as a PDF. Fonts, pictures, tables, lists, headers, footers and links are kept, and English text can still be selected and searched. The file is not uploaded.
+  - Capabilities: word to pdf, docx to pdf, convert word to pdf, word to pdf converter free, docx to pdf without upload, save word as pdf
+- [PDF to Word](https://toolvines.com/tools/pdf-to-word): Get a Word file with real paragraphs, headings, lists, tables and pictures, and see it before you download. Scanned pages can be read into text you can edit. The file is not uploaded.
+  - Capabilities: pdf to word, pdf to docx, convert pdf to word, pdf to editable word, pdf to word converter free, scanned pdf to word
+- [PDF Viewer](https://toolvines.com/tools/pdf-viewer): A fast PDF reader for any phone or computer. Jump to a page, find a word, copy text, turn sideways pages and read in full screen. Files with a password open too. Nothing is uploaded.
+  - Capabilities: pdf viewer, pdf reader, open pdf online, read pdf online, view pdf without download, pdf viewer online free
 
-### Image Tools (26 tools)
+### Image Tools (25 tools)
 > Resize, compress, and optimize images without leaving your browser.
 Hub URL: https://toolvines.com/categories/image-tools
 
 - [Image Resizer](https://toolvines.com/tools/image-resizer): Resize any image to exact pixel dimensions or target file size in your browser. Lock aspect ratio, preview changes instantly, and download your resized photo — no account required. Supports JPG, PNG, WebP and handles passport photos, social media uploads, and email attachments.
-  - Capabilities: resize image, image dimensions, jpg resizer, png resizer, resize image without losing quality, resize image for free online
+  - Capabilities: passport photo size, passport size photo 3.5 x 4.5 cm, resize image in cm, resize image, image dimensions, jpg resizer
 - [Facebook Image Resizer](https://toolvines.com/tools/facebook-resizer): Format your images for Facebook layouts. Crop and resize to shared post, profile, page cover, event banner, or story dimensions with perfect locked ratios.
   - Capabilities: facebook resizer, facebook cover size, resize image for facebook, facebook story resizer, facebook post resizer, facebook event cover creator
 - [YouTube Image Resizer](https://toolvines.com/tools/youtube-resizer): Prepare your graphics for YouTube. Resize to standard video thumbnails (1280x720), channel banners (2560x1440), or profile pictures with local processing.
@@ -63,11 +65,11 @@ Hub URL: https://toolvines.com/categories/image-tools
   - Capabilities: linkedin resizer, linkedin banner size, resize image for linkedin, linkedin post resizer, linkedin header photo resizer, free linkedin image resizer online
 - [Twitter X Image Resizer](https://toolvines.com/tools/twitter-resizer): Optimize images for X. Resize to standard header photos, post layouts, or profile pictures with instant crops and zero file upload.
   - Capabilities: twitter resizer, x header size, resize image for twitter, twitter header creator, x post resizer, twitter profile photo size
-- [Image Compressor](https://toolvines.com/tools/image-compressor): Compress photos and screenshots directly in your browser with adjustable quality controls. Reduce image file sizes by up to 90% for web, email, and app uploads — no server upload required. Supports JPG, PNG, WebP, and batch processing.
+- [Image Compressor](https://toolvines.com/tools/image-compressor): Compress photos and screenshots directly in your browser with adjustable quality controls. Make photos smaller for websites, email and online forms. Your files stay in your browser. Supports JPG, PNG, WebP, and batch processing.
   - Capabilities: compress image, reduce jpg size, optimize webp, compress image without losing quality, reduce image file size online free, compress image to 100kb
 - [Universal Image Converter](https://toolvines.com/tools/universal-image-converter): Convert between major image formats from one interface. Upload mixed files, choose a target format, process them in batch with preview and quality controls, and download each output or one ZIP package without server-side processing.
   - Capabilities: universal image converter, jpg png webp avif converter, bmp to png converter, tiff image converter, batch image format converter, client side image converter
-- [Image Collage Maker](https://toolvines.com/tools/image-collage-maker): Build photo collages quickly with flexible grid layouts from 1x1 to 4x4. Upload multiple images, choose background color and spacing, generate a single stitched output, and download it instantly from your browser.
+- [Image Collage Maker](https://toolvines.com/tools/image-collage-maker): Add up to 30 photos and get a finished collage straight away. Change the layout, drag photos to swap or move them, set the space, colour and corners, add a line of text, then download a JPG or PNG. You can also join whole photos one below another without cutting anything. Your photos stay on your device.
   - Capabilities: image collage maker, photo collage maker, 2x2 collage, 3x3 collage, 4x4 collage maker, grid collage online
 - [Image Cropper Tool](https://toolvines.com/tools/image-cropper): Image Cropper Tool provides client-side crop boundaries, aspect ratios (16:9, 4:3, 1:1), and exports custom dimension images locally.
   - Capabilities: image cropper, crop photo online, crop boundaries tool, resize image selection, crop image to specific size, crop image to square online
@@ -85,14 +87,12 @@ Hub URL: https://toolvines.com/categories/image-tools
   - Capabilities: exif viewer, camera settings extractor, photo tags inspector, check photo gps info, view photo location data online, check photo metadata
 - [Image Color Palette Extractor](https://toolvines.com/tools/color-palette-extractor): Upload a picture and get its main colors as HEX codes you can copy into a design, a slide or a website.
   - Capabilities: color palette extractor, extract colors from photo, generate color scheme, image color tags, extract colors from image online, get hex code from photo
-- [Dynamic QR Code Generator](https://toolvines.com/tools/qr-code-generator): Make a QR code for a link, text, email address or Wi-Fi password. Choose the colors and size, then download it. No sign-up needed.
+- [QR Code Generator](https://toolvines.com/tools/qr-code-generator): Make a QR code for a link, text, email address or Wi-Fi password. Choose the colors and size, then download it. No sign-up needed.
   - Capabilities: qr code generator, generate qr code, custom qr code maker, qr code for link, qr code generator free no signup, qr code for wifi password
 - [QR Code Scanner and Reader](https://toolvines.com/tools/qr-code-scanner): QR Code Scanner and Reader scans and parses QR codes from image uploads or live camera streams, outputting decoded links and texts.
   - Capabilities: qr code scanner, read qr code online, scan qr code photo, qr code details link, scan qr code from image, decode qr code online free
 - [Barcode Label Generator](https://toolvines.com/tools/barcode-generator): Barcode Label Generator compiles standard product codes including Code-128, EAN, UPC, and Code-39, generating print-ready SVG labels.
   - Capabilities: barcode generator, create barcode label, ean 13 creator, code 128 barcode, free barcode generator online, barcode generator no signup
-- [Screenshot & Mockup Suite](https://toolvines.com/tools/screenshot-mockup-suite): Screenshot & Mockup Suite is an all-in-one browser-based mockup studio. Design stunning graphics by wrapping screenshots in browser/device frames, styling gradients, and exporting high-resolution PNG, WEBP, or PDF files.
-  - Capabilities: screenshot beautifier, browser frame generator, device mockup generator, code screenshot generator, social media mockup, youtube thumbnail preview
 - [Interactive Image Diff Viewer](https://toolvines.com/tools/image-diff-viewer): Interactive Image Diff Viewer is an advanced web comparison utility. Upload two images to inspect visual changes, overlay with custom opacity, drag curtain dividers, or highlight pixel-level differences with percentage matching scores.
   - Capabilities: image diff tool, compare images online, image difference viewer, pixel comparison tool, split screen image slider, before after image compare
 - [Image to Text (OCR)](https://toolvines.com/tools/image-to-text): Image to Text (OCR) converts photos of documents, screenshots, and scanned pages into editable, copy-paste text. Powered by Tesseract.js running entirely in your browser — your images are never uploaded to a server. Supports JPG, PNG, WebP, and BMP input formats.
@@ -101,12 +101,12 @@ Hub URL: https://toolvines.com/categories/image-tools
   - Capabilities: svg to png, svg to jpg, convert svg to png online, svg converter, svg to raster image, svg to png free online
 - [Image Upscaler](https://toolvines.com/tools/image-upscaler): Image Upscaler makes an image 2x or 4x larger with smooth resizing and a sharpening pass. It reduces jagged edges on small thumbnails and graphics. It does not use AI and cannot add detail that is missing from the original. Your images stay on your device.
   - Capabilities: image upscaler, upscale image, increase image resolution, upscale photo online free, enlarge image online, 2x image upscaler
-- [Image to PDF](https://toolvines.com/tools/image-to-pdf): Create a PDF from one or multiple images directly in your browser. Reorder images, choose page fit options, and export a single PDF — perfect for forms, photo albums, and document submissions. Supports JPG, PNG, and WebP with no file size limits.
+- [Image to PDF](https://toolvines.com/tools/image-to-pdf): Create a PDF from one or multiple images directly in your browser. Reorder images, choose page fit options, and export a single PDF — perfect for forms, photo albums, and document submissions. Supports JPG, PNG, and WebP.
   - Capabilities: image to pdf, jpg to pdf, png to pdf, webp to pdf, photos to pdf, photos to pdf free online
 - [PDF to Images](https://toolvines.com/tools/pdf-to-images): Extract every page of a PDF as JPG or PNG images with full quality control. Select page ranges, render pages at high DPI, preview outputs, and download individually or as a ZIP archive — all processed locally in your browser.
   - Capabilities: pdf to images, pdf to jpg, pdf to png, extract pdf pages as images, convert pdf pages, pdf to jpg high quality
 
-### Document Tools (16 tools)
+### Document Tools (15 tools)
 > Edit text content, extract copy, and clean document formatting quickly.
 Hub URL: https://toolvines.com/categories/document-tools
 
@@ -120,8 +120,6 @@ Hub URL: https://toolvines.com/categories/document-tools
   - Capabilities: remove duplicate lines, clean list duplicates, deduplicate text, line remover, remove duplicates from list online, clean list duplicate entries
 - [Alphabetical Text Sorter](https://toolvines.com/tools/text-sorter): Alphabetical Text Sorter orders raw lines of text using ascending/descending alphabetical, numeric, or line-length comparison modes.
   - Capabilities: text sorter, alphabetize text, sort lines, order list alphabetically, alphabetical order generator, sort lines of text online
-- [Text and Line Reverser](https://toolvines.com/tools/text-reverser): Text and Line Reverser mirrors string structures safely across Unicode code points in four modes: characters, word order per line, vertical line order, or full mirror.
-  - Capabilities: text reverser, reverse characters, reverse line order, flip text string, reverse text online free, mirror writing generator
 - [URL Slug Generator](https://toolvines.com/tools/slug-generator): URL Slug Generator transforms titles and headlines into URL-safe, lowercase, hyphen-separated SEO slugs while stripping punctuation and extra whitespace.
   - Capabilities: slug generator, url slug maker, seo slug creator, make friendly URL, seo URL slug generator, create clean url online
 - [Word & Character Counter](https://toolvines.com/tools/character-counter): Count characters with and without spaces, words and lines as you type, and see how long the text takes to read.
@@ -140,10 +138,10 @@ Hub URL: https://toolvines.com/categories/document-tools
   - Capabilities: html to markdown, html to md converter, clean html to markdown, translate html code, markdown to html converter online, html to markdown converter free
 - [Lorem Ipsum Generator](https://toolvines.com/tools/lorem-ipsum-generator): Lorem Ipsum Generator compiles classic Latin placeholder words matching custom length controls for UI mockups, Figma layouts, and print wireframes.
   - Capabilities: lorem ipsum generator, placeholder text maker, latin mockup text, generate layout text, lorem ipsum generator online free, generate placeholder text
-- [Open Word / Docs Online](https://toolvines.com/tools/word-document-viewer): Upload and view DOCX and other text documents completely locally. Render headings, styling, paragraphs, and lists instantly without sending any data to the cloud.
-  - Capabilities: word document viewer, view docx online, docx viewer free, open word online, free docs viewer, read docx file online
+- [Word Viewer](https://toolvines.com/tools/word-document-viewer): Open a .docx file and read it as pages, with its fonts, pictures, tables, headers and page numbers. Zoom, read in full screen, copy the text or save a PDF. The file is not uploaded.
+  - Capabilities: word viewer, docx viewer, open word file online, read docx without word, word document viewer, open docx on phone
 
-### AI Tools (17 tools)
+### AI Tools (13 tools)
 > Productivity-first AI helpers for summaries, rewrites, and idea generation.
 Hub URL: https://toolvines.com/categories/ai-tools
 
@@ -151,12 +149,8 @@ Hub URL: https://toolvines.com/categories/ai-tools
   - Capabilities: ai summarizer, text summary, article summary, ai text summarizer free, article summarizer online, summarize text no signup
 - [AI Paragraph Rewriter](https://toolvines.com/tools/ai-paragraph-rewriter): Paste a paragraph or a page and get the same meaning in clearer words. Pick a tone and length, then ask for changes until it sounds right.
   - Capabilities: rewrite text, ai rewriter, improve paragraph, paragraph rewriter free, rewrite sentence online, professional rewriter tool
-- [AI Commit Message Generator](https://toolvines.com/tools/commit-message-generator): Paste a diff or describe your change and get a message in the Conventional Commits style, with a ready git commit command.
-  - Capabilities: commit message generator, git commit helper, conventional commits helper, ai git helper, git commit message generator, generate commit messages online
 - [AI Project README Generator](https://toolvines.com/tools/readme-generator): Tell it what your project does and how to run it, and get a README in Markdown with setup and usage sections, ready to edit.
   - Capabilities: readme generator, project markdown creator, ai writing readme, codebase documentation helper, github readme generator, generate readme md online
-- [AI User Story Generator](https://toolvines.com/tools/user-story-generator): Describe a feature and get user stories with acceptance criteria in Given, When, Then form that your team can test.
-  - Capabilities: user story generator, agile story writer, acceptance criteria builder, scrum user stories, agile user story generator, scrum story builder online
 - [AI SQL Query Generator](https://toolvines.com/tools/sql-query-generator): Ask for the data you want in plain English and get a query for PostgreSQL, MySQL, SQLite, SQL Server, Oracle, BigQuery or Snowflake. Add your tables so the names match.
   - Capabilities: sql query generator, natural language to sql, write database queries, ai sql writer, text to sql converter online, sql query builder free
 - [AI Bash Command Generator](https://toolvines.com/tools/bash-command-generator): Say what you want to do and get the command for Linux, macOS or Windows PowerShell, with comments and a warning if it can delete data.
@@ -177,12 +171,8 @@ Hub URL: https://toolvines.com/categories/ai-tools
   - Capabilities: cover letter generator, job application letter, ai cover letter writer, personalized letter maker, job cover letter generator free, write application letter online
 - [AI Job Description Writer](https://toolvines.com/tools/ai-job-description-generator): List the duties and skills for a role and get a clear job advert with must-haves, nice-to-haves, pay and location.
   - Capabilities: job description generator, hiring templates writer, career post builder, recruitment desc generator, hiring description builder online, job posting creator free
-- [AI SOP Template Generator](https://toolvines.com/tools/ai-sop-generator): List the steps you know and get a numbered procedure with roles, checks and what to do when something goes wrong.
-  - Capabilities: sop generator, standard operating procedures, business guidelines writer, process doc creator, sop builder online free, standard operating procedure writer
-- [AI Code Documentation Writer](https://toolvines.com/tools/ai-documentation-generator): Paste a function or small file and get it back with documentation comments in JSDoc, Python docstring, Javadoc, C#, Go or Rust style.
-  - Capabilities: code documentation generator, ai docstrings writer, javascript comments maker, python documentation helper, generate code comments online, ai docstring generator free
 
-### Calculators (33 tools)
+### Calculators (28 tools)
 > Accurate everyday calculators for age, finance, and health metrics.
 Hub URL: https://toolvines.com/categories/calculators
 
@@ -220,16 +210,10 @@ Hub URL: https://toolvines.com/categories/calculators
   - Capabilities: fuel cost calculator, road trip calculator, gas cost calculator, trip cost split, free fuel cost calculator, online fuel cost calculator
 - [LTV:CAC Ratio Calculator](https://toolvines.com/tools/cac-ltv-calculator): Calculate your customer acquisition cost (CAC), customer lifetime value (LTV), and LTV:CAC health ratio for subscription/e-commerce models.
   - Capabilities: cac ltv calculator, ltv cac ratio, customer lifetime value, customer acquisition cost, free ltv:cac ratio calculator, online ltv:cac ratio calculator
-- [SaaS MRR & Pricing Modeler](https://toolvines.com/tools/saas-pricing-calculator): Simulate user growth, subscriber churn rates, tier pricing changes, and project long-term Monthly and Annual Recurring Revenue (MRR/ARR).
-  - Capabilities: saas pricing calculator, mrr calculator, arr calculator, saas revenue modeler, free saas mrr & pricing modeler, online saas mrr & pricing modeler
-- [Business Valuation Calculator](https://toolvines.com/tools/business-valuation-calculator): Calculate raw company valuation projections based on standard industry multipliers and a lightweight Discounted Cash Flow (DCF) calculation.
-  - Capabilities: business valuation calculator, dcf calculator, ebitda multiple calculator, company value calculator, free business valuation calculator, online business valuation calculator
 - [Solar Panel System Calculator](https://toolvines.com/tools/solar-panel-calculator): Calculate required solar panel capacity, battery backups, and costs. Daily need in kWh is divided by the sun hours at your place, usually 4 to 5.5 in India, with about 20% to 25% added for losses.
   - Capabilities: solar panel calculator, solar system sizing, solar power calculator, calculate panels needed, free solar panel system calculator, online solar panel system calculator
 - [Inverter Battery Backup Calculator](https://toolvines.com/tools/battery-backup-calculator): Inverter Battery Backup Calculator matches average appliance wattage loads to determine battery sizing and backup hours.
   - Capabilities: battery backup calculator, inverter battery sizing, battery backup hours, ah capacity calculator, free inverter battery backup calculator, online inverter battery backup calculator
-- [UPS Power Sizing Calculator](https://toolvines.com/tools/ups-calculator): Determine required UPS VA rating and battery size for systems. UPS size in VA = total load in watts / power factor, with 20% to 25% added as a margin.
-  - Capabilities: ups calculator, ups sizing tool, ups backup calculator, va rating calculator, free ups power sizing calculator, online ups power sizing calculator
 - [Home Inverter Sizing Calculator](https://toolvines.com/tools/inverter-calculator): Home Inverter Sizing Calculator aggregates running loads to compute matching inverter VA capacity and battery configurations.
   - Capabilities: inverter calculator, home inverter sizing, appliance load calculator, inverter va capacity, free home inverter sizing calculator, online home inverter sizing calculator
 - [Electricity Bill & Appliance Power Calculator](https://toolvines.com/tools/power-consumption-calculator): Work out the units your appliances use and what they add to your electricity bill. Energy in units (kWh) = watts × hours × number of appliances / 1,000.
@@ -244,16 +228,12 @@ Hub URL: https://toolvines.com/categories/calculators
   - Capabilities: road trip planner, trip stop planner, driving hours calculator, fuel stop estimator, free road trip planner calculator, online road trip planner calculator
 - [Academic Marks Percentage Calculator](https://toolvines.com/tools/marks-percentage-calculator): Calculate overall marks percentage and grades from subject scores. Add the marks you scored, divide by the total marks possible, and multiply by 100.
   - Capabilities: marks percentage calculator, school grade calculator, calculate marks percent, student score calculator, free marks percentage calculator online, online academic marks percentage calculator
-- [Student Rank Predictor Tool](https://toolvines.com/tools/rank-predictor): Predict academic ranks based on target exam scores and percentiles. The tool turns your score or percentile into a likely rank using the number of candidates.
-  - Capabilities: rank predictor, percentile rank predictor, exam rank projector, admission rank tool, free student rank predictor tool, online student rank predictor tool
 - [Daily Protein Intake Calculator](https://toolvines.com/tools/protein-intake-calculator): Calculate target daily protein intake based on weight and fitness goals. Your target is your body weight multiplied by a number of grams per kilogram that depends on your goal.
   - Capabilities: protein intake calculator, daily protein needs, macro nutrient calculator, protein target builder, free daily protein intake calculator, online daily protein intake calculator
 - [Pregnancy Week Tracker](https://toolvines.com/tools/pregnancy-week-calculator): Track pregnancy weeks, trimesters, and baby sizes in real time. Weeks are counted from the first day of your last period, so week 1 begins about two weeks before conception.
   - Capabilities: pregnancy week calculator, pregnancy weeks tracker, baby size milestones, gestational weeks calculator, free pregnancy week tracker, online pregnancy week tracker
-- [Life Timeline Simulator](https://toolvines.com/tools/life-timeline-simulator): Life Timeline Simulator calculates the number of days you have lived and uses country-specific life expectancy datasets to project remaining time spent on screen time, sleep, and working years.
-  - Capabilities: life timeline calculator, life expectancy calculator, weeks of life left, how much time is left, free life timeline simulator, online life timeline simulator
 
-### Utilities (32 tools)
+### Utilities (28 tools)
 > Small, dependable utilities for quick formatting and conversion tasks.
 Hub URL: https://toolvines.com/categories/utilities
 
@@ -261,14 +241,12 @@ Hub URL: https://toolvines.com/categories/utilities
   - Capabilities: youtube thumbnail downloader, extract youtube thumbnail, youtube image extractor, save yt video thumbnail, free youtube thumbnail link extractor, online youtube thumbnail link extractor
 - [Temperature Converter](https://toolvines.com/tools/temperature-converter): Convert temperatures between Celsius, Fahrenheit, Kelvin, Rankine, and Reaumur with instant updates, unit swap, and copy-ready output.
   - Capabilities: temperature converter, celsius to fahrenheit, kelvin converter, rankine converter, reaumur converter
-- [World Clock](https://toolvines.com/tools/world-clock): Track the current time across New York, London, Tokyo, Dubai, San Francisco, Mumbai, Sydney, Singapore, Paris, and São Paulo — all in one clean live dashboard.
+- [World Clock](https://toolvines.com/tools/world-clock): Add the cities you care about and see their time, date and difference from yours, with a map of day and night. Move the slider to see what time it will be everywhere when you want to call. Your list is saved on this device.
   - Capabilities: world clock, global time zones, current time cities, international time, time zone clock, time zones
 - [Meeting Timezone Coordinator](https://toolvines.com/tools/meeting-timezone-coordinator): Pick a time in your local timezone and instantly see green (work hours), yellow (early/late), or red (sleeping) indicators across your distributed team locations.
   - Capabilities: meeting timezone planner, global meeting scheduler, timezone coordinator, remote team hours, working hours, team scheduler
 - [Unix Timestamp Converter](https://toolvines.com/tools/unix-timestamp-converter): Transform Unix integer timestamps into ISO 8601 or readable date formats and convert dates back to epoch. Features a live ticking current epoch counter.
   - Capabilities: unix timestamp converter, epoch converter, unix to date, timestamp to iso, epoch to datetime, unix time
-- [Batch Timestamp Converter](https://toolvines.com/tools/batch-timestamp-converter): Save time processing logs or exports — paste a raw list of Unix epoch integers and convert all of them to ISO or human-readable calendar dates in one click.
-  - Capabilities: batch timestamp converter, bulk unix to date, timestamp list converter, log timestamp parser, epoch, log parser
 - [Business Days Calculator](https://toolvines.com/tools/business-days-calculator): Enter a start and end date, choose a country, and get the precise number of business days between them — excluding weekends and official public holidays.
   - Capabilities: business days calculator, working days counter, exclude holidays, workday calculator, business day counter, free business days calculator online
 - [Days Countdown Timer](https://toolvines.com/tools/days-countdown-timer): Set a target date like a product launch or deadline and watch a pixel-perfect animated SVG countdown tick in real time. Share or bookmark the countdown with a URL hash.
@@ -277,14 +255,10 @@ Hub URL: https://toolvines.com/categories/utilities
   - Capabilities: time duration calculator, time difference calculator, hours between dates, datetime gap
 - [Military Time Converter](https://toolvines.com/tools/military-time-converter): Side-by-side card converter transforms standard 12-hour clock notation to 24-hour military time and vice versa, with live synchronization as you type.
   - Capabilities: military time converter, 24 hour time, 12 to 24 hour, army time, military clock
-- [Leap Year Checker](https://toolvines.com/tools/leap-year-checker): Enter any year — past or future — and instantly see whether it is a leap year, along with a clear step-by-step breakdown of the divisibility rule used to determine it.
-  - Capabilities: leap year checker, is it a leap year, leap year calculator, leap year rule
 - [Week Number Finder](https://toolvines.com/tools/week-number-finder): Look up which ISO 8601 week number a specific date belongs to — up to week 52 or 53 — and see how many weeks remain in the year.
   - Capabilities: week number finder, iso week number, what week is it, week of year calculator
 - [Time Card Calculator](https://toolvines.com/tools/timecard-calculator): Perfect for remote freelancers and contractors — input daily start and end times for Monday through Friday and instantly see total hours worked and gross weekly earnings.
   - Capabilities: timecard calculator, timesheet calculator, weekly hours calculator, freelancer pay calculator, timesheet, overtime
-- [Flight & Jet Lag Optimizer](https://toolvines.com/tools/flight-jetlag-optimizer): Input your home timezone, destination timezone, and flight duration to see how many hours your internal clock shifts and get practical sleep tips for minimizing jet lag.
-  - Capabilities: jet lag calculator, flight timezone calculator, biological clock shift, travel time converter, jetlag, sleep shift
 - [Hijri ↔ Gregorian Converter](https://toolvines.com/tools/hijri-gregorian-converter): Bridge the Islamic lunar calendar and the standard Gregorian calendar instantly — enter a date in either format and get the precise corresponding date in the other system.
   - Capabilities: hijri to gregorian, islamic calendar converter, gregorian to hijri, hijri date converter, islamic date, arabic calendar
 - [Decimal Time Converter](https://toolvines.com/tools/decimal-time-converter): Transform fractional hour values into standard H:MM format — essential for corporate billing apps, consulting timesheets, and payroll systems that use decimal time entry.
@@ -319,10 +293,8 @@ Hub URL: https://toolvines.com/categories/utilities
   - Capabilities: area converter, sq ft to sq meters, acres to hectares, surface area converter
 - [Currency Converter Pro](https://toolvines.com/tools/currency-converter): Currency Converter Pro translates currency values based on reference exchange rates, supporting major world currencies with customizable rate adjustments.
   - Capabilities: currency converter, usd to eur, exchange rate calculator, currency conversion, money, forex
-- [Random Curiosity Generator](https://toolvines.com/tools/random-curiosity-generator): Random Curiosity Generator displays daily deterministic facts or random curiosity facts, offering instant internal linking to tools on our platform.
-  - Capabilities: random curiosity generator, daily curiosity, fun facts, did you know facts
 
-### Developer Tools (78 tools)
+### Developer Tools (70 tools)
 > Developer-focused tools for formatting, encoding, debugging, and productivity workflows.
 Hub URL: https://toolvines.com/categories/developer-tools
 
@@ -338,10 +310,6 @@ Hub URL: https://toolvines.com/categories/developer-tools
   - Capabilities: json compare, json diff, compare json files
 - [JSON Merge](https://toolvines.com/tools/json-merge): Combine two JSON documents into one. Choose a deep merge, a shallow merge, joined lists or full replacement.
   - Capabilities: json merge, deep merge json, combine json files
-- [JSON Patch Generator](https://toolvines.com/tools/json-patch-generator): Produce machine-friendly patch operations between baseline and target JSON states, then copy or export the JSON Patch output for APIs and deployment scripts.
-  - Capabilities: json patch, rfc6902, json change operations
-- [JSON Search](https://toolvines.com/tools/json-search): Search deeply nested JSON by key, value or regular expression and see the full path to every match.
-  - Capabilities: json search, jsonpath search, find in json
 - [JSON Flatten](https://toolvines.com/tools/json-flatten): Turn nested JSON into flat keys such as user.profile.name, ready for a spreadsheet or a database import.
   - Capabilities: flatten json, dot notation json, json path flatten
 - [JSON Unflatten](https://toolvines.com/tools/json-unflatten): Transform flat key path maps back into nested JSON hierarchy to restore object structure for APIs, configs, and production data models.
@@ -350,10 +318,6 @@ Hub URL: https://toolvines.com/categories/developer-tools
   - Capabilities: escape json, json string escape, encode json string
 - [JSON Unescape](https://toolvines.com/tools/json-unescape): Turn an escaped JSON string back into readable text. Handy for reading API logs and stored messages.
   - Capabilities: unescape json, decode json string, json string parser
-- [JSON Key Extractor](https://toolvines.com/tools/json-key-extractor): List every key in a JSON document with its full path, and see how many different keys there are.
-  - Capabilities: json key extractor, extract json keys, json paths list
-- [JSON Array Tool](https://toolvines.com/tools/json-array-tool): Manipulate JSON arrays with common operations such as deduplication and field-level shaping to prepare clean records for APIs and reporting tools.
-  - Capabilities: json array tool, deduplicate json array, json record processing
 - [JSON Schema Generator](https://toolvines.com/tools/json-schema-generator): Convert real JSON examples into draft 2020-12 JSON Schema definitions with inferred required fields and nested object typing for validation systems.
   - Capabilities: json schema generator, draft 2020 schema, infer json schema
 - [JSON to TypeScript](https://toolvines.com/tools/json-to-typescript): Paste JSON and get matching TypeScript types. Choose interfaces or type aliases and copy them into your project.
@@ -446,8 +410,6 @@ Hub URL: https://toolvines.com/categories/developer-tools
   - Capabilities: yaml validator, lint yaml code, check yaml indentation, verify yaml layout
 - [Interactive CSV Viewer](https://toolvines.com/tools/csv-viewer): Interactive CSV Viewer renders csv records in structured table rows, allowing column sorting, line filters, search match highlighting, and layout exports.
   - Capabilities: csv viewer, inspect csv table, view csv file online, read csv rows data
-- [CSV Formatter and Cleaner](https://toolvines.com/tools/csv-formatter): CSV Formatter and Cleaner formats tabular data outputs, setting custom field limits, formatting separators, and trimming spacing from fields.
-  - Capabilities: csv formatter, format csv separator, clean csv columns data, csv layout formatter
 - [CURL Command Line Generator](https://toolvines.com/tools/curl-generator): Build a curl command by filling in a form: address, method, headers and body. Then copy it to your terminal.
   - Capabilities: curl generator, create curl command, curl request builder, generate curl terminal
 - [REST API Request Builder](https://toolvines.com/tools/api-request-builder): Build a REST API request with headers, parameters and a body, send it, and copy it as fetch, axios, Node, Python or Go code.
@@ -466,8 +428,6 @@ Hub URL: https://toolvines.com/categories/developer-tools
   - Capabilities: css gradient generator, linear gradient code, radial color gradients, background styles CSS
 - [CSS Glassmorphism Generator](https://toolvines.com/tools/glassmorphism-generator): CSS Glassmorphism Generator structures modern glass styles, offering controls for blur radius, container opacity, border styling, and outputs compiled CSS codes.
   - Capabilities: glassmorphism generator, css glass styles, backdrop filter blur, modern ui styles
-- [CSS Neumorphism Generator](https://toolvines.com/tools/neumorphism-generator): CSS Neumorphism Generator builds soft card interfaces, adjusting light offsets, blur curves, border radius, and outputting CSS properties.
-  - Capabilities: neumorphism generator, soft shadow css, neumorphic UI builder, flat layout card styles
 - [CSS Flexbox Layout Playground](https://toolvines.com/tools/flexbox-playground): CSS Flexbox Layout Playground provides real-time containers to trigger wrap choices, flex-direction, align-items, justify-content, and generates matching CSS code.
   - Capabilities: flexbox playground, css flex align, flex direction visualizer, layout grid builder
 - [CSS Grid Code Generator](https://toolvines.com/tools/css-grid-generator): Set the columns, rows and gaps of a layout and copy the finished CSS Grid code.
@@ -476,10 +436,6 @@ Hub URL: https://toolvines.com/categories/developer-tools
   - Capabilities: svg blob generator, organic vector shapes, generate random blobs, svg path exporter
 - [SVG Vector Wave Generator](https://toolvines.com/tools/svg-wave-generator): Make wave dividers for a web page. Set the height, number of waves and color, then export the SVG.
   - Capabilities: svg wave generator, vector waves divider, page curve header, generate svg wave
-- [CSS Keyframe Animation Builder](https://toolvines.com/tools/css-animation-generator): Build a CSS keyframe animation. Change the duration, repeat and easing, watch it play, then copy the CSS.
-  - Capabilities: css animation generator, keyframe builder tool, animate components online, css transitions exporter
-- [CSS Button Style Generator](https://toolvines.com/tools/css-button-generator): Design a button with your own size, border, hover effect and shadow, then copy the CSS.
-  - Capabilities: css button generator, button styles builder, generate ui buttons, button design code
 - [Dataset Labelling Tool (YOLO, COCO)](https://toolvines.com/tools/annotation-viewer): Draw annotations (bounding boxes, polygons, circles, lines) on images for machine learning datasets (like window, door, facade, or object detection training datasets). Manage classes, and import/export datasets in COCO, LabelMe, and YOLO formats with a real-time synchronized JSON editor.
   - Capabilities: image annotation tool, coco dataset builder, labelme editor, yolo bounding box maker, annotation viewer, window door annotation
 
@@ -615,73 +571,51 @@ Hub URL: https://toolvines.com/categories/finance-calculators
 - [Goals, Lumpsum & XIRR Wealth Builder](https://toolvines.com/tools/advanced-wealth-calculator): Determine compound growth of non-periodic cash flows using XIRR (Extended Internal Rate of Return) Newton-Raphson approximation. Estimate lump sum investment returns, and map path to custom financial goals.
   - Capabilities: xirr calculator, wealth calculator, goal planner, lumpsum calculator, financial independence, mutual fund xirr
 
-### Space & Astronomy Tools (5 tools)
-> Track satellites in real-time, predict passes, and visualize orbits on 2D and 3D maps.
+### Space & Astronomy Tools (3 tools)
+> Find the Space Station, see where the planets are, and get your age on other planets.
 Hub URL: https://toolvines.com/categories/space-astronomy-tools
 
-- [Satellite Tracker & Orbit Visualizer](https://toolvines.com/tools/satellite-tracker): A highly visual, premium aerospace dashboard designed to track active earth satellites using real-time SGP4 propagation and local TLE calculations. Displays ground tracks, day/night terminators, 3D globes, multi-satellite collision alerts, pass schedules, and dynamic D3.js statistics.
-  - Capabilities: satellite tracker, iss tracker, starlink tracker, satellite pass predictor, orbit visualizer, celestrak tle
-- [Birthday Universe Explorer](https://toolvines.com/tools/birthday-universe-explorer): A viral personal astronomy dashboard. Calculates exact days lived, heartbeats, your age in planet years on Mars, Venus, and other solar system bodies, moon phases on your birth date, and planetary positions displayed on an interactive 3D constellation.
-  - Capabilities: birthday universe explorer, age on other planets calculator, how old am i on mars, moon phase on birthday, heartbeats since birth, planetary alignment birthday
-- [Sky At Your Birth Constellation Map](https://toolvines.com/tools/sky-at-your-birth): An educational interactive space charter plotting stellar constellations and planetary nodes matching any birth date, time, and city coordinates. Employs drag-to-explore 3D navigation and highlights major zodiac boundaries.
-  - Capabilities: sky at your birth, star map birth date, custom constellation map birthday, zodiac alignment star map, night sky birth city, custom star chart
-- [Solar System 3D Explorer](https://toolvines.com/tools/solar-system-explorer): An educational astronomy simulator showcasing our solar system. Renders realistic planet meshes orbiting the Sun in WebGL, with interactive zoom-to-focus triggers, orbital speed scaling, size comparisons, and telemetry panels.
-  - Capabilities: solar system explorer 3d, interactive planet simulator, solar system orbits scale, space scale visualizer, hottest planet venus, astronomy school tool
-- [Rocket Launch Profile Simulator](https://toolvines.com/tools/rocket-launch-simulator): A rocketry physics simulator. Let's users launch Falcon 9, Saturn V, or Space Launch System (SLS) on simulated trajectories, logging real-time velocity, altitude, dynamic pressure (Max-Q), and booster separation stages.
-  - Capabilities: rocket launch simulator, falcon 9 launch telemetry profile, stage separation simulation, saturn v flight data graph, rocket physics equation, max q explanation
+- [Space Station Tracker](https://toolvines.com/tools/satellite-tracker): Follow the International Space Station, the Hubble telescope and the Chinese Tiangong station on a live world map. Pick your city to see when each one passes over, which way to look, and whether you can see it without a telescope.
+  - Capabilities: iss tracker, space station tracker, where is the iss now, when will iss pass over me, hubble location, tiangong tracker
+- [Your Age on Other Planets](https://toolvines.com/tools/birthday-universe-explorer): Find out how old you would be on Mercury, Mars, Jupiter and the other planets, when your next birthday falls on each one, how many days you have lived, and what the Moon looked like on the day you were born.
+  - Capabilities: age on other planets, how old am i on mars, planet age calculator, how many days have i lived, moon phase on my birthday, age on jupiter
+- [Solar System Map](https://toolvines.com/tools/solar-system-explorer): A map of the solar system seen from above, with each planet in its true direction for the date you pick. Press play to watch the planets move, and tap one to compare its size, day, year, moons and temperature with Earth.
+  - Capabilities: solar system map, where are the planets today, planet positions by date, planet size comparison, planets of the solar system, distance to mars today
 
-### How It Works Explainers (8 tools)
-> Visual step-by-step explainers detailing how modern technology, networks, and financial systems operate.
+### How Things Work (6 tools)
+> The internet, GPS, UPI, HTTPS, the cloud and banks, explained in short, simple steps.
 Hub URL: https://toolvines.com/categories/explainers
 
-- [How Internet Works Explainer](https://toolvines.com/tools/how-internet-works): An educational, interactive presentation detailing the journey of a web request. Features an animated path from client to DNS resolver, HTTP request headers formatting, routing through network servers, and parsing response packets (HTML, CSS, JS) to render web interfaces.
-  - Capabilities: how internet works, dns resolver tutorial, web request lifecycle, how dns works, http packet flow, browser rendering engine
-- [How HTTPS Works Explainer](https://toolvines.com/tools/how-https-works): A visual simulation explaining public key cryptography and security. Includes a side-by-side data privacy toggle to compare plaintext HTTP vulnerabilities with secure HTTPS encrypted payloads, rendering hands-on SSL/TLS handshake certificates.
-  - Capabilities: how https works, ssl tls handshake animation, public key cryptography, http vs https security, symmetric vs asymmetric keys, certificate authority
-- [How GPS Works Explainer](https://toolvines.com/tools/how-gps-works): A 3D graphics simulator illustrating the Global Positioning System. Features a virtual earth orbit model using React Three Fiber, demonstrating how 3 to 4 satellites transmit timestamped signals to calculate receiver coordinates via trilateration math.
-  - Capabilities: how gps works, satellite trilateration simulator, gps triangulation 3d, global positioning system math, how satellite navigation works, atomic clock gps
-- [How UPI Works Explainer](https://toolvines.com/tools/how-upi-works): A step-by-step transaction simulator for UPI (Unified Payments Interface). Animates the packet routing from sender UPI app to PSP banks, NPCI central switches, bank APIs, and receiver accounts in real time, mirroring India's flagship digital currency flow.
-  - Capabilities: how upi works, unified payments interface routing, npci switch flow, upi payment transaction journey, how digital payments work india, vpa address mapping
-- [How Cloud Computing Works Explainer](https://toolvines.com/tools/how-cloud-computing-works): An interactive AWS-style cloud topology visualizer using React Flow. Demonstrates network routing from users to edge CDNs, server load balancers, dynamically scaling instances, distributed SQL databases, and static object buckets.
-  - Capabilities: how cloud computing works, cloud server architecture visualizer, load balancer cdn cache, auto scaling cloud instances, object storage db replication, how does the cloud work
-- [How Banks Create Money Explainer](https://toolvines.com/tools/how-banks-create-money): An economics math tool demonstrating money creation in commercial banking. Features deposit-and-loan sliders, adjusting reserve requirements, and visualizing the compounding lending cycles through Recharts bar graphs.
-  - Capabilities: how banks create money, fractional reserve banking simulation, money multiplier calculator, commercial bank lending cycles, reserve ratio money supply, economics money creation
-- [Human Body 3D Anatomical Explorer](https://toolvines.com/tools/human-body-explorer): An interactive, educational anatomical reference tool. Allows users to toggle vector layers representing the skeletal, muscular, circulatory, nervous, and respiratory systems, click specific organs (like the heart or lungs) to view clinical fact cards, and observe animated pulse flows.
-  - Capabilities: human body explorer, anatomical system layers map, interactive skeleton muscles, circulatory system blood flow, respiratory lung nodes popup
-- [Geological Earth History Timeline](https://toolvines.com/tools/earth-history-timeline): A zoomable geological reference timeline spanning from Earth's formation 4.5 billion years ago to modern day. Employs non-linear logarithmic scaling to compress Hadean epochs while expanding Holocene events. Fully deep-linked to direct anchors.
-  - Capabilities: earth history timeline, geological eras interactive map, dinosaur mass extinction date, cambrian explosion timeline zoom, hadean archean proterozoic epochs
+- [How the Internet Works](https://toolvines.com/tools/how-internet-works): What happens between typing an address and seeing the page? Follow the request to your internet provider, the address book of the internet and the website, then back to you, in five short steps in plain words.
+  - Capabilities: how the internet works, what is dns, how does the internet work, how a website loads, internet explained simply
+- [How HTTPS Keeps You Safe](https://toolvines.com/tools/how-https-works): See how your browser and a website agree on a secret key, how it checks the website is the right one, and why a lock does not mean a shop is honest. Five short steps in plain words.
+  - Capabilities: how https works, what does the lock mean, is https safe, https explained, what is a website certificate
+- [How GPS Works](https://toolvines.com/tools/how-gps-works): Your phone listens to satellites 20,200 km away and works out where you are from tiny delays in their signals. See how in five short steps in plain words.
+  - Capabilities: how gps works, does gps need internet, how does my phone know where i am, gps satellites, navic and gps
+- [How UPI Works](https://toolvines.com/tools/how-upi-works): Follow ₹500 from your UPI app to a shop: your bank, NPCI, the other bank and the messages in between. Includes what to do when a payment gets stuck, and the one rule that stops most UPI fraud.
+  - Capabilities: how upi works, upi payment failed money deducted, what is npci, is upi safe, upi pin to receive money
+- [How the Cloud Works](https://toolvines.com/tools/how-cloud-computing-works): Where your photos and orders are kept, how websites stay up during a big sale, and what companies pay for when they use the cloud. Five short steps in plain words.
+  - Capabilities: how the cloud works, what is cloud computing, cloud explained simply, where is the cloud, cloud storage meaning
+- [How Banks Create Money](https://toolvines.com/tools/how-banks-create-money): When a bank gives a loan it writes new money into an account. Follow a ₹10,000 deposit through several banks in four short steps, and see where the classroom model differs from real life.
+  - Capabilities: how banks create money, how do banks make money from loans, what is money multiplier, how loans create money, is my bank deposit insured
 
-### Earth, Geography & Simulation Tools (10 tools)
-> Explore geographic antipodes, day/night terminators, world population, country facts, and what-if scenarios.
+### Earth & Geography Tools (4 tools)
+> See day and night around the world, compare countries, and find the other side of the Earth.
 Hub URL: https://toolvines.com/categories/earth-simulation-tools
 
-- [Earth Day & Night Simulator](https://toolvines.com/tools/earth-day-night-simulator): An interactive geographical visualizer mapping the Earth's day/night boundary (terminator line) in real-time. Allows users to adjust the date slider to observe polar tilt changes and seasonal twilight shifts throughout the calendar year.
-  - Capabilities: earth day night simulator, day night map real time, sun terminator line map, solstice shadow simulator, seasonal daylight hours map
-- [Antipode Finder Map](https://toolvines.com/tools/antipode-finder): A geography tool mapping exact terrestrial opposites. Click anywhere on the world map to instantly project its antipodal point on a synchronized dual map view, calculating core-tunneling straight distances.
-  - Capabilities: antipode finder, opposite side of the earth map, what is directly below me, dig to China map, antipodal coordinates calculator, free antipode finder online
-- [World Population Simulator](https://toolvines.com/tools/world-population-simulator): A dynamic demographics calculator. Animates a real-time global population ticker and features an interactive choropleth world map coloring countries by current population bracket.
-  - Capabilities: world population simulator, live population counter map, country population density chart, global growth projections 2100, birth death rate counter
-- [What If Earth Stopped Spinning Simulator](https://toolvines.com/tools/what-if-earth-stopped-spinning): An engaging space scenario explainer. Adjust the slowdown duration to simulate centrifugal collapse, resulting in ocean migrations towards poles, massive supercontinents, and extreme daylight-night cycle shifts.
-  - Capabilities: what if earth stopped spinning, what would happen if rotation ceased, ocean migration equator map, earth spin stop outcome, planetary science simulations
-- [What If Moon Disappeared Simulator](https://toolvines.com/tools/what-if-moon-disappeared): An interactive scientific scenario. Demonstrates tidal decreases (up to 66% drop), sky brightness collapses, and long-term Earth axial precession instability.
-  - Capabilities: what if the moon disappeared, earth without moon simulation, lunar tide collapse calculator, planetary axial wobble simulator, night sky brightness dark
-- [What If Gravity Doubled Simulator](https://toolvines.com/tools/what-if-gravity-doubled): A physics sandbox. Double the Earth's gravity parameter to see immediate structural collapses of cities, atmospheric compression curves, and biological limits.
-  - Capabilities: what if gravity doubled, high gravity simulator physics, g-force weight calculator, atmospheric compression gravity, structural weight load failure
-- [What If Earth Was Twice Bigger Simulator](https://toolvines.com/tools/what-if-earth-was-twice-bigger): A space simulation calculating a super-Earth outcome. Adjust the planetary radius to estimate how mass increases 8-fold, surface gravity doubles, and air columns become denser.
-  - Capabilities: what if earth was twice as big, super earth simulator, escape velocity calculator, planetary mass scaling volume, heavy rocket launching limit
-- [What If Humans Lived 200 Years Simulator](https://toolvines.com/tools/what-if-humans-lived-200-years): A demographic scenario planner simulating human longevity. Adjust lifespans to map retirement ages, population booms, and carbon footprint increases.
-  - Capabilities: what if humans lived 200 years, longevity population simulator, retirement age index calculation, resource consumption forecast model, demographic age pyramid shift
-- [What If Dinosaurs Never Went Extinct Simulator](https://toolvines.com/tools/what-if-dinosaurs-never-went-extinct): An evolutionary scenario guide. Renders a branching scroll timeline showing what would happen if the dinosaur extinction asteroid missed Earth.
-  - Capabilities: what if dinosaurs never went extinct, chicxulub asteroid miss timeline, theropod evolution branches, why mammals remained small, alternative geology biomes
-- [Country Statistics & Comparison Engine](https://toolvines.com/tools/country-stats): A comprehensive demographics and economic profiles analyzer. Search 200+ countries, compare key metrics like GDP growth, literacy rate, internet adoption, and carbon footprints, and view ranked global dashboards.
-  - Capabilities: country statistics compare tool, economic profiles gdp life expectancy, population comparison table online, global country rankings dashboard, gdp per capita density checker
+- [Day and Night World Map](https://toolvines.com/tools/earth-day-night-simulator): A live world map of day and night. Tap a place to see its sunrise, sunset and hours of daylight, move the time to watch the shadow cross the Earth, or jump to a season to see why days get longer and shorter.
+  - Capabilities: day and night world map, where is it night now, sunrise sunset by city, hours of daylight, day night map live, longest day of the year
+- [Other Side of the World](https://toolvines.com/tools/antipode-finder): If you could dig straight through the Earth, where would you come out? Pick a city or tap the globe to see the exact opposite point, its latitude and longitude, and the nearest big city to it.
+  - Capabilities: antipode map, other side of the world, opposite side of the earth, what is below me, dig through the earth map, antipode finder
+- [World Population Clock](https://toolvines.com/tools/world-population-simulator): A live estimate of how many people are alive, how many were born and died today, how the world has grown since your birth year, and the ten countries with the most people.
+  - Capabilities: world population now, world population clock, how many people on earth, population when i was born, most populated countries, births per day
+- [Compare Countries](https://toolvines.com/tools/country-stats): Put up to four countries next to each other and compare their population, economy, income per person, price rise, jobs, life span, reading, internet use and CO₂, with the year of every figure shown.
+  - Capabilities: compare countries, india vs usa, country comparison, gdp per person by country, population comparison, life expectancy by country
 
-### Marketing Tools (4 tools)
+### Marketing Tools (3 tools)
 > Calculate campaign CPM, click-through rates, ROI metrics, and ad budgets online.
 Hub URL: https://toolvines.com/categories/marketing-tools
 
-- [Influencer Campaign Rate Estimator](https://toolvines.com/tools/influencer-rate-calculator): Estimate post values and campaign rates matching engagement scores. The estimate starts from follower count, adjusts for engagement and then for the type of post.
-  - Capabilities: influencer rate calculator, sponsor post rate, instagram campaign pricing, creator cost estimator, free influencer campaign rate estimator, online influencer campaign rate estimator
 - [Marketing CPM Cost Calculator](https://toolvines.com/tools/cpm-calculator): Calculate campaign CPM, total advertising cost, and impressions targets. CPM is the cost of 1,000 ad views: cost / impressions × 1,000.
   - Capabilities: cpm calculator, cost per thousand impressions, ad budget calculator, marketing impressions cost, free marketing cpm cost calculator, online marketing cpm cost calculator
 - [Click-Through Rate (CTR) Calculator](https://toolvines.com/tools/ctr-calculator): Click-Through Rate (CTR) Calculator is a free online tool that computes CTR from clicks and impressions. Analyze your marketing performance, organic search CTR, and paid ad campaign rates instantly.
@@ -689,7 +623,7 @@ Hub URL: https://toolvines.com/categories/marketing-tools
 - [Return on Ad Spend (ROAS) Calculator](https://toolvines.com/tools/roas-calculator): Return on Ad Spend (ROAS) Calculator is a free online marketing tool that computes ROAS based on campaign revenue and ad spend. Estimate your ad profit ratios, track paid search returns, and analyze social advertising campaigns instantly.
   - Capabilities: roas calculator, return on ad spend calculator, calculate roas, revenue spend ratio, free return on ad spend calculator, online roas calculator
 
-### Social Media Tools (8 tools)
+### Social Media Tools (7 tools)
 > Optimize photos for Instagram, WhatsApp, and crop visual presets for social sharing.
 Hub URL: https://toolvines.com/categories/social-media-tools
 
@@ -707,8 +641,6 @@ Hub URL: https://toolvines.com/categories/social-media-tools
   - Capabilities: tiktok engagement, tiktok metrics calculator, tiktok views engagement, creator analytics checker, free tiktok engagement estimator, online tiktok engagement estimator
 - [Creator Hashtag Generator](https://toolvines.com/tools/hashtag-generator): Generate sets of matching hashtags based on keywords and categories. Type your topic and the AI suggests a mix of broad and narrow hashtags.
   - Capabilities: hashtag generator, instagram hashtags maker, trending hashtags finder, tiktok tags maker, free creator hashtag generator, online creator hashtag generator
-- [Thumbnail Aspect Ratio Calculator](https://toolvines.com/tools/thumbnail-aspect-ratio-calculator): Calculate dimensions for thumbnails matching standard aspect ratios. Aspect ratio is width divided by height in its simplest form. 1920 × 1080 is 16:9.
-  - Capabilities: aspect ratio calculator, thumbnail size calculator, 16:9 dimensions finder, image scale calculator, free thumbnail aspect ratio calculator, online thumbnail aspect ratio calculator
 
 ---
 

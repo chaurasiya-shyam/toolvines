@@ -3,9 +3,9 @@
 import { useRupeeDefaults } from '@/lib/hooks/useRupeeDefaults';
 import { parseRate, parseYears } from '@/lib/finance/limits';
 import { numberLocale } from '@/lib/currency-detection';
-import React, { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, CartesianGrid } from 'recharts';
-import { HelpCircle, Info, TrendingUp } from 'lucide-react';
+import { TrendingUp } from 'lucide-react';
 import { useCurrency } from '@/lib/contexts/CurrencyContext';
 import { ResultsCard } from '@/components/tools/shared/ResultsCard';
 import { ShareCard } from '@/components/tools/shared/ShareCard';
@@ -211,12 +211,12 @@ export default function RentVsBuySimulator({ tool }: ToolRendererProps) {
         {/* Left Inputs Panel */}
         <div className="lg:col-span-5 space-y-5 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
           <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider border-b border-slate-100 dark:border-slate-800 pb-3">
-            Financial Variables
+            Your details
           </h3>
 
           {/* Quick Scenario Presets */}
           <div className="space-y-1.5">
-            <span className="text-[11px] font-semibold text-slate-500">Quick Scenarios:</span>
+            <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Try:</span>
             <div className="flex flex-wrap gap-1.5">
               <button
                 type="button"
@@ -229,7 +229,7 @@ export default function RentVsBuySimulator({ tool }: ToolRendererProps) {
                 }}
                 className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 hover:text-indigo-700 dark:hover:text-indigo-400 text-[11px] font-semibold text-slate-600 dark:text-slate-300 transition"
               >
-                🏡 Starter Home
+                Starter Home
               </button>
               <button
                 type="button"
@@ -242,7 +242,7 @@ export default function RentVsBuySimulator({ tool }: ToolRendererProps) {
                 }}
                 className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 hover:text-indigo-700 dark:hover:text-indigo-400 text-[11px] font-semibold text-slate-600 dark:text-slate-300 transition"
               >
-                🏘️ Suburban Family
+                Suburban Family
               </button>
               <button
                 type="button"
@@ -255,14 +255,14 @@ export default function RentVsBuySimulator({ tool }: ToolRendererProps) {
                 }}
                 className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 hover:text-indigo-700 dark:hover:text-indigo-400 text-[11px] font-semibold text-slate-600 dark:text-slate-300 transition"
               >
-                🏙️ Metro Condo
+                Metro Condo
               </button>
             </div>
           </div>
 
           {/* Property Price */}
           <div>
-            <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1.5">
+            <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1.5 dark:text-slate-400">
               <label htmlFor="home-price">Home Purchase Price</label>
               <span className="text-slate-800 dark:text-slate-200">{currencySymbol}{homePrice.toLocaleString(numberLocale(currencySymbol))}</span>
             </div>
@@ -283,7 +283,7 @@ export default function RentVsBuySimulator({ tool }: ToolRendererProps) {
 
           {/* Down Payment */}
           <div>
-            <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1.5">
+            <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1.5 dark:text-slate-400">
               <label htmlFor="down-payment">Down Payment (%)</label>
               <span className="text-slate-800 dark:text-slate-200">{downPaymentPct}% ({currencySymbol}{(homePrice * downPaymentPct / 100).toLocaleString(numberLocale(currencySymbol))})</span>
             </div>
@@ -304,7 +304,7 @@ export default function RentVsBuySimulator({ tool }: ToolRendererProps) {
 
           {/* Monthly Rent */}
           <div>
-            <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1.5">
+            <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1.5 dark:text-slate-400">
               <label htmlFor="monthly-rent">Monthly Rent</label>
               <span className="text-slate-800 dark:text-slate-200">{currencySymbol}{monthlyRent.toLocaleString(numberLocale(currencySymbol))}</span>
             </div>
@@ -361,11 +361,11 @@ export default function RentVsBuySimulator({ tool }: ToolRendererProps) {
           {/* Advanced Section */}
           <div className="border-t border-slate-100 dark:border-slate-800 pt-4 space-y-4">
             <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider">
-              Advanced Market Assumptions
+              More options
             </h4>
 
             <div>
-              <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1.5">
+              <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1.5 dark:text-slate-400">
                 <label htmlFor="home-appr">Annual Home Appreciation (%)</label>
                 <span className="text-slate-700 dark:text-slate-300">{homeAppreciation}%</span>
               </div>
@@ -385,8 +385,8 @@ export default function RentVsBuySimulator({ tool }: ToolRendererProps) {
             </div>
 
             <div>
-              <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1.5">
-                <label htmlFor="stock-ret">Renter&apos;s Opportunity Investment Return (%)</label>
+              <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1.5 dark:text-slate-400">
+                <label htmlFor="stock-ret">Return if you invest the money instead (%)</label>
                 <span className="text-slate-700 dark:text-slate-300">{investmentReturn}%</span>
               </div>
               <input
@@ -479,8 +479,8 @@ export default function RentVsBuySimulator({ tool }: ToolRendererProps) {
                           >
                             <defs>
                               <linearGradient id="colorBuyer" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="5%" stopColor="#4f46e5" stopOpacity={0.4}/>
-                                <stop offset="95%" stopColor="#4f46e5" stopOpacity={0.0}/>
+                                <stop offset="5%" stopColor="#0ea5e9" stopOpacity={0.4}/>
+                                <stop offset="95%" stopColor="#0ea5e9" stopOpacity={0.0}/>
                               </linearGradient>
                               <linearGradient id="colorRenter" x1="0" y1="0" x2="0" y2="1">
                                 <stop offset="5%" stopColor="#10b981" stopOpacity={0.4}/>
@@ -522,7 +522,7 @@ export default function RentVsBuySimulator({ tool }: ToolRendererProps) {
                               name="Buyer Net Worth"
                               type="monotone"
                               dataKey="buyerNetWorth"
-                              stroke="#4f46e5"
+                              stroke="#0ea5e9"
                               strokeWidth={2.5}
                               fillOpacity={1}
                               fill="url(#colorBuyer)"

@@ -124,7 +124,7 @@ export default function FindReplaceTool() {
               type="checkbox"
               checked={matchCase}
               onChange={(e) => setMatchCase(e.target.checked)}
-              className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+              className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 dark:border-slate-700 dark:text-indigo-400"
             />
           </label>
 
@@ -135,7 +135,7 @@ export default function FindReplaceTool() {
               type="checkbox"
               checked={useRegex}
               onChange={(e) => setUseRegex(e.target.checked)}
-              className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+              className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 dark:border-slate-700 dark:text-indigo-400"
             />
           </label>
         </div>
@@ -143,7 +143,7 @@ export default function FindReplaceTool() {
 
       {/* Matches Count Banner */}
       {findText && (
-        <div className="flex items-center justify-between p-4 rounded-2xl border border-indigo-200/80 dark:border-indigo-900/60 bg-gradient-to-r from-indigo-50/80 via-purple-50/50 to-cyan-50/50 dark:from-indigo-950/30 dark:via-purple-950/20 dark:to-cyan-950/30 shadow-xs">
+        <div className="flex items-center justify-between p-4 rounded-2xl border border-indigo-200/80 dark:border-indigo-900/60 bg-gradient-to-r from-indigo-50/80 via-indigo-50/50 to-cyan-50/50 dark:from-indigo-950/30 dark:via-indigo-950/20 dark:to-cyan-950/30 shadow-xs">
           <div className="flex items-center gap-3">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-xs">
               <Zap className="h-4.5 w-4.5" />
@@ -177,7 +177,7 @@ export default function FindReplaceTool() {
                 }}
                 className="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
               >
-                💡 Use Example
+                Use Example
               </button>
               <input ref={fileInputRef} type="file" accept=".txt,.md,.text" onChange={handleFileUpload} className="hidden" />
               <button type="button" onClick={() => fileInputRef.current?.click()} className="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer">

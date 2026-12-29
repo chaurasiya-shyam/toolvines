@@ -203,7 +203,7 @@ export const imageTools: Tool[] = [
     name: 'Image Compressor',
     description: 'Free image compressor. Make JPG, PNG and WebP files smaller, or compress to an exact size in KB. No uploads and no watermarks.',
     fullDescription:
-      'Compress photos and screenshots directly in your browser with adjustable quality controls. Reduce image file sizes by up to 90% for web, email, and app uploads — no server upload required. Supports JPG, PNG, WebP, and batch processing.',
+      'Compress photos and screenshots directly in your browser with adjustable quality controls. Make photos smaller for websites, email and online forms. Your files stay in your browser. Supports JPG, PNG, WebP, and batch processing.',
     categoryId: 'image-tools',
     category: 'Image Tools',
     family: 'image',
@@ -301,9 +301,9 @@ export const imageTools: Tool[] = [
   {
     id: 'image-collage-maker',
     name: 'Image Collage Maker',
-    description: 'Create image collages from 1x1 to 4x4 grids with spacing, background, and instant download.',
+    description: 'Turn up to 30 photos into one picture. Pick a layout, drag to swap photos, and download.',
     fullDescription:
-      'Build photo collages quickly with flexible grid layouts from 1x1 to 4x4. Upload multiple images, choose background color and spacing, generate a single stitched output, and download it instantly from your browser.',
+      'Add up to 30 photos and get a finished collage straight away. Change the layout, drag photos to swap or move them, set the space, colour and corners, add a line of text, then download a JPG or PNG. You can also join whole photos one below another without cutting anything. Your photos stay on your device.',
     categoryId: 'image-tools',
     category: 'Image Tools',
     family: 'image',
@@ -324,11 +324,11 @@ export const imageTools: Tool[] = [
     faq: [
       {
         question: 'What collage layouts are supported?',
-        answer: 'You can create collages from 1x1 up to 4x4 grid layouts directly in the browser.',
+        answer: 'Rows, columns, and one large photo with smaller ones around it. The choices change with the number of photos, up to 30, so there is never an empty space. You can also join whole photos into one long picture.',
       },
       {
         question: 'Can I control spacing and background color?',
-        answer: 'Yes. You can adjust gap spacing and set a custom background color before generating the collage.',
+        answer: 'Yes. Move the Space slider and pick any colour. The picture changes as you do it.',
       },
       {
         question: 'Do I need to upload files to a server?',
@@ -346,7 +346,7 @@ export const imageTools: Tool[] = [
       },
       {
         name: 'Choose layout and style',
-        text: 'Set grid size, gap spacing, output format, and background color.',
+        text: 'Pick a layout and shape, then change the space, corners and colour. Drag a photo onto another to swap them.',
       },
       {
         name: 'Generate collage',
@@ -561,7 +561,7 @@ export const imageTools: Tool[] = [
   },
   {
     id: 'qr-code-generator',
-    name: 'Dynamic QR Code Generator',
+    name: 'QR Code Generator',
     description: 'Generate customizable QR codes for links, text, emails, and wifi configurations.',
     fullDescription: 'Make a QR code for a link, text, email address or Wi-Fi password. Choose the colors and size, then download it. No sign-up needed.',
     categoryId: 'image-tools',
@@ -622,33 +622,6 @@ export const imageTools: Tool[] = [
       'barcode generator no signup',
       'upc barcode maker',
       'print barcode label free',
-    ],
-  },
-  {
-    id: 'screenshot-mockup-suite',
-    name: 'Screenshot & Mockup Suite',
-    description: 'Transform screenshots into professional mockups, browser frames, code blocks, and social previews.',
-    fullDescription: 'Screenshot & Mockup Suite is an all-in-one browser-based mockup studio. Design stunning graphics by wrapping screenshots in browser/device frames, styling gradients, and exporting high-resolution PNG, WEBP, or PDF files.',
-    categoryId: 'image-tools',
-    category: 'Image Tools',
-    family: 'image',
-    icon: '📸',
-    available: true,
-    keywords: [
-      'screenshot beautifier',
-      'browser frame generator',
-      'device mockup generator',
-      'code screenshot generator',
-      'social media mockup',
-      'youtube thumbnail preview',
-      'shots so alternative',
-      'carbon code generator',
-      'app store screenshot generator',
-      'before after image slider',
-      'product mockup generator',
-      'mesh gradient generator',
-      'free mockup generator online',
-      'online screenshot beautifier free',
     ],
   },
   {

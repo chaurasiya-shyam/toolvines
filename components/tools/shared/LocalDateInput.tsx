@@ -304,7 +304,7 @@ export function LocalDateInput({ value, onChange, label, max, min, id, className
           <button
             type="button"
             onClick={handleCalendarClick}
-            className="p-1.5 text-slate-500 hover:text-indigo-600 rounded-lg hover:bg-indigo-50 transition-colors"
+            className="p-1.5 text-slate-500 hover:text-indigo-600 rounded-lg hover:bg-indigo-50 transition-colors dark:text-slate-400 dark:hover:bg-indigo-950/40 dark:hover:text-indigo-400"
             title="Open calendar"
             aria-label="Open calendar"
           >
@@ -326,7 +326,7 @@ export function LocalDateInput({ value, onChange, label, max, min, id, className
       </div>
 
       {localError && (
-        <span className="mt-1 flex items-center gap-1 text-[11px] text-red-650 font-medium animate-fade-in">
+        <span className="mt-1 flex items-center gap-1 text-[11px] text-red-650 font-medium animate-fade-in dark:text-red-400">
           <AlertCircle className="h-3.5 w-3.5" />
           {localError}
         </span>

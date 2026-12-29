@@ -1,9 +1,9 @@
 'use client';
 
 import { numberLocale } from '@/lib/currency-detection';
-import React, { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { LineChart, Line, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, CartesianGrid, ReferenceDot } from 'recharts';
-import { HelpCircle, Info, Zap } from 'lucide-react';
+import { Zap } from 'lucide-react';
 import { useCurrency } from '@/lib/contexts/CurrencyContext';
 import { ResultsCard } from '@/components/tools/shared/ResultsCard';
 import { ShareCard } from '@/components/tools/shared/ShareCard';
@@ -178,7 +178,7 @@ export default function EvVsPetrolSimulator({ tool }: ToolRendererProps) {
         {/* Left Inputs Panel */}
         <div className="lg:col-span-5 space-y-5 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
           <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider border-b border-slate-100 dark:border-slate-800 pb-3">
-            Comparison Variables
+            Your details
           </h3>
 
           {/* Upfront Prices */}
@@ -287,7 +287,7 @@ export default function EvVsPetrolSimulator({ tool }: ToolRendererProps) {
 
           {/* EV Battery size */}
           <div>
-            <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1.5">
+            <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1.5 dark:text-slate-400">
               <label htmlFor="ev-battery">EV Battery Capacity (kWh)</label>
               <span className="text-slate-800 dark:text-slate-200">{evBatterySize} kWh</span>
             </div>
@@ -308,7 +308,7 @@ export default function EvVsPetrolSimulator({ tool }: ToolRendererProps) {
 
           {/* Annual Running */}
           <div>
-            <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1.5">
+            <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1.5 dark:text-slate-400">
               <label htmlFor="annual-dist">Annual Running Distance ({isIndia ? 'km' : 'miles'})</label>
               <span className="text-slate-800 dark:text-slate-200">{annualDistance.toLocaleString(numberLocale(currencySymbol))} {isIndia ? 'km' : 'mi'}</span>
             </div>
@@ -358,12 +358,12 @@ export default function EvVsPetrolSimulator({ tool }: ToolRendererProps) {
                     <div className="space-y-4">
                       {results.annualSavings > 0 ? (
                         <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-900/30">
-                          <Zap className="h-3.5 w-3.5 text-emerald-600" />
+                          <Zap className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
                           <span>Breakeven reaches at {results.breakevenYears} years</span>
                         </div>
                       ) : (
                         <div className="inline-flex items-center gap-1.5 rounded-full bg-red-50 px-3 py-1 text-[11px] font-bold text-red-800 dark:bg-red-950/30 dark:text-red-400 border border-red-100 dark:border-red-900/30">
-                          <span>No cost recovery under current parameters</span>
+                          <span>With these numbers, the extra cost is not recovered</span>
                         </div>
                       )}
                       <div className="h-[250px] w-full">
@@ -421,13 +421,13 @@ export default function EvVsPetrolSimulator({ tool }: ToolRendererProps) {
                                 x={results.breakevenPoint.year}
                                 y={results.breakevenPoint.cost}
                                 r={6}
-                                fill="#4f46e5"
+                                fill="#0ea5e9"
                                 stroke="#fff"
                                 strokeWidth={2}
                                 label={{
                                   value: `Breakeven: ${results.breakevenPoint.year} Yrs`,
                                   position: 'top',
-                                  fill: '#4f46e5',
+                                  fill: '#0ea5e9',
                                   fontSize: 10,
                                   fontWeight: 'bold',
                                 }}

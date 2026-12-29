@@ -23,7 +23,7 @@ describe('encoded raster header preflight', () => {
     expect(() => readRasterHeader(new TextEncoder().encode('<svg/>'))).toThrow();
     expect(() => readRasterHeader(png.slice(0,-3))).toThrow();
     const copy = png.slice(); new DataView(copy.buffer).setUint32(16,8193); expect(() => readRasterHeader(copy)).toThrow(/Width/);
-    expect(() => readRasterHeader(jpeg(6000,5000))).toThrow(/megapixel/);
+    expect(() => readRasterHeader(jpeg(8000,7000))).toThrow(/megapixel/);
     expect(() => readRasterHeader(new Uint8Array(IMAGE_PREPARATION_LIMITS.inputBytes+1))).toThrow(/size/);
   });
   it('rejects animated file headers', () => {
@@ -57,8 +57,8 @@ describe('strict byte budget', () => {
     expect(r.quality).toBeGreaterThan(.1); expect(encode.mock.calls.length).toBeLessThanOrEqual(10);
   });
   it('errors on impossible budget, PNG, and wrong encoder MIME', async () => {
-    await expect(encodeWithinLimit(encoder,{format:'jpeg',maxBytes:10})).rejects.toThrow(/Cannot meet/);
-    await expect(encodeWithinLimit(q=>encoder(q,'image/png'),{format:'png',maxBytes:10})).rejects.toThrow(/PNG cannot fit/);
+    await expect(encodeWithinLimit(encoder,{format:'jpeg',maxBytes:10})).rejects.toThrow(/cannot be that small/);
+    await expect(encodeWithinLimit(q=>encoder(q,'image/png'),{format:'png',maxBytes:10})).rejects.toThrow(/PNG of this picture cannot be that small/);
     await expect(encodeWithinLimit(q=>encoder(q,'image/png'),{format:'webp'})).rejects.toThrow(/format/);
   });
   it('does not encode after cancellation', async () => {

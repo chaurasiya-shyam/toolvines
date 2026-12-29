@@ -33,8 +33,8 @@ import './globals.css'
 
 // Inter and Plus Jakarta Sans, both under the SIL Open Font License. Only the Latin file is kept: with
 // next/font/google, one rupee sign on a page downloaded another 108 KB. Other signs use the device's font.
-const sansFont = localFont({ src: './fonts/inter-latin.woff2', variable: '--font-inter', weight: '100 900', display: 'swap' })
-const jakartaFont = localFont({ src: './fonts/plus-jakarta-sans-latin.woff2', variable: '--font-jakarta', weight: '200 800', display: 'swap' })
+const sansFont = localFont({ src: '../public/fonts/inter-latin.woff2', variable: '--font-inter', weight: '100 900', display: 'swap' })
+const jakartaFont = localFont({ src: '../public/fonts/plus-jakarta-sans-latin.woff2', variable: '--font-jakarta', weight: '200 800', display: 'swap' })
 
 const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? ''
 const CLARITY_PROJECT_ID = process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID ?? ''

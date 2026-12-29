@@ -1,7 +1,7 @@
 import { Capacitor, registerPlugin } from "@capacitor/core";
 import { Directory, Filesystem } from "@capacitor/filesystem";
 import { Share } from "@capacitor/share";
-const MAX = 20 * 1024 * 1024;
+const MAX = 60 * 1024 * 1024;
 const Save = registerPlugin("ToolVinesSave");
 let active = false;
 function check(blob, filename) {
@@ -9,7 +9,9 @@ function check(blob, filename) {
     !blob ||
     blob.size < 1 ||
     blob.size > MAX ||
-    !/^toolvines-[a-z0-9-]+\.(?:pdf|jpg|png|webp|txt)$/i.test(filename)
+    !/^[\p{L}\p{N}][\p{L}\p{M}\p{N} ()_-]{0,90}\.(?:pdf|jpg|png|webp|txt|docx)$/u.test(
+      filename,
+    )
   )
     throw Error("invalidFile");
 }

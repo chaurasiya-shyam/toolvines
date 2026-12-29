@@ -1,13 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import {
-  FileText,
-  Copy,
-  Download,
-  Sparkles,
-  RefreshCw,
-} from 'lucide-react';
+import { Copy, Download, Sparkles, RefreshCw } from 'lucide-react';
 import { triggerDownload } from '@/lib/tool-utils';
 import { copyText } from '@/lib/clipboard';
 
@@ -120,7 +114,7 @@ export default function LoremIpsumGenerator() {
                   type="checkbox"
                   checked={wrapHtml}
                   onChange={(e) => setWrapHtml(e.target.checked)}
-                  className="rounded border-slate-300 accent-indigo-600"
+                  className="rounded border-slate-300 accent-indigo-600 dark:border-slate-700"
                 />
                 Wrap in &lt;p&gt; HTML Tags
               </label>
@@ -131,12 +125,12 @@ export default function LoremIpsumGenerator() {
 
       {/* Output Container */}
       <div className="relative rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-4">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-            Generated Lorem Ipsum Output
+            Your text
           </span>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => setSeed((s) => s + 1)}

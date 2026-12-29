@@ -294,17 +294,17 @@ export default function UniversalLandUnitConverter() {
     <div className="space-y-6">
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Converter Inputs */}
-        <div className="lg:col-span-6 space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <div className="flex items-center gap-2 pb-2 border-b border-slate-100">
-            <Compass className="h-5 w-5 text-indigo-600" />
-            <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider">Area Configurator</h3>
+        <div className="lg:col-span-6 space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <div className="flex items-center gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
+            <Compass className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
+            <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider dark:text-slate-200">Your area</h3>
           </div>
 
           {/* Area Value Input & Slider */}
           <div className="space-y-2">
-            <div className="flex justify-between text-xs font-semibold text-slate-600">
+            <div className="flex justify-between text-xs font-semibold text-slate-600 dark:text-slate-400">
               <label htmlFor="conv-val" className="tv-label font-bold">Input Value</label>
-              <span className="text-indigo-600 font-bold">{value.toLocaleString('en-US')} {UNIT_LABELS[fromUnit] || fromUnit}</span>
+              <span className="text-indigo-600 font-bold dark:text-indigo-400">{value.toLocaleString('en-US')} {UNIT_LABELS[fromUnit] || fromUnit}</span>
             </div>
             <input aria-label="Area value slider"
               id="conv-val-slider"
@@ -314,7 +314,7 @@ export default function UniversalLandUnitConverter() {
               step={sliderConfig.step}
               value={value}
               onChange={(e) => setValue(Number(e.target.value))}
-              className="w-full h-2 rounded-lg bg-slate-100 accent-indigo-600 cursor-pointer"
+              className="w-full h-2 rounded-lg bg-slate-100 accent-indigo-600 cursor-pointer dark:bg-slate-800"
             />
             <input
               id="conv-val"
@@ -333,7 +333,7 @@ export default function UniversalLandUnitConverter() {
             <button
               type="button"
               onClick={swapUnits}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-xs font-bold text-indigo-700 transition-all"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-xs font-bold text-indigo-700 transition-all dark:border-indigo-800 dark:bg-indigo-950/40 dark:text-indigo-300 dark:hover:bg-indigo-950/60"
               aria-label="Swap from and to units"
             >
               <ArrowLeftRight className="h-3.5 w-3.5" /> Swap Units ⇄
@@ -429,33 +429,33 @@ export default function UniversalLandUnitConverter() {
           </div>
 
           {showStateSelector && (
-            <div className="rounded-xl bg-indigo-50 border border-indigo-100 p-4 transition-all">
-              <label className="tv-label text-indigo-950 font-bold" htmlFor="state-select">
+            <div className="rounded-xl bg-indigo-50 border border-indigo-100 p-4 transition-all dark:bg-indigo-950/40 dark:border-indigo-900">
+              <label className="tv-label text-indigo-950 font-bold dark:text-indigo-300" htmlFor="state-select">
                 Select Indian State/Region (for local factors)
               </label>
               <select
                 id="state-select"
                 value={stateRegion}
                 onChange={(e) => setStateRegion(e.target.value)}
-                className="tv-input bg-white border-indigo-200 focus:border-indigo-500 mt-1"
+                className="tv-input bg-white border-indigo-200 focus:border-indigo-500 mt-1 dark:bg-slate-900 dark:border-indigo-800"
               >
                 {Object.entries(STATE_LABELS).map(([code, label]) => (
                   <option key={code} value={code}>{label}</option>
                 ))}
               </select>
-              <p className="mt-2 text-[10px] text-indigo-600 leading-normal">
+              <p className="mt-2 text-[10px] text-indigo-600 leading-normal dark:text-indigo-400">
                 *Local land measurements differ. Uttar Pradesh Pucca Bigha equates to 27,225 sq ft, whereas Kucha Bigha is exactly 1/3 of Pucca Bigha (9,075 sq ft).
               </p>
             </div>
           )}
 
-          <div className="flex items-center gap-2 pt-2 border-t border-slate-100">
-            <label className="text-xs font-semibold text-slate-500" htmlFor="decimal-accuracy">Decimal places:</label>
+          <div className="flex items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+            <label className="text-xs font-semibold text-slate-500 dark:text-slate-400" htmlFor="decimal-accuracy">Decimal places:</label>
             <select
               id="decimal-accuracy"
               value={accuracy}
               onChange={(e) => setAccuracy(Number(e.target.value))}
-              className="rounded border border-slate-200 px-2.5 py-1 text-xs text-slate-600 focus:outline-indigo-600"
+              className="rounded border border-slate-200 px-2.5 py-1 text-xs text-slate-600 focus:outline-indigo-600 dark:border-slate-800 dark:text-slate-400"
             >
               {[2, 4, 6, 8].map((n) => (
                 <option key={n} value={n}>{n}</option>
@@ -468,13 +468,13 @@ export default function UniversalLandUnitConverter() {
         <div className="lg:col-span-6 space-y-6">
           {/* Main Converted Output */}
           {result && (
-            <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-sm">
+            <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-indigo-50 p-6 shadow-sm dark:border-indigo-900 dark:from-indigo-950/40 dark:to-indigo-950/40">
               <p className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest">Converted Value</p>
               <div className="mt-3 flex flex-wrap items-baseline gap-2">
-                <span className="text-4xl font-bold text-indigo-700">{result}</span>
-                <span className="text-sm font-bold text-indigo-600">{UNIT_LABELS[toUnit] || toUnit}</span>
+                <span className="text-4xl font-bold text-indigo-700 dark:text-indigo-300">{result}</span>
+                <span className="text-sm font-bold text-indigo-600 dark:text-indigo-400">{UNIT_LABELS[toUnit] || toUnit}</span>
               </div>
-              <p className="mt-2 text-xs text-slate-500 font-medium">
+              <p className="mt-2 text-xs text-slate-500 font-medium dark:text-slate-400">
                 Equivalent to {value} {UNIT_LABELS[fromUnit] || fromUnit}
               </p>
               <div className="mt-4 flex justify-end" onClick={() => result && recordHistory(result)} role="presentation">
@@ -485,17 +485,17 @@ export default function UniversalLandUnitConverter() {
 
           {/* Unified Equivalents Grid */}
           {gridEquivalents.length > 0 && (
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
-              <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3 dark:border-slate-800 dark:bg-slate-900">
+              <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5 dark:text-slate-300">
                 <Ruler className="h-3.5 w-3.5 text-indigo-500" /> All Unit Equivalents ({gridEquivalents.length} units)
               </h3>
               <div className="grid gap-2 grid-cols-2 sm:grid-cols-3">
                 {gridEquivalents.map((item) => (
-                  <div key={item.unit} className="bg-slate-50 rounded-xl p-3 border border-slate-100 text-center font-mono">
-                    <span className="block text-[10px] font-sans font-bold text-slate-600 uppercase tracking-wider truncate" title={item.label}>
+                  <div key={item.unit} className="bg-slate-50 rounded-xl p-3 border border-slate-100 text-center font-mono dark:bg-slate-950/40 dark:border-slate-800">
+                    <span className="block text-[10px] font-sans font-bold text-slate-600 uppercase tracking-wider truncate dark:text-slate-400" title={item.label}>
                       {item.unit === 'bigha' || item.unit === 'katha' || item.unit === 'biswa' ? `${item.label} (${stateRegion.toUpperCase()})` : item.label}
                     </span>
-                    <span className="block text-sm font-bold text-slate-700 mt-1 truncate" title={item.value}>
+                    <span className="block text-sm font-bold text-slate-700 mt-1 truncate dark:text-slate-300" title={item.value}>
                       {Number(item.value).toLocaleString('en-IN', { maximumFractionDigits: 4 })}
                     </span>
                   </div>
@@ -506,23 +506,23 @@ export default function UniversalLandUnitConverter() {
 
           {/* Conversion History */}
           {history.length > 0 && (
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3 dark:border-slate-800 dark:bg-slate-900">
               <div className="flex items-center justify-between">
-                <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+                <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5 dark:text-slate-300">
                   <History className="h-3.5 w-3.5 text-indigo-500" /> Recent Conversions
                 </h3>
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => setShowHistory((v) => !v)}
-                    className="text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition"
+                    className="text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition dark:text-indigo-400 dark:hover:text-indigo-300"
                   >
                     {showHistory ? 'Hide' : 'Show'}
                   </button>
                   <button
                     type="button"
                     onClick={() => { setHistory([]); saveHistory([]); }}
-                    className="text-xs font-semibold text-red-400 hover:text-red-600 flex items-center gap-1 transition"
+                    className="text-xs font-semibold text-red-400 hover:text-red-600 flex items-center gap-1 transition dark:hover:text-red-400"
                     aria-label="Clear conversion history"
                   >
                     <Trash2 className="h-3 w-3" /> Clear
@@ -536,9 +536,9 @@ export default function UniversalLandUnitConverter() {
                       key={h.id}
                       type="button"
                       onClick={() => { setValue(h.value); setFromUnit(h.fromUnit); setToUnit(h.toUnit); }}
-                      className="w-full text-left flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-50 border border-slate-100 hover:bg-indigo-50 hover:border-indigo-100 transition"
+                      className="w-full text-left flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-50 border border-slate-100 hover:bg-indigo-50 hover:border-indigo-100 transition dark:bg-slate-950/40 dark:border-slate-800 dark:hover:bg-indigo-950/40"
                     >
-                      <span className="text-xs font-mono text-slate-600 flex-1">{h.value} {UNIT_LABELS[h.fromUnit] || h.fromUnit} = <strong className="text-indigo-600">{h.result}</strong> {UNIT_LABELS[h.toUnit] || h.toUnit}</span>
+                      <span className="text-xs font-mono text-slate-600 flex-1 dark:text-slate-400">{h.value} {UNIT_LABELS[h.fromUnit] || h.fromUnit} = <strong className="text-indigo-600 dark:text-indigo-400">{h.result}</strong> {UNIT_LABELS[h.toUnit] || h.toUnit}</span>
                       <span className="text-[10px] text-slate-400 shrink-0">Recall</span>
                     </button>
                   ))}
@@ -551,17 +551,17 @@ export default function UniversalLandUnitConverter() {
 
       {/* Real-World Comparisons & Scale Section */}
       {scaleComparisons.length > 0 && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
-          <div className="flex items-center gap-2 border-b border-slate-100 pb-2">
-            <Ruler className="h-5 w-5 text-indigo-600" />
-            <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider">Visualizing the Land Area Scale</h3>
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4 dark:border-slate-800 dark:bg-slate-900">
+          <div className="flex items-center gap-2 border-b border-slate-100 pb-2 dark:border-slate-800">
+            <Ruler className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
+            <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider dark:text-slate-300">Visualizing the Land Area Scale</h3>
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {scaleComparisons.map((item) => (
-              <div key={item.name} className="border border-slate-100 rounded-xl p-4 bg-slate-50/50 flex flex-col justify-between">
+              <div key={item.name} className="border border-slate-100 rounded-xl p-4 bg-slate-50/50 flex flex-col justify-between dark:border-slate-800 dark:bg-slate-950/40">
                 <div>
-                  <span className="block text-2xl font-bold text-slate-700 font-mono">{item.ratio}x</span>
-                  <span className="block text-xs font-semibold text-slate-500 mt-1">{item.name}</span>
+                  <span className="block text-2xl font-bold text-slate-700 font-mono dark:text-slate-300">{item.ratio}x</span>
+                  <span className="block text-xs font-semibold text-slate-500 mt-1 dark:text-slate-400">{item.name}</span>
                 </div>
                 <span className="text-[10px] text-slate-400 mt-2 block leading-snug">
                   {item.name === 'Standard Football Fields' && 'Based on a standard 105m x 68m pitch.'}
@@ -577,20 +577,20 @@ export default function UniversalLandUnitConverter() {
 
       {/* Educational Collapsible Section */}
       <div className="w-full">
-        <details className="group border border-slate-200 rounded-2xl bg-white p-6 shadow-sm transition-all duration-350">
-          <summary className="flex items-center justify-between cursor-pointer font-bold text-slate-800 list-none">
+        <details className="group border border-slate-200 rounded-2xl bg-white p-6 shadow-sm transition-all duration-350 dark:border-slate-800 dark:bg-slate-900">
+          <summary className="flex items-center justify-between cursor-pointer font-bold text-slate-800 list-none dark:text-slate-200">
             <div className="flex items-center gap-2.5 text-base">
-              <BookOpen className="h-5 w-5 text-indigo-600" />
+              <BookOpen className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
               <span>Standard Land Measurement Formulas & Definitions</span>
             </div>
             <span className="transition-transform duration-300 group-open:rotate-180">
-              <ChevronDown className="h-5 w-5 text-slate-500" />
+              <ChevronDown className="h-5 w-5 text-slate-500 dark:text-slate-400" />
             </span>
           </summary>
 
-          <div className="mt-6 border-t border-slate-100 pt-6 space-y-6 text-sm text-slate-600 leading-relaxed">
+          <div className="mt-6 border-t border-slate-100 pt-6 space-y-6 text-sm text-slate-600 leading-relaxed dark:border-slate-800 dark:text-slate-400">
             <div>
-              <h4 className="font-bold text-slate-800 text-sm flex items-center gap-2 mb-2">
+              <h4 className="font-bold text-slate-800 text-sm flex items-center gap-2 mb-2 dark:text-slate-200">
                 <Calculator className="h-4.5 w-4.5 text-indigo-500" />
                 Land Measurement Units Reference Table
               </h4>
@@ -598,43 +598,43 @@ export default function UniversalLandUnitConverter() {
                 Different systems of measurement are used around the world and across Indian states for land records. Below are the exact sizes in square feet:
               </p>
               
-              <div className="overflow-x-auto border border-slate-100 rounded-xl">
+              <div className="overflow-x-auto border border-slate-100 rounded-xl dark:border-slate-800">
                 <table className="w-full text-left text-xs border-collapse font-sans">
                   <thead>
-                    <tr className="bg-slate-50 border-b border-slate-150 text-slate-500 font-bold uppercase tracking-wider">
+                    <tr className="bg-slate-50 border-b border-slate-150 text-slate-500 font-bold uppercase tracking-wider dark:bg-slate-950/40 dark:text-slate-400 dark:border-slate-800">
                       <th className="p-3">Unit name</th>
                       <th className="p-3">Equivalent in Sq Ft</th>
                       <th className="p-3">Equivalent in Sq Meters</th>
                       <th className="p-3">Historical context</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 text-slate-600">
+                  <tbody className="divide-y divide-slate-100 text-slate-600 dark:text-slate-400">
                     <tr>
-                      <td className="p-3 font-semibold text-slate-800">1 Acre (ac)</td>
+                      <td className="p-3 font-semibold text-slate-800 dark:text-slate-200">1 Acre (ac)</td>
                       <td className="p-3 font-mono">43,560 sq ft</td>
                       <td className="p-3 font-mono">4,046.8 sq m</td>
                       <td className="p-3 text-xs">Traditionally the area that could be plowed by a team of oxen in one day.</td>
                     </tr>
                     <tr>
-                      <td className="p-3 font-semibold text-slate-800">1 Hectare (ha)</td>
+                      <td className="p-3 font-semibold text-slate-800 dark:text-slate-200">1 Hectare (ha)</td>
                       <td className="p-3 font-mono">107,639.1 sq ft</td>
                       <td className="p-3 font-mono">10,000 sq m</td>
                       <td className="p-3 text-xs">Standard metric measurement unit equivalent to a square of 100m x 100m.</td>
                     </tr>
                     <tr>
-                      <td className="p-3 font-semibold text-slate-800">1 Bigha (UP Pucca)</td>
+                      <td className="p-3 font-semibold text-slate-800 dark:text-slate-200">1 Bigha (UP Pucca)</td>
                       <td className="p-3 font-mono">27,225 sq ft</td>
                       <td className="p-3 font-mono">2,529.3 sq m</td>
                       <td className="p-3 text-xs">Calculated based on 55 yards by 55 yards. Standardized across northern India.</td>
                     </tr>
                     <tr>
-                      <td className="p-3 font-semibold text-slate-800">1 Guntha</td>
+                      <td className="p-3 font-semibold text-slate-800 dark:text-slate-200">1 Guntha</td>
                       <td className="p-3 font-mono">1,089 sq ft</td>
                       <td className="p-3 font-mono">101.17 sq m</td>
                       <td className="p-3 text-xs">Commonly used unit in Maharashtra, Gujarat, and parts of southern India (1/40 Acre).</td>
                     </tr>
                     <tr>
-                      <td className="p-3 font-semibold text-slate-800">1 Cent</td>
+                      <td className="p-3 font-semibold text-slate-800 dark:text-slate-200">1 Cent</td>
                       <td className="p-3 font-mono">435.6 sq ft</td>
                       <td className="p-3 font-mono">40.46 sq m</td>
                       <td className="p-3 text-xs">Standard unit of land area in Southern India, exactly equal to 1/100 of an Acre.</td>
@@ -644,16 +644,16 @@ export default function UniversalLandUnitConverter() {
               </div>
             </div>
 
-            <hr className="border-slate-100" />
+            <hr className="border-slate-100 dark:border-slate-800" />
 
             <div>
-              <h4 className="font-bold text-slate-800 text-sm mb-2 flex items-center gap-2">
+              <h4 className="font-bold text-slate-800 text-sm mb-2 flex items-center gap-2 dark:text-slate-200">
                 Understanding Regional Variations
               </h4>
               <p>
                 In many countries, land holdings are described using traditional terminology. In South Asia, units like Bigha, Katha, and Biswa are widely used in official registry documents. However, their value is not standardized and depends entirely on local state revenue board guidelines:
               </p>
-              <ul className="list-disc pl-5 mt-2 text-xs space-y-1.5 text-slate-500">
+              <ul className="list-disc pl-5 mt-2 text-xs space-y-1.5 text-slate-500 dark:text-slate-400">
                 <li><strong>Uttar Pradesh:</strong> 1 Pucca Bigha is 27,225 sq ft. However, a local Kucha Bigha is exactly 9,075 sq ft (often used for farm leases).</li>
                 <li><strong>West Bengal and Assam:</strong> 1 Bigha is standardized at exactly 14,400 sq ft, which is about one-third of an acre. Assam divides it into 5 Katha, West Bengal into 20.</li>
                 <li><strong>Punjab & Haryana:</strong> Local agricultural calculations use Bighas equivalent to 9,075 sq ft (about 1,008 square yards).</li>

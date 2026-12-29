@@ -293,7 +293,7 @@ export function FeedbackWidget({ toolId, initialRequest }: FeedbackWidgetProps) 
                     <button
                       type="button"
                       onClick={handleRemoveAttachment}
-                      className="text-xs text-rose-500 hover:text-rose-700 font-bold p-1 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded cursor-pointer"
+                      className="text-xs text-rose-500 hover:text-rose-700 font-bold p-1 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded cursor-pointer dark:hover:text-rose-300"
                     >
                       Remove
                     </button>

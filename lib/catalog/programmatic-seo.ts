@@ -1,4 +1,3 @@
-import { getToolById } from '@/lib/catalog';
 import type { ToolAssistantSuggestion } from '@/lib/tool-types';
 
 export interface ProgrammaticSeoPage {

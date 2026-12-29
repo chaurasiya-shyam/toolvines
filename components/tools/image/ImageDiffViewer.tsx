@@ -1,12 +1,8 @@
 'use client';
 
-import { useMemo, useState, useEffect, useRef } from 'react';
-import { useToolState } from '@/hooks/useToolState';
+import { useState, useEffect, useRef } from 'react';
 import type { Tool } from '@/lib/catalog';
-import { ActionBtn } from '@/components/tools/shared/ActionBtn';
 import { DropZone } from '@/components/tools/shared/DropZone';
-import { PreviewPanel } from '@/components/tools/shared/PreviewPanel';
-import { StatusBadge } from '@/components/tools/shared/StatusBadge';
 import { Image as ImageIcon, Columns, Move, Layers, Activity, AlertCircle, RefreshCw } from 'lucide-react';
 import type { ToolResultSummary } from '@/lib/tool-types';
 
@@ -200,7 +196,7 @@ export default function ImageDiffViewer({ tool, onResultChange }: Props) {
             <ImageIcon className="h-5 w-5 text-indigo-505" /> Image Diff Comparison Studio
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            Compare two images using side-by-side panels, sliding split screen overlays, or pixel level diff algorithms.
+            Add two pictures to see what changed.
           </p>
         </div>
         
@@ -217,35 +213,35 @@ export default function ImageDiffViewer({ tool, onResultChange }: Props) {
       {!imageA || !imageB ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-2">
-            <label className="text-xs font-bold text-slate-450 dark:text-slate-400 uppercase tracking-wider block">Image A (Original Base)</label>
+            <label className="text-xs font-bold text-slate-450 dark:text-slate-400 uppercase tracking-wider block">First picture</label>
             {imageA ? (
               <div className="border border-slate-200 dark:border-slate-800 rounded-2xl p-4 bg-slate-50/50 dark:bg-slate-950/20 text-center relative">
                 <img src={imageA} alt="Base" className="max-h-48 mx-auto object-contain rounded-lg" />
-                <span className="block text-xs font-semibold mt-2 truncate text-slate-500">{fileAName}</span>
+                <span className="block text-xs font-semibold mt-2 truncate text-slate-500 dark:text-slate-400">{fileAName}</span>
               </div>
             ) : (
               <DropZone
                 accept="image/png,image/jpeg,image/webp,image/avif,image/bmp"
                 onFiles={handleFileDropA}
                 multiple={false}
-                label="Drop Base Image here"
+                label="First picture"
               />
             )}
           </div>
 
           <div className="space-y-2">
-            <label className="text-xs font-bold text-slate-450 dark:text-slate-400 uppercase tracking-wider block">Image B (Modified/Compressed)</label>
+            <label className="text-xs font-bold text-slate-450 dark:text-slate-400 uppercase tracking-wider block">Second picture</label>
             {imageB ? (
               <div className="border border-slate-200 dark:border-slate-800 rounded-2xl p-4 bg-slate-50/50 dark:bg-slate-950/20 text-center relative">
                 <img src={imageB} alt="Modified" className="max-h-48 mx-auto object-contain rounded-lg" />
-                <span className="block text-xs font-semibold mt-2 truncate text-slate-500">{fileBName}</span>
+                <span className="block text-xs font-semibold mt-2 truncate text-slate-500 dark:text-slate-400">{fileBName}</span>
               </div>
             ) : (
               <DropZone
                 accept="image/png,image/jpeg,image/webp,image/avif,image/bmp"
                 onFiles={handleFileDropB}
                 multiple={false}
-                label="Drop Compare Image here"
+                label="Second picture"
               />
             )}
           </div>
@@ -359,7 +355,7 @@ export default function ImageDiffViewer({ tool, onResultChange }: Props) {
                       <span className="text-xl font-bold text-indigo-400 mt-1 block">{matchPercentage.toFixed(2)}%</span>
                     </div>
                     <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-4 text-center">
-                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Differing Pixels</span>
+                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Pixels that differ</span>
                       <span className="text-xl font-bold text-red-400 mt-1 block">{differentPixels?.toLocaleString('en-US')}</span>
                     </div>
                     <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-4 text-center col-span-2 md:col-span-1">
@@ -372,7 +368,7 @@ export default function ImageDiffViewer({ tool, onResultChange }: Props) {
                 <div className="border border-red-900/40 rounded-2xl p-2 bg-slate-950/40 max-w-[600px] flex items-center justify-center">
                   <canvas ref={diffCanvasRef} className="max-h-[300px] object-contain rounded" />
                 </div>
-                <div className="text-[10px] text-slate-500 font-semibold flex items-center gap-1">
+                <div className="text-[10px] text-slate-500 font-semibold flex items-center gap-1 dark:text-slate-400">
                   <AlertCircle className="h-3 w-3 text-red-500" />
                   Red areas highlight pixel coordinates that differ from the base image.
                 </div>
@@ -384,10 +380,10 @@ export default function ImageDiffViewer({ tool, onResultChange }: Props) {
           {compareMode === 'overlay' && (
             <div className="p-4 bg-slate-50/50 dark:bg-slate-950/20 border border-slate-200 dark:border-slate-850 rounded-2xl flex flex-col gap-2">
               <div className="flex justify-between items-center text-xs font-semibold">
-                <span className="text-slate-500">Overlay Opacity (Image B)</span>
+                <span className="text-slate-500 dark:text-slate-400">Second picture strength</span>
                 <span className="text-indigo-650 dark:text-indigo-400 font-bold">{Math.round(opacity * 100)}%</span>
               </div>
-              <input aria-label="Overlay Opacity (Image B)" 
+              <input aria-label="Second picture strength" 
                 type="range" 
                 min="0" 
                 max="1" 
@@ -402,7 +398,7 @@ export default function ImageDiffViewer({ tool, onResultChange }: Props) {
           {compareMode === 'split-slider' && (
             <div className="p-4 bg-slate-50/50 dark:bg-slate-950/20 border border-slate-200 dark:border-slate-850 rounded-2xl flex flex-col gap-2">
               <div className="flex justify-between items-center text-xs font-semibold">
-                <span className="text-slate-500">Drag or Adjust Curtain Slider</span>
+                <span className="text-slate-500 dark:text-slate-400">Drag or Adjust Curtain Slider</span>
                 <span className="text-indigo-650 dark:text-indigo-400 font-bold">{Math.round(sliderPos)}%</span>
               </div>
               <input aria-label="Drag or Adjust Curtain Slider" 

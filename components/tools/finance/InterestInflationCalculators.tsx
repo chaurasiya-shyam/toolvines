@@ -104,7 +104,7 @@ export default function InterestInflationCalculators({ tool }: ToolRendererProps
       }
 
       try {
-        const url = `/api/worldbank?cca2=${selectedCountryCode}&indicator=FP.CPI.TOTL.ZG&dateRange=2000:2024`;
+        const url = `/api/worldbank?cca2=${selectedCountryCode}&indicator=FP.CPI.TOTL.ZG&dateRange=2000:${new Date().getFullYear()}`;
         const res = await fetch(url);
         if (!res.ok) throw new Error(`Proxy API error ${res.status}`);
         const data = await res.json();
@@ -229,11 +229,11 @@ export default function InterestInflationCalculators({ tool }: ToolRendererProps
       {activeTab === 'cagr' && (
         <div className="grid gap-6 lg:grid-cols-12">
           {/* CAGR Inputs */}
-          <div className="lg:col-span-6 space-y-5 rounded-2xl border border-slate-200 bg-white p-5">
-            <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider">Configure CAGR details</h3>
+          <div className="lg:col-span-6 space-y-5 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+            <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider dark:text-slate-200">Your investment</h3>
 
             <div>
-              <label className="tv-label font-bold" htmlFor="cagr-i">Initial Investment Value</label>
+              <label className="tv-label font-bold" htmlFor="cagr-i">Value at the start</label>
               <input
                 id="cagr-i"
                 type="number" placeholder="0"
@@ -244,7 +244,7 @@ export default function InterestInflationCalculators({ tool }: ToolRendererProps
             </div>
 
             <div>
-              <label className="tv-label font-bold" htmlFor="cagr-f">Final Investment Value</label>
+              <label className="tv-label font-bold" htmlFor="cagr-f">Value at the end</label>
               <input
                 id="cagr-f"
                 type="number" placeholder="0"
@@ -255,7 +255,7 @@ export default function InterestInflationCalculators({ tool }: ToolRendererProps
             </div>
 
             <div>
-              <label className="tv-label font-bold" htmlFor="cagr-y">Duration in Years</label>
+              <label className="tv-label font-bold" htmlFor="cagr-y">Years</label>
               <input
                 id="cagr-y"
                 type="number" placeholder="0"
@@ -268,16 +268,16 @@ export default function InterestInflationCalculators({ tool }: ToolRendererProps
 
           {/* CAGR Outputs */}
           <div className="lg:col-span-6 space-y-6">
-            <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-sm">
-              <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest">Compound Annual Growth Rate</span>
+            <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-indigo-50 p-6 shadow-sm dark:border-indigo-900 dark:from-indigo-950/40 dark:to-indigo-950/40">
+              <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest">Growth each year (CAGR)</span>
               <div className="mt-1">
-                <span className="text-5xl font-bold text-indigo-700">{cagrResults.cagr} %</span>
+                <span className="text-5xl font-bold text-indigo-700 dark:text-indigo-300">{cagrResults.cagr} %</span>
               </div>
 
-              <div className="mt-5 border-t border-indigo-100 pt-4 space-y-2 text-xs font-mono">
+              <div className="mt-5 border-t border-indigo-100 pt-4 space-y-2 text-xs font-mono dark:border-indigo-900">
                 <div className="flex justify-between">
-                  <span className="text-slate-500 font-sans">Absolute Capital Gain Return:</span>
-                  <span className="font-bold text-slate-800">{cagrResults.absoluteReturn} %</span>
+                  <span className="text-slate-500 font-sans dark:text-slate-400">Total gain:</span>
+                  <span className="font-bold text-slate-800 dark:text-slate-200">{cagrResults.absoluteReturn} %</span>
                 </div>
               </div>
 
@@ -293,17 +293,17 @@ export default function InterestInflationCalculators({ tool }: ToolRendererProps
       {activeTab === 'inflation' && (
         <div className="grid gap-6 lg:grid-cols-12">
           {/* Inflation Inputs */}
-          <div className="lg:col-span-6 space-y-5 rounded-2xl border border-slate-200 bg-white p-5 relative">
+          <div className="lg:col-span-6 space-y-5 rounded-2xl border border-slate-200 bg-white p-5 relative dark:border-slate-800 dark:bg-slate-900">
             {isLoadingInflation && (
-              <div className="absolute inset-0 bg-white/70 flex items-center justify-center rounded-2xl z-10">
-                <Loader2 className="w-8 h-8 text-indigo-600 animate-spin" />
+              <div className="absolute inset-0 bg-white/70 flex items-center justify-center rounded-2xl z-10 dark:bg-slate-900">
+                <Loader2 className="w-8 h-8 text-indigo-600 animate-spin dark:text-indigo-400" />
               </div>
             )}
-            <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider">Configure Inflation Details</h3>
+            <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider dark:text-slate-200">Your amount</h3>
 
             {/* Country Selector */}
             <div>
-              <label className="tv-label font-bold" htmlFor="inf-country">Select Country Economy (API)</label>
+              <label className="tv-label font-bold" htmlFor="inf-country">Country</label>
               <select
                 id="inf-country"
                 value={selectedCountryCode}
@@ -317,7 +317,7 @@ export default function InterestInflationCalculators({ tool }: ToolRendererProps
             </div>
 
             <div>
-              <label className="tv-label font-bold" htmlFor="inf-val">Baseline Amount</label>
+              <label className="tv-label font-bold" htmlFor="inf-val">Amount</label>
               <input
                 id="inf-val"
                 type="number" placeholder="0"
@@ -329,7 +329,7 @@ export default function InterestInflationCalculators({ tool }: ToolRendererProps
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="tv-label" htmlFor="inf-rate">Avg Annual Rate (%)</label>
+                <label className="tv-label" htmlFor="inf-rate">Average rate a year (%)</label>
                 <input
                   id="inf-rate"
                   type="number" placeholder="0"
@@ -352,35 +352,35 @@ export default function InterestInflationCalculators({ tool }: ToolRendererProps
             </div>
 
             <div>
-              <label className="tv-label">Inflation Calculation Direction</label>
-              <div className="flex rounded-lg border border-slate-200 p-1 bg-white mt-1">
+              <label className="tv-label">What do you want to know?</label>
+              <div className="flex rounded-lg border border-slate-200 p-1 bg-white mt-1 dark:border-slate-800 dark:bg-slate-900">
                 <button
                   onClick={() => setInflationType('future')}
                   className={`flex-1 rounded py-1.5 text-center text-xs font-bold transition-all ${
-                    inflationType === 'future' ? 'bg-indigo-50 text-indigo-700' : 'text-slate-600 hover:text-slate-800'
+                    inflationType === 'future' ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300' : 'text-slate-600 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100'
                   }`}
                 >
-                  🔮 Future Cost
+                  Future Cost
                 </button>
                 <button
                   onClick={() => setInflationType('past')}
                   className={`flex-1 rounded py-1.5 text-center text-xs font-bold transition-all ${
-                    inflationType === 'past' ? 'bg-indigo-50 text-indigo-700' : 'text-slate-600 hover:text-slate-800'
+                    inflationType === 'past' ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300' : 'text-slate-600 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100'
                   }`}
                 >
-                  📉 Purchasing Power
+                  Purchasing Power
                 </button>
               </div>
             </div>
 
             {inflationError && (
-              <div className="flex gap-3 p-4 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-xs">
+              <div className="flex gap-3 p-4 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-xs dark:bg-rose-950/40 dark:border-rose-900 dark:text-rose-300">
                 <WifiOff className="w-4 h-4 flex-shrink-0 mt-0.5" />
                 <span>{inflationError} Using default calculator rate.</span>
               </div>
             )}
             {inflationStaleMsg && (
-              <div className="flex gap-3 p-3 bg-amber-50 border border-amber-200 text-amber-700 rounded-xl text-xs">
+              <div className="flex gap-3 p-3 bg-amber-50 border border-amber-200 text-amber-700 rounded-xl text-xs dark:bg-amber-950/40 dark:border-amber-900 dark:text-amber-300">
                 <AlertTriangle className="w-4 h-4 flex-shrink-0 mt-0.5" />
                 <span>{inflationStaleMsg}</span>
               </div>
@@ -389,20 +389,20 @@ export default function InterestInflationCalculators({ tool }: ToolRendererProps
 
           {/* Inflation Outputs */}
           <div className="lg:col-span-6 space-y-6">
-            <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-sm">
+            <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-indigo-50 p-6 shadow-sm dark:border-indigo-900 dark:from-indigo-950/40 dark:to-indigo-950/40">
               <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest">
                 {inflationType === 'future' ? 'Adjusted Value (Future Cost)' : 'Adjusted Value (Purchasing Power)'}
               </span>
               <div className="mt-1">
-                <span className="text-4xl font-bold text-indigo-700">₹ {inflationResults.resultAmount.toLocaleString('en-IN')}</span>
+                <span className="text-4xl font-bold text-indigo-700 dark:text-indigo-300">₹ {inflationResults.resultAmount.toLocaleString('en-IN')}</span>
               </div>
 
-              <div className="mt-5 border-t border-indigo-100 pt-4 space-y-2 text-xs font-mono">
+              <div className="mt-5 border-t border-indigo-100 pt-4 space-y-2 text-xs font-mono dark:border-indigo-900">
                 <div className="flex justify-between">
-                  <span className="text-slate-500 font-sans">
+                  <span className="text-slate-500 font-sans dark:text-slate-400">
                     {inflationType === 'future' ? 'Required Additional Cost:' : 'Lost Purchasing Value:'}
                   </span>
-                  <span className="font-bold text-slate-800">₹ {inflationResults.diff.toLocaleString('en-IN')}</span>
+                  <span className="font-bold text-slate-800 dark:text-slate-200">₹ {inflationResults.diff.toLocaleString('en-IN')}</span>
                 </div>
               </div>
 
@@ -414,18 +414,18 @@ export default function InterestInflationCalculators({ tool }: ToolRendererProps
 
             {/* Historical CPI Graph Card */}
             {historicalInflation.length > 0 && (
-              <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4">
-                <div className="flex justify-between items-center text-xs font-mono text-slate-500 border-b border-slate-100 pb-2">
+              <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4 dark:border-slate-800 dark:bg-slate-900">
+                <div className="flex justify-between items-center text-xs font-mono text-slate-500 border-b border-slate-100 pb-2 dark:text-slate-400 dark:border-slate-800">
                   <span className="flex items-center gap-1">
-                    <TrendingUp className="w-3.5 h-3.5 text-indigo-600" />
+                    <TrendingUp className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
                     HISTORICAL INFLATION (2000 - 2024)
                   </span>
-                  <span className="text-indigo-600 font-bold">
+                  <span className="text-indigo-600 font-bold dark:text-indigo-400">
                     RANGE: {Math.min(...historicalInflation.map((d) => d.rate)).toFixed(1)}% - {Math.max(...historicalInflation.map((d) => d.rate)).toFixed(1)}%
                   </span>
                 </div>
 
-                <div className="h-28 w-full bg-slate-50 rounded-lg overflow-hidden border border-slate-100 relative">
+                <div className="h-28 w-full bg-slate-50 rounded-lg overflow-hidden border border-slate-100 relative dark:bg-slate-950/40 dark:border-slate-800">
                   <svg className="w-full h-full" viewBox="0 0 400 100" preserveAspectRatio="none">
                     <line x1="0" y1="25" x2="400" y2="25" stroke="#e2e8f0" strokeWidth="0.5" strokeDasharray="3 3" />
                     <line x1="0" y1="50" x2="400" y2="50" stroke="#e2e8f0" strokeWidth="0.5" strokeDasharray="3 3" />
@@ -434,7 +434,7 @@ export default function InterestInflationCalculators({ tool }: ToolRendererProps
                     {chartPoints && (
                       <polyline
                         fill="none"
-                        stroke="#6366f1"
+                        stroke="#0ea5e9"
                         strokeWidth="2.5"
                         points={chartPoints}
                       />
@@ -443,22 +443,22 @@ export default function InterestInflationCalculators({ tool }: ToolRendererProps
                 </div>
 
                 {/* Economic Insights */}
-                <div className="grid grid-cols-2 gap-2 text-left font-mono text-[10px] text-slate-600">
+                <div className="grid grid-cols-2 gap-2 text-left font-mono text-[10px] text-slate-600 dark:text-slate-400">
                   {maxInflationYear && (
-                    <div className="bg-slate-50 p-2 rounded border border-slate-100 flex items-center gap-1.5">
+                    <div className="bg-slate-50 p-2 rounded border border-slate-100 flex items-center gap-1.5 dark:bg-slate-950/40 dark:border-slate-800">
                       <TrendingUp className="w-3.5 h-3.5 text-rose-500 flex-shrink-0" />
                       <div>
                         <span className="text-[9px] text-slate-400 block uppercase">Peak Rate</span>
-                        <span className="font-bold text-slate-700">{maxInflationYear.rate.toFixed(1)}% ({maxInflationYear.year})</span>
+                        <span className="font-bold text-slate-700 dark:text-slate-300">{maxInflationYear.rate.toFixed(1)}% ({maxInflationYear.year})</span>
                       </div>
                     </div>
                   )}
                   {minInflationYear && (
-                    <div className="bg-slate-50 p-2 rounded border border-slate-100 flex items-center gap-1.5">
+                    <div className="bg-slate-50 p-2 rounded border border-slate-100 flex items-center gap-1.5 dark:bg-slate-950/40 dark:border-slate-800">
                       <TrendingDown className="w-3.5 h-3.5 text-emerald-500 flex-shrink-0" />
                       <div>
-                        <span className="text-[9px] text-slate-400 block uppercase">lowest Rate</span>
-                        <span className="font-bold text-slate-700">{minInflationYear.rate.toFixed(1)}% ({minInflationYear.year})</span>
+                        <span className="text-[9px] text-slate-400 block uppercase">Lowest rate</span>
+                        <span className="font-bold text-slate-700 dark:text-slate-300">{minInflationYear.rate.toFixed(1)}% ({minInflationYear.year})</span>
                       </div>
                     </div>
                   )}

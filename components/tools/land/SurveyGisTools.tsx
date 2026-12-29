@@ -157,18 +157,18 @@ export default function SurveyGisTools() {
   return (
     <div className="space-y-4">
       {/* Mode Toggle */}
-      <div className="flex overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+      <div className="flex overflow-hidden rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-950/40">
         {(['gps-converter', 'distance'] as const).map((tab) => (
           <button
             key={tab}
             type="button"
             onClick={() => setActiveTab(tab)}
             className={`flex-1 py-2.5 text-xs font-semibold text-center transition-all ${
-              activeTab === tab ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-500 hover:text-slate-700'
+              activeTab === tab ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
             }`}
           >
-            {tab === 'gps-converter' && '🛰️ GPS Coordinate Converter'}
-            {tab === 'distance' && '📏 Coordinate Distance Solver'}
+            {tab === 'gps-converter' && 'GPS Coordinate Converter'}
+            {tab === 'distance' && 'Coordinate Distance Solver'}
           </button>
         ))}
       </div>
@@ -176,8 +176,8 @@ export default function SurveyGisTools() {
       {activeTab === 'gps-converter' && (
         <div className="space-y-4">
           {/* DMS to DD */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4">
-            <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider">Degrees Minutes Seconds (DMS) → Decimal Degrees (DD)</h3>
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4 dark:border-slate-800 dark:bg-slate-900">
+            <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider dark:text-slate-300">Degrees Minutes Seconds (DMS) → Decimal Degrees (DD)</h3>
             
             <div className="space-y-3">
               {/* Latitude DMS */}
@@ -228,9 +228,9 @@ export default function SurveyGisTools() {
             </div>
 
             {conversionResult.dmsToDdLat && (
-              <div className="rounded-xl border border-indigo-100 bg-indigo-50/50 p-4">
+              <div className="rounded-xl border border-indigo-100 bg-indigo-50/50 p-4 dark:border-indigo-900 dark:bg-indigo-950/40">
                 <p className="text-[10px] font-bold text-indigo-400 uppercase">Decimal Degrees (DD)</p>
-                <p className="font-mono text-base font-bold text-indigo-700 mt-1">
+                <p className="font-mono text-base font-bold text-indigo-700 mt-1 dark:text-indigo-300">
                   {conversionResult.dmsToDdLat}, {conversionResult.dmsToDdLng}
                 </p>
               </div>
@@ -238,8 +238,8 @@ export default function SurveyGisTools() {
           </div>
 
           {/* DD to DMS */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4">
-            <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider">Decimal Degrees (DD) → Degrees Minutes Seconds (DMS)</h3>
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4 dark:border-slate-800 dark:bg-slate-900">
+            <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider dark:text-slate-300">Decimal Degrees (DD) → Degrees Minutes Seconds (DMS)</h3>
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
                 <label className="tv-label" htmlFor="dd-lat-input">Decimal Latitude</label>
@@ -252,9 +252,9 @@ export default function SurveyGisTools() {
             </div>
 
             {conversionResult.ddToDmsLat && (
-              <div className="rounded-xl border border-emerald-100 bg-emerald-50/50 p-4">
-                <p className="text-[10px] font-bold text-emerald-700 uppercase">DMS Format</p>
-                <p className="font-mono text-sm text-emerald-700 mt-1 font-bold">
+              <div className="rounded-xl border border-emerald-100 bg-emerald-50/50 p-4 dark:bg-emerald-950/40 dark:border-emerald-900">
+                <p className="text-[10px] font-bold text-emerald-700 uppercase dark:text-emerald-300">DMS Format</p>
+                <p className="font-mono text-sm text-emerald-700 mt-1 font-bold dark:text-emerald-300">
                   Latitude: {conversionResult.ddToDmsLat} <br />
                   Longitude: {conversionResult.ddToDmsLng}
                 </p>
@@ -265,11 +265,11 @@ export default function SurveyGisTools() {
       )}
 
       {activeTab === 'distance' && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4">
-          <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider">Calculate Distance between Coordinates</h3>
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4 dark:border-slate-800 dark:bg-slate-900">
+          <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider dark:text-slate-300">Calculate Distance between Coordinates</h3>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-3">
-              <p className="text-xs font-semibold text-slate-600 border-b border-slate-50 pb-1">Point A (Coordinates)</p>
+              <p className="text-xs font-semibold text-slate-600 border-b border-slate-50 pb-1 dark:text-slate-400">Point A (Coordinates)</p>
               <div>
                 <label className="tv-label text-[10px]" htmlFor="pt1-lat">Latitude</label>
                 <input id="pt1-lat" type="number" value={lat1} onChange={(e) => setLat1(e.target.value)} className="tv-input text-xs" step="0.0001" />
@@ -281,7 +281,7 @@ export default function SurveyGisTools() {
             </div>
 
             <div className="space-y-3">
-              <p className="text-xs font-semibold text-slate-600 border-b border-slate-50 pb-1">Point B (Coordinates)</p>
+              <p className="text-xs font-semibold text-slate-600 border-b border-slate-50 pb-1 dark:text-slate-400">Point B (Coordinates)</p>
               <div>
                 <label className="tv-label text-[10px]" htmlFor="pt2-lat">Latitude</label>
                 <input id="pt2-lat" type="number" value={lat2} onChange={(e) => setLat2(e.target.value)} className="tv-input text-xs" step="0.0001" />
@@ -297,16 +297,16 @@ export default function SurveyGisTools() {
             <StatusBadge type="error">{distanceResult.error}</StatusBadge>
           ) : (
             <div className="grid gap-3 sm:grid-cols-3">
-              <div className="rounded-xl border border-indigo-100 bg-indigo-50/50 p-4 text-center">
-                <p className="text-3xl font-bold text-indigo-700">{distanceResult.km} <span className="text-xs font-bold">KM</span></p>
+              <div className="rounded-xl border border-indigo-100 bg-indigo-50/50 p-4 text-center dark:border-indigo-900 dark:bg-indigo-950/40">
+                <p className="text-3xl font-bold text-indigo-700 dark:text-indigo-300">{distanceResult.km} <span className="text-xs font-bold">KM</span></p>
                 <p className="text-[10px] font-bold text-indigo-400 mt-1">Kilometers</p>
               </div>
-              <div className="rounded-xl border border-slate-100 bg-slate-50/50 p-4 text-center">
-                <p className="text-3xl font-bold text-slate-700">{distanceResult.miles} <span className="text-xs font-bold">MI</span></p>
+              <div className="rounded-xl border border-slate-100 bg-slate-50/50 p-4 text-center dark:border-slate-800 dark:bg-slate-950/40">
+                <p className="text-3xl font-bold text-slate-700 dark:text-slate-300">{distanceResult.miles} <span className="text-xs font-bold">MI</span></p>
                 <p className="text-[10px] font-bold text-slate-400 mt-1">Miles</p>
               </div>
-              <div className="rounded-xl border border-emerald-100 bg-emerald-50/50 p-4 text-center">
-                <p className="text-2xl font-bold text-emerald-700">{distanceResult.meters}</p>
+              <div className="rounded-xl border border-emerald-100 bg-emerald-50/50 p-4 text-center dark:bg-emerald-950/40 dark:border-emerald-900">
+                <p className="text-2xl font-bold text-emerald-700 dark:text-emerald-300">{distanceResult.meters}</p>
                 <p className="text-[10px] font-bold text-emerald-400 mt-1">Meters</p>
               </div>
             </div>

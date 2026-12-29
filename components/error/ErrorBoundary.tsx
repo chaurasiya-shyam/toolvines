@@ -1,6 +1,6 @@
 'use client';
 
-import React, { Component, type ReactNode } from 'react';
+import { Component, type ReactNode } from 'react';
 import { trackToolEvent } from '@/lib/analytics/tool-events';
 import { readConsent } from '@/lib/consent';
 import { reloadOnceForChunkError } from '@/lib/runtime/chunk-reload';

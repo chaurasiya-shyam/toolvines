@@ -6,7 +6,7 @@ import { HindiNavbar } from '@/components/local-work/HindiShell';
 import { LanguageMenu } from '@/components/local-work/LanguageMenu';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { ChevronDown, Command, Menu, Search, X, CornerDownLeft, ArrowRight, Star, Sun, Moon, Monitor, Share2, LayoutGrid, Tags, MessageSquare, FileText } from 'lucide-react';
+import { ChevronDown, Command, Menu, Search, X, CornerDownLeft, ArrowRight, Star, Sun, Moon, Share2, LayoutGrid, Tags, MessageSquare } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { categories } from '@/lib/catalog/categories';
 import shell from '@/lib/catalog/generated/shell.json';
@@ -584,7 +584,7 @@ function EnglishNavbar() {
                         <span>{group.label}</span>
                       </div>
                       <ChevronDown
-                        className={`h-4 w-4 text-slate-500 transition-transform duration-200 ${
+                        className={`h-4 w-4 text-slate-500 transition-transform duration-200 dark:text-slate-400 ${
                           isExpanded ? 'rotate-180' : ''
                         }`}
                       />
@@ -736,7 +736,7 @@ function EnglishNavbar() {
                             className="flex cursor-not-allowed items-center justify-between rounded-xl px-3 py-2 text-sm text-slate-400"
                           >
                             <span>{item.label}</span>
-                            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-700">Coming Soon</span>
+                            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-700 dark:text-amber-300 dark:bg-amber-950/40">Coming Soon</span>
                           </div>
                         );
                       }
@@ -852,7 +852,7 @@ function EnglishNavbar() {
               <button
                 type="button"
                 onClick={() => setPaletteOpen(true)}
-                className="mr-1 hidden min-h-10 w-44 whitespace-nowrap 2xl:mr-3 2xl:w-56 cursor-pointer items-center justify-between rounded-lg border border-slate-200 bg-slate-50 pl-3 pr-2 text-sm text-slate-500 transition-colors hover:border-slate-300 hover:bg-white hover:text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400 dark:hover:border-slate-700 dark:hover:text-slate-200 xl:inline-flex"
+                className="mr-1 hidden min-h-10 w-44 whitespace-nowrap 2xl:mr-3 2xl:w-56 cursor-pointer items-center justify-between rounded-lg border border-slate-200 bg-slate-50 pl-3 pr-2 text-sm text-slate-500 transition-colors hover:border-slate-300 hover:bg-white hover:text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400 dark:hover:border-slate-700 dark:hover:text-slate-200 xl:inline-flex dark:hover:bg-slate-800"
               >
                 <span className="inline-flex items-center gap-2">
                   <Search className="h-4 w-4" />

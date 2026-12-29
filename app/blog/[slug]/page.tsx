@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { DynamicBlogPost } from '@/components/blog/DynamicBlogPost';
 import { blogPosts, getPostBySlug } from '@/lib/blog-posts';
+import { displayDate } from '@/lib/blog/dates';
 import type { BlogPostRecord } from '@/lib/blog/types';
 import { getRelevantToolsForPost } from '@/lib/catalog/helpers';
 
@@ -70,13 +71,15 @@ export default async function BlogPostPage({ params }: Props) {
   const parsed = new Date(post.date);
   const iso = !Number.isNaN(parsed.getTime()) ? parsed.toISOString() : new Date().toISOString();
 
+  const modified = post.updated ? new Date(post.updated).toISOString() : iso;
+
   const initialRecord: BlogPostRecord = {
     slug: post.slug,
     title: post.title,
     excerpt: post.excerpt,
-    date: post.date,
+    date: displayDate(post.date),
     publishedIso: iso,
-    updatedAt: iso,
+    updatedAt: modified,
     author: post.author,
     readTime: post.readTime,
     category: post.category,
@@ -97,7 +100,7 @@ export default async function BlogPostPage({ params }: Props) {
     headline: post.title,
     description: post.excerpt,
     datePublished: iso,
-    dateModified: iso,
+    dateModified: modified,
     // A team byline is an organization, not a person (Google's author markup guidance).
     author: /team$/i.test(post.author ?? '')
       ? { '@type': 'Organization', name: post.author, url: 'https://toolvines.com/team' }

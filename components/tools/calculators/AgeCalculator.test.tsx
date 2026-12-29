@@ -1,7 +1,7 @@
 import { defineToolTests } from '@/test-utils/tool-test-factory';
 import AgeCalculator from './AgeCalculator';
 import { test, expect } from 'vitest';
-import { render, fireEvent, screen } from '@testing-library/react';
+import { render, fireEvent } from '@testing-library/react';
 import { getToolById } from '@/lib/catalog/helpers';
 
 const tool = getToolById('age-calculator')!;

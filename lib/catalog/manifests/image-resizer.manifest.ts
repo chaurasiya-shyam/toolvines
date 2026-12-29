@@ -3,17 +3,17 @@ import type { ToolManifest } from '@/lib/catalog/types';
 export const imageResizerManifest: ToolManifest = {
   toolId: 'image-resizer',
   assistant: {
-    title: 'Paste Photo Requirement Details',
-    badgeText: 'Smart Requirement Parser',
+    title: 'Paste the photo rules from your form',
+    badgeText: 'Uses AI',
     description:
-      'Paste exam or form rules and ToolVines will map dimensions, target size, quality, and format into ready-to-use settings.',
+      'Copy the photo rules from an exam or job form. We fill in the size and format for you.',
     placeholder: 'Example: SSC photo 200x230 under 50KB JPG',
     hints: [
       'SSC photo 200x230 under 50KB JPG',
       'Passport photo 300x300 JPEG quality 80',
       'Signature 300x80 JPG below 20KB',
     ],
-    ctaLabel: 'Apply Requirements',
+    ctaLabel: 'Fill it in for me',
   },
   presets: [
     { id: 'ssc', label: 'SSC', description: '120x120 JPG under 50KB', suggestion: { width: 120, height: 120, maxKb: 50, format: 'jpeg' } },

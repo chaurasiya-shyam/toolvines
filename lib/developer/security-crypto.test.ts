@@ -140,4 +140,25 @@ describe('security-crypto and aes helpers', () => {
     expect(await aesGcmDecrypt(gcmCipher, 'my-passphrase')).toBe('Top Secret 🔒');
     await expect(aesGcmDecrypt(gcmCipher, 'wrong-passphrase')).rejects.toThrow();
   });
+
+  it('checks RS256 and ES256 tokens with a PEM, JWK or JWKS public key', async () => {
+    const { subtle } = globalThis.crypto;
+    const cases = [
+      { alg: 'RS256', make: { name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, sign: { name: 'RSASSA-PKCS1-v1_5' } },
+      { alg: 'ES256', make: { name: 'ECDSA', namedCurve: 'P-256' }, sign: { name: 'ECDSA', hash: 'SHA-256' } },
+    ];
+    for (const { alg, make, sign } of cases) {
+      const pair = (await subtle.generateKey(make, true, ['sign', 'verify'])) as CryptoKeyPair;
+      const input = `${encodeBase64Utf8(JSON.stringify({ alg, kid: 'b' }), true)}.${encodeBase64Utf8('{"sub":"1"}', true)}`;
+      const signature = Buffer.from(await subtle.sign(sign, pair.privateKey, new TextEncoder().encode(input))).toString('base64url');
+      const pem = `-----BEGIN PUBLIC KEY-----\n${Buffer.from(await subtle.exportKey('spki', pair.publicKey)).toString('base64')}\n-----END PUBLIC KEY-----`;
+      const jwk = { ...(await subtle.exportKey('jwk', pair.publicKey)), kid: 'b', use: 'sig' };
+      for (const key of [pem, JSON.stringify(jwk), JSON.stringify({ keys: [jwk] })]) {
+        expect((await decodeAndVerifyJwtAsync(`${input}.${signature}`, key)).signatureStatus).toBe('verified');
+      }
+      const changed = `${input.split('.')[0]}.${encodeBase64Utf8('{"sub":"2"}', true)}.${signature}`;
+      expect((await decodeAndVerifyJwtAsync(changed, pem)).signatureStatus).toBe('invalid');
+      expect((await decodeAndVerifyJwtAsync(`${input}.${signature}`, 'nonsense')).signatureStatus).toBe('unverified');
+    }
+  });
 });

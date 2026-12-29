@@ -24,11 +24,15 @@ export async function loadPdfJs() {
   });
   const renderer = await loading;
   return {
+    OPS: renderer.OPS,
+    TextLayer: renderer.TextLayer,
     getDocument(options: {
       data?: ArrayBuffer | Uint8Array;
       url?: string;
       password?: string;
       isEvalSupported?: boolean;
+      /** Also hand over font names, which tell bold and italic apart. Uses more memory. */
+      fontExtraProperties?: boolean;
     }) {
       // Never let callers turn active features back on or choose external assets.
       if (!options.data && options.url) {
@@ -39,6 +43,7 @@ export async function loadPdfJs() {
         data: options.data,
         url: options.url,
         password: options.password,
+        fontExtraProperties: options.fontExtraProperties === true,
         withCredentials: false,
         enableXfa: false,
         isEvalSupported: false,

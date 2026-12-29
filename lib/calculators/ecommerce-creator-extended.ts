@@ -1,7 +1,5 @@
 import type { FormattedMetricRow } from '@/lib/calculators/metric-format';
 import {
-  CreatorNiche,
-  CreatorPlatform,
   CpmSolveTarget,
   DimUnitSystem,
   FulfillmentMode,
@@ -350,22 +348,6 @@ export function calculateBurnRate(params: {
   };
 }
 
-const PLATFORM_MULT: Record<CreatorPlatform, { label: string; factor: number; reelsFactor: number }> = {
-  instagram: { label: 'Instagram', factor: 1.0, reelsFactor: 1.5 },
-  tiktok: { label: 'TikTok', factor: 0.85, reelsFactor: 1.35 },
-  youtube: { label: 'YouTube', factor: 1.75, reelsFactor: 1.2 },
-  x: { label: 'X / Twitter', factor: 0.6, reelsFactor: 0.9 },
-};
-
-const NICHE_MULT: Record<CreatorNiche, { label: string; mult: number }> = {
-  general: { label: 'Lifestyle / General', mult: 1.0 },
-  tech: { label: 'Tech / SaaS', mult: 1.45 },
-  finance: { label: 'Finance / Investing', mult: 1.8 },
-  beauty: { label: 'Beauty / Fashion', mult: 1.25 },
-  gaming: { label: 'Gaming', mult: 0.9 },
-  education: { label: 'Education / Career', mult: 1.3 },
-};
-
 /**
  * Sponsor rates are market prices, not exchange rates: an Indian brand pays about ₹150 per
  * 1,000 followers where a US brand pays about $10. Other currencies are close to par.
@@ -374,41 +356,6 @@ const SPONSOR_MARKET_FACTOR: Record<string, number> = { '₹': 15, '£': 0.8, '�
 
 function sponsorMarketFactor(currencySymbol = '$'): number {
   return SPONSOR_MARKET_FACTOR[currencySymbol] ?? 1;
-}
-
-export function calculateInfluencerRates(params: {
-  currencySymbol?: string;
-  followers: number;
-  likes: number;
-  comments: number;
-  shares: number;
-  platform: CreatorPlatform;
-  niche: CreatorNiche;
-  includeUsageRights: boolean;
-}): { metrics: FormattedMetricRow[]; engRatePct: number } {
-  const safeFollowers = Math.max(1, params.followers);
-  const weightedEng = params.likes + params.comments * 2 + params.shares * 2.5;
-  const engRatePct = (weightedEng / safeFollowers) * 100;
-  const plat = PLATFORM_MULT[params.platform];
-  const niche = NICHE_MULT[params.niche];
-  const rightsMult = params.includeUsageRights ? 1.3 : 1.0;
-
-  const baseUsdRate = (safeFollowers / 10000) * 100 * plat.factor * niche.mult * rightsMult;
-  const engMultiplier = Math.max(0.75, Math.min(3.5, 1 + engRatePct / 8));
-  const postRate = Math.round(baseUsdRate * engMultiplier * sponsorMarketFactor(params.currencySymbol));
-  const storyRate = Math.round(postRate * 0.55);
-  const reelRate = Math.round(postRate * plat.reelsFactor);
-
-  return {
-    engRatePct,
-    metrics: [
-      { key: 'postRate', label: `${plat.label} Dedicated Post Rate`, value: postRate, format: 'currency', highlight: 'positive' },
-      { key: 'storyRate', label: 'Story / Short Mention Rate', value: storyRate, format: 'currency' },
-      { key: 'videoRate', label: `${plat.label} Reel / Video Sponsorship`, value: reelRate, format: 'currency', highlight: 'positive' },
-      { key: 'effectiveEng', label: 'Weighted Engagement Rate', value: round2(engRatePct), format: 'percent' },
-      { key: 'nicheNote', label: 'Pricing Basis (Guide Only)', value: `${niche.label}${params.includeUsageRights ? ' + 30% Usage Rights' : ''}`, format: 'text' },
-    ],
-  };
 }
 
 export function calculateCpmMetrics(params: {
@@ -504,55 +451,3 @@ export function calculateEngagementMetrics(params: {
   };
 }
 
-export function calculateAspectRatio(width: number, height: number): {
-  warning?: string;
-  metrics: FormattedMetricRow[];
-  ratioStr: string;
-  decimalRatio: number;
-  scaledW: number;
-  scaledH: number;
-} {
-  const wInt = Math.round(width);
-  const hInt = Math.round(height);
-  if (!Number.isFinite(width) || !Number.isFinite(height) || wInt <= 0 || hInt <= 0) {
-    return {
-      warning: 'Enter positive Width and Height integers greater than 0.',
-      ratioStr: 'Invalid',
-      decimalRatio: 0,
-      scaledW: 16,
-      scaledH: 9,
-      metrics: [
-        { key: 'ratio', label: 'Simplified Aspect Ratio', value: 'Invalid (Enter > 0 px)', format: 'text', highlight: 'danger' },
-      ],
-    };
-  }
-  const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
-  const div = gcd(wInt, hInt);
-  const rx = wInt / div;
-  const ry = hInt / div;
-  const ratioStr = `${rx}:${ry}`;
-  const decimalRatio = wInt / hInt;
-
-  let match = 'Custom Ratio';
-  if (Math.abs(decimalRatio - 16 / 9) < 0.02) match = '16:9 Widescreen (YouTube / HD)';
-  else if (Math.abs(decimalRatio - 9 / 16) < 0.02) match = '9:16 Vertical (Shorts / Reels / TikTok)';
-  else if (Math.abs(decimalRatio - 4 / 5) < 0.02) match = '4:5 Portrait (Instagram Feed)';
-  else if (Math.abs(decimalRatio - 1) < 0.01) match = '1:1 Square (Profile / Carousel)';
-  else if (Math.abs(decimalRatio - 1.91) < 0.03) match = '1.91:1 Link Card (LinkedIn / X / OG)';
-  else if (Math.abs(decimalRatio - 4 / 3) < 0.02) match = '4:3 Classic Presentation';
-
-  const mp = (wInt * hInt) / 1_000_000;
-  return {
-    ratioStr,
-    decimalRatio,
-    scaledW: rx,
-    scaledH: ry,
-    metrics: [
-      { key: 'ratio', label: 'Simplified Aspect Ratio', value: ratioStr, format: 'text', highlight: 'positive' },
-      { key: 'decimal', label: 'Decimal Ratio', value: `${decimalRatio.toFixed(3)} : 1`, format: 'text' },
-      { key: 'match', label: 'Platform Standard Match', value: match, format: 'text' },
-      { key: 'pixels', label: 'Total Pixel Count', value: wInt * hInt, format: 'integer', unit: 'px' },
-      { key: 'mp', label: 'Megapixels', value: round2(mp), format: 'decimal', unit: 'MP' },
-    ],
-  };
-}

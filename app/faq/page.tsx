@@ -5,8 +5,6 @@ import { HelpCircle } from 'lucide-react';
 import { getSiteUrl } from '@/lib/site-url';
 import { Card3DTilt } from '@/components/effects/Card3DTilt';
 
-const SITE_URL = getSiteUrl();
-
 export const metadata: Metadata = buildPageMetadata({
   title: 'Frequently Asked Questions (FAQ)',
   description: 'Find answers about ToolVines tool safety, client-side browser processing, data privacy, and supported file formats.',

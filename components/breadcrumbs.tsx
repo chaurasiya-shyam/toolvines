@@ -2,9 +2,9 @@ import Link from 'next/link';
 import { ChevronRight, Home } from 'lucide-react';
 import type { BreadcrumbItem } from '@/lib/breadcrumbs';
 
-export function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
+export function Breadcrumbs({ items, className = 'mb-5' }: { items: BreadcrumbItem[]; className?: string }) {
   return (
-    <nav className="mb-5 text-sm text-slate-500 dark:text-slate-400" aria-label="Breadcrumb">
+    <nav className={`${className} text-sm text-slate-500 dark:text-slate-400`} aria-label="Breadcrumb">
       <div className="tv-scroll-x pb-1">
         <ol className="flex min-w-max items-center gap-1.5 whitespace-nowrap">
           {items.map((item, index) => {

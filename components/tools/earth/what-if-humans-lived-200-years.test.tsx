@@ -1,7 +1,0 @@
-import { defineToolTests } from '@/test-utils/tool-test-factory';
-import WhatIfTemplate from './WhatIfTemplate';
-
-defineToolTests({
-  Component: () => <WhatIfTemplate scenario="lived-200-years" />,
-  toolId: 'what-if-humans-lived-200-years',
-});

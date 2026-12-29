@@ -1,6 +1,6 @@
 'use client';
 
-import React, { Component, type ErrorInfo, type ReactNode } from 'react';
+import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { AlertCircle, RotateCcw } from 'lucide-react';
 import { ActionBtn } from './ActionBtn';
 import { reloadOnceForChunkError } from '@/lib/runtime/chunk-reload';
@@ -88,17 +88,17 @@ export function RecoveryUI({
   const errName = typeof error === 'string' ? 'Error' : error.name;
 
   return (
-    <div className="rounded-2xl border border-red-200 bg-red-50/50 p-6 text-center max-w-2xl mx-auto my-8 shadow-xs">
+    <div className="rounded-2xl border border-red-200 bg-red-50/50 p-6 text-center max-w-2xl mx-auto my-8 shadow-xs dark:border-red-900 dark:bg-red-950/40">
       <div className="flex justify-center mb-3">
-        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-red-100 text-red-600">
+        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-red-100 text-red-600 dark:text-red-400 dark:bg-red-950/40">
           <AlertCircle className="h-6 w-6" />
         </div>
       </div>
-      <h3 className="text-lg font-bold text-slate-900">{title}</h3>
-      <p className="mt-2 text-sm text-slate-600 leading-relaxed">{message}</p>
+      <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">{title}</h3>
+      <p className="mt-2 text-sm text-slate-600 leading-relaxed dark:text-slate-400">{message}</p>
       {errMsg && (
-        <div className="mt-4 overflow-hidden rounded-xl border border-red-100 bg-white p-3 text-left">
-          <p className="font-mono text-xs text-red-700 break-words">
+        <div className="mt-4 overflow-hidden rounded-xl border border-red-100 bg-white p-3 text-left dark:bg-slate-900 dark:border-red-900">
+          <p className="font-mono text-xs text-red-700 break-words dark:text-red-300">
             {errName}: {errMsg}
           </p>
         </div>

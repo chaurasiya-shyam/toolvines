@@ -288,16 +288,14 @@ export default function ImageRotator({ tool, workflowConfig }: ToolRendererProps
     <div className="space-y-6">
       <div className="grid gap-6 lg:grid-cols-12">
         {/* ── Settings Panel (left) ─────────────────────────────────── */}
-        <div className="lg:col-span-5 space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-            <h3 className="text-sm font-bold uppercase tracking-wider text-slate-700">
-              Rotation Settings
-            </h3>
+        <div className={images.length > 0 ? 'min-w-0 space-y-5 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 lg:col-span-5 dark:border-slate-800 dark:bg-slate-900' : 'min-w-0 lg:col-span-12'}>
+          <div className={images.length > 0 ? 'flex items-center justify-between' : 'hidden'}>
+            <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">Options</h3>
             {images.length > 0 && (
               <button
                 type="button"
                 onClick={handleClearAll}
-                className="text-xs font-bold text-rose-600 hover:underline flex items-center gap-1"
+                className="text-xs font-bold text-rose-600 hover:underline flex items-center gap-1 dark:text-rose-400"
               >
                 <Trash2 className="h-3.5 w-3.5" /> Clear All
               </button>
@@ -308,27 +306,27 @@ export default function ImageRotator({ tool, workflowConfig }: ToolRendererProps
             accept="image/*"
             allowMultiple={true}
             onFilesSelected={handleFilesSelected}
-            label="Upload images to rotate"
-            sublabel="Single or batch — rotate, flip, and download"
+            sublabel="You can pick several"
+            compactLabel={images.length > 0 ? 'Add more photos' : undefined}
           />
 
           {images.length > 0 && (
             <div className="space-y-5 pt-1">
-              {/* ── Quick Rotate CW/CCW ── */}
+              {/* ── Turn CW/CCW ── */}
               <div>
-                <label className="tv-label">Quick Rotate</label>
+                <label className="tv-label">Turn</label>
                 <div className="grid grid-cols-2 gap-2 mt-1">
                   <button
                     type="button"
                     onClick={rotateCCW}
-                    className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white py-2.5 text-xs font-bold text-slate-600 hover:bg-indigo-50 hover:border-indigo-200 hover:text-indigo-700 transition-all"
+                    className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white py-2.5 text-xs font-bold text-slate-600 hover:bg-indigo-50 hover:border-indigo-200 hover:text-indigo-700 transition-all dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400 dark:hover:bg-indigo-950/40 dark:hover:text-indigo-300"
                   >
                     <RotateCcw className="h-4 w-4" /> −90°
                   </button>
                   <button
                     type="button"
                     onClick={rotateCW}
-                    className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white py-2.5 text-xs font-bold text-slate-600 hover:bg-indigo-50 hover:border-indigo-200 hover:text-indigo-700 transition-all"
+                    className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white py-2.5 text-xs font-bold text-slate-600 hover:bg-indigo-50 hover:border-indigo-200 hover:text-indigo-700 transition-all dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400 dark:hover:bg-indigo-950/40 dark:hover:text-indigo-300"
                   >
                     <RotateCw className="h-4 w-4" /> +90°
                   </button>
@@ -337,7 +335,7 @@ export default function ImageRotator({ tool, workflowConfig }: ToolRendererProps
 
               {/* ── Preset Angles ── */}
               <div>
-                <label className="tv-label">Preset Angle</label>
+                <label className="tv-label">Common angles</label>
                 <div className="grid grid-cols-4 gap-2 mt-1">
                   {([0, 90, 180, 270] as const).map((deg) => (
                     <button
@@ -346,8 +344,8 @@ export default function ImageRotator({ tool, workflowConfig }: ToolRendererProps
                       onClick={() => applyPreset(deg)}
                       className={`rounded-xl border py-2 text-center text-xs font-bold transition-all ${
                         !useCustomAngle && currentRotation === deg
-                          ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
-                          : 'border-slate-200 bg-white text-slate-600 hover:bg-indigo-50 hover:border-indigo-200 hover:text-indigo-700'
+                          ? 'border-indigo-600 bg-indigo-50 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300'
+                          : 'border-slate-200 bg-white text-slate-600 hover:bg-indigo-50 hover:border-indigo-200 hover:text-indigo-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400 dark:hover:bg-indigo-950/40 dark:hover:text-indigo-300'
                       }`}
                     >
                       {deg}°
@@ -356,21 +354,21 @@ export default function ImageRotator({ tool, workflowConfig }: ToolRendererProps
                 </div>
               </div>
 
-              {/* ── Custom Angle Slider ── */}
+              {/* ── Any angle Slider ── */}
               <div>
                 <div className="flex justify-between items-center mb-1">
-                  <label className="tv-label !mb-0">Custom Angle</label>
-                  <span className="text-xs font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded font-mono">
+                  <label className="tv-label !mb-0">Any angle</label>
+                  <span className="text-xs font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded font-mono dark:text-indigo-400 dark:bg-indigo-950/40">
                     {useCustomAngle ? customAngle : currentRotation}°
                   </span>
                 </div>
-                <input aria-label="Custom Angle"
+                <input aria-label="Any angle"
                   type="range"
                   min="-180"
                   max="180"
                   value={useCustomAngle ? customAngle : currentRotation}
                   onChange={(e) => applyCustom(Number(e.target.value))}
-                  className="w-full h-1.5 bg-slate-100 rounded-lg appearance-none cursor-pointer accent-indigo-600"
+                  className="w-full h-1.5 bg-slate-100 rounded-lg appearance-none cursor-pointer accent-indigo-600 dark:bg-slate-800"
                 />
                 <div className="flex justify-between text-[10px] text-slate-400 px-1 mt-0.5 font-medium">
                   <span>−180°</span>
@@ -388,8 +386,8 @@ export default function ImageRotator({ tool, workflowConfig }: ToolRendererProps
                     onClick={toggleFlipH}
                     className={`flex items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-bold transition-all ${
                       currentFlipH
-                        ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
-                        : 'border-slate-200 bg-white text-slate-600 hover:bg-indigo-50 hover:border-indigo-200'
+                        ? 'border-indigo-600 bg-indigo-50 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300'
+                        : 'border-slate-200 bg-white text-slate-600 hover:bg-indigo-50 hover:border-indigo-200 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400 dark:hover:bg-indigo-950/40'
                     }`}
                   >
                     <FlipHorizontal className="h-4 w-4" /> Horizontal
@@ -399,8 +397,8 @@ export default function ImageRotator({ tool, workflowConfig }: ToolRendererProps
                     onClick={toggleFlipV}
                     className={`flex items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-bold transition-all ${
                       currentFlipV
-                        ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
-                        : 'border-slate-200 bg-white text-slate-600 hover:bg-indigo-50 hover:border-indigo-200'
+                        ? 'border-indigo-600 bg-indigo-50 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300'
+                        : 'border-slate-200 bg-white text-slate-600 hover:bg-indigo-50 hover:border-indigo-200 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400 dark:hover:bg-indigo-950/40'
                     }`}
                   >
                     <FlipVertical className="h-4 w-4" /> Vertical
@@ -408,23 +406,23 @@ export default function ImageRotator({ tool, workflowConfig }: ToolRendererProps
                 </div>
               </div>
 
-              {/* ── Export Preferences ── */}
-              <div className="border-t border-slate-100 pt-3 space-y-3">
+              {/* ── Save as ── */}
+              <div className="border-t border-slate-100 pt-3 space-y-3 dark:border-slate-800">
                 <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400 block">
-                  Export Preferences
+                  Save as
                 </label>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label htmlFor="rotator-output-format" className="text-[11px] font-bold text-slate-600 block">
+                    <label htmlFor="rotator-output-format" className="text-[11px] font-bold text-slate-600 block dark:text-slate-400">
                       Format
                     </label>
                     <select
                       id="rotator-output-format"
                       value={outputFormat}
                       onChange={(e) => setOutputFormat(e.target.value)}
-                      className="w-full rounded-xl border border-slate-200 bg-white px-2 py-1.5 text-xs font-bold text-slate-700 mt-0.5"
+                      className="w-full rounded-xl border border-slate-200 bg-white px-2 py-1.5 text-xs font-bold text-slate-700 mt-0.5 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
                     >
-                      <option value="original">Same as Input</option>
+                      <option value="original">Same as my photo</option>
                       <option value="image/png">PNG</option>
                       <option value="image/jpeg">JPEG</option>
                       <option value="image/webp">WEBP</option>
@@ -432,7 +430,7 @@ export default function ImageRotator({ tool, workflowConfig }: ToolRendererProps
                   </div>
                   {(outputFormat === 'image/jpeg' || outputFormat === 'image/webp') && (
                     <div>
-                      <div className="flex justify-between text-[11px] font-bold text-slate-600">
+                      <div className="flex justify-between text-[11px] font-bold text-slate-600 dark:text-slate-400">
                         <label htmlFor="rotator-quality-slider">Quality</label>
                         <span className="font-mono">{Math.round(outputQuality * 100)}%</span>
                       </div>
@@ -456,7 +454,7 @@ export default function ImageRotator({ tool, workflowConfig }: ToolRendererProps
                 <button
                   type="button"
                   onClick={applyToAll}
-                  className="w-full rounded-xl border border-dashed border-indigo-200 bg-indigo-50/20 py-2.5 text-xs font-bold text-indigo-600 hover:bg-indigo-50 transition"
+                  className="w-full rounded-xl border border-dashed border-indigo-200 bg-indigo-50/20 py-2.5 text-xs font-bold text-indigo-600 hover:bg-indigo-50 transition dark:border-indigo-800 dark:bg-indigo-950/40 dark:text-indigo-400 dark:hover:bg-indigo-950/40"
                 >
                   Apply Settings to All {images.length} Images
                 </button>
@@ -464,7 +462,7 @@ export default function ImageRotator({ tool, workflowConfig }: ToolRendererProps
 
 
               {/* ── Primary Action ── */}
-              <div className="border-t border-slate-100 pt-4">
+              <div className="tv-main-action rounded-xl">
                 <ActionBtn
                   onClick={handleExportAll}
                   disabled={isProcessing}
@@ -474,8 +472,8 @@ export default function ImageRotator({ tool, workflowConfig }: ToolRendererProps
                   {isProcessing
                     ? 'Processing…'
                     : images.length > 1
-                    ? `Apply Rotation & Export All (${images.length})`
-                    : 'Apply Rotation & Save'}
+                    ? `Download all (${images.length})`
+                    : 'Rotate and download'}
                 </ActionBtn>
               </div>
             </div>
@@ -483,12 +481,12 @@ export default function ImageRotator({ tool, workflowConfig }: ToolRendererProps
         </div>
 
         {/* ── Live Preview Panel (right) ──────────────────────────────── */}
-        <div className="lg:col-span-7 space-y-4 flex flex-col min-h-[400px]">
+        <div className={images.length > 0 ? 'order-first min-w-0 lg:order-none lg:col-span-7 space-y-4 flex flex-col min-h-[400px]' : 'hidden'}>
           {/* Batch image strip */}
           {images.length > 0 && (
-            <div className="bg-slate-100 p-2.5 rounded-2xl flex items-center gap-2 overflow-x-auto max-w-full">
+            <div className="bg-slate-100 p-2.5 rounded-2xl flex items-center gap-2 overflow-x-auto max-w-full dark:bg-slate-800">
               <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 pl-2 pr-4 shrink-0">
-                Queue ({images.length})
+                Photos ({images.length})
               </span>
               <div className="flex gap-2">
                 {images.map((item, idx) => (
@@ -502,7 +500,7 @@ export default function ImageRotator({ tool, workflowConfig }: ToolRendererProps
                       setUseCustomAngle(false);
                     }}
                     className={`relative cursor-pointer h-12 w-12 rounded-lg border overflow-hidden shrink-0 transition ${
-                      selectedIdx === idx ? 'border-indigo-600 ring-2 ring-indigo-100' : 'border-slate-200 bg-white'
+                      selectedIdx === idx ? 'border-indigo-600 ring-2 ring-indigo-100' : 'border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900'
                     }`}
                   >
                     <img src={item.src} className="h-full w-full object-cover" alt="" />
@@ -525,7 +523,7 @@ export default function ImageRotator({ tool, workflowConfig }: ToolRendererProps
           )}
 
           {/* Main preview canvas */}
-          <div className="flex-1 flex flex-col items-center justify-center rounded-2xl border border-slate-200 bg-slate-50/50 p-6">
+          <div className="flex-1 flex flex-col items-center justify-center rounded-2xl border border-slate-200 bg-slate-50/50 p-6 dark:border-slate-800 dark:bg-slate-950/40">
             {!activeImage ? (
               <div className="text-center text-slate-400 max-w-xs">
                 <LayoutGrid className="h-10 w-10 text-slate-300 mx-auto mb-2" />
@@ -536,7 +534,7 @@ export default function ImageRotator({ tool, workflowConfig }: ToolRendererProps
             ) : (
               <div className="flex flex-col items-center gap-4 w-full max-w-md">
                 {/* Live preview with CSS transform */}
-                <div className="relative border border-slate-200 bg-white p-3 rounded-xl shadow-sm overflow-hidden flex items-center justify-center min-h-[280px] w-full">
+                <div className="relative border border-slate-200 bg-white p-3 rounded-xl shadow-sm overflow-hidden flex items-center justify-center min-h-[280px] w-full dark:border-slate-800 dark:bg-slate-900">
                   <img
                     src={activeImage.src}
                     alt="Rotation preview"

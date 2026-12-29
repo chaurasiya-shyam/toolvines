@@ -1,5 +1,6 @@
 'use client';
 
+import { useIsDark } from '@/hooks/use-is-dark';
 import { useEffect, useRef, useState, useMemo, type ChangeEvent } from 'react';
 import dynamic from 'next/dynamic';
 import { Upload, Copy, Trash2, Check, Maximize2, Minimize2, ArrowUpDown } from 'lucide-react';
@@ -77,7 +78,7 @@ export function JsonEditor({
   value,
   onChange,
   language = 'json',
-  theme = 'github',
+  theme,
   readOnly,
   placeholder,
   onPaste,
@@ -90,6 +91,7 @@ export function JsonEditor({
   heightClassName,
   showValidation = true,
 }: JsonEditorProps) {
+  const dark = useIsDark();
   const uploadInputRef = useRef<HTMLInputElement | null>(null);
   const aceEditorRef = useRef<any>(null);
   const [copied, setCopied] = useState(false);
@@ -164,7 +166,7 @@ export function JsonEditor({
   const editorContent = (
     <AceEditor
       mode={activeMode}
-      theme={theme}
+      theme={theme ?? (dark ? 'one_dark' : 'github')}
       value={value}
       onChange={onChange}
       onPaste={onPaste}
@@ -211,18 +213,18 @@ export function JsonEditor({
     <>
       <div
         className={[
-          'flex flex-col rounded-2xl border bg-white overflow-hidden shadow-xs transition-all',
-          highlighted ? 'border-indigo-300 ring-2 ring-indigo-100' : 'border-slate-200',
+          'flex flex-col rounded-2xl border bg-white overflow-hidden shadow-xs transition-all dark:bg-slate-900',
+          highlighted ? 'border-indigo-300 ring-2 ring-indigo-100' : 'border-slate-200 dark:border-slate-800',
         ].join(' ')}
       >
         {/* ── Header ─────────────────────────────────────────────────────────── */}
-        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/80 px-3 py-2">
+        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/80 px-3 py-2 dark:border-slate-800 dark:bg-slate-950/40">
           <div className="flex items-center gap-2 truncate">
-            <p className="truncate text-[11px] font-bold uppercase tracking-wider text-slate-700">
+            <p className="truncate text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
               {ariaLabel}
             </p>
             {value ? (
-              <span className="rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-bold text-slate-500 font-mono">
+              <span className="rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-bold text-slate-500 font-mono dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
                 {lineCount} lines · {formattedSize}
               </span>
             ) : null}
@@ -238,8 +240,8 @@ export function JsonEditor({
                 aria-label={isTallHeight ? 'Set standard editor height' : 'Set tall editor height'}
                 className={`inline-flex h-7 px-2 items-center justify-center gap-1 rounded-lg border text-[10px] font-bold transition-all duration-150 ${
                   isTallHeight
-                    ? 'border-indigo-300 bg-indigo-50 text-indigo-700'
-                    : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
+                    ? 'border-indigo-300 bg-indigo-50 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300'
+                    : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400'
                 }`}
               >
                 <ArrowUpDown className="h-3 w-3" />
@@ -253,7 +255,7 @@ export function JsonEditor({
               onClick={() => setIsFullscreen(true)}
               title="Expand to Fullscreen"
               aria-label="Expand to Fullscreen"
-              className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-all duration-150 hover:border-indigo-300 hover:text-indigo-600"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-all duration-150 hover:border-indigo-300 hover:text-indigo-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400 dark:hover:text-indigo-400"
             >
               <Maximize2 className="h-3.5 w-3.5" />
             </button>
@@ -266,10 +268,10 @@ export function JsonEditor({
                 title="Copy content"
                 aria-label={`Copy ${ariaLabel}`}
                 className={[
-                  'inline-flex h-7 w-7 items-center justify-center rounded-lg border text-slate-500 transition-all duration-150',
+                  'inline-flex h-7 w-7 items-center justify-center rounded-lg border text-slate-500 transition-all duration-150 dark:text-slate-400',
                   copied
-                    ? 'border-emerald-300 bg-emerald-50 text-emerald-600'
-                    : 'border-slate-200 bg-white hover:border-indigo-300 hover:text-indigo-600',
+                    ? 'border-emerald-300 bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400'
+                    : 'border-slate-200 bg-white hover:border-indigo-300 hover:text-indigo-600 dark:border-slate-800 dark:bg-slate-900 dark:hover:text-indigo-400',
                 ].join(' ')}
               >
                 {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
@@ -283,7 +285,7 @@ export function JsonEditor({
                 onClick={handleClear}
                 title="Clear content"
                 aria-label={`Clear ${ariaLabel}`}
-                className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-all duration-150 hover:border-red-300 hover:text-red-500"
+                className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-all duration-150 hover:border-red-300 hover:text-red-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400"
               >
                 <Trash2 className="h-3.5 w-3.5" />
               </button>
@@ -297,7 +299,7 @@ export function JsonEditor({
                   onClick={() => uploadInputRef.current?.click()}
                   title={uploadLabel ?? 'Upload file'}
                   aria-label={uploadLabel ?? `Upload ${ariaLabel}`}
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-all duration-150 hover:border-indigo-300 hover:text-indigo-600"
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-all duration-150 hover:border-indigo-300 hover:text-indigo-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400 dark:hover:text-indigo-400"
                 >
                   <Upload className="h-3.5 w-3.5" />
                 </button>
@@ -315,7 +317,7 @@ export function JsonEditor({
 
         {/* ── ACE Editor Container ────────────────────────────────────────────────── */}
         <div
-          className={`${height} overflow-hidden bg-slate-50`}
+          className={`${height} overflow-hidden bg-slate-50 dark:bg-slate-950/40`}
           aria-label={ariaLabel}
         >
           {editorContent}
@@ -323,9 +325,9 @@ export function JsonEditor({
 
         {/* ── Validation Footer ─────────────────────────────────────────────────────── */}
         {hasValidationError ? (
-          <div className="flex shrink-0 items-start gap-2 border-t border-red-100 bg-red-50 px-3 py-2">
+          <div className="flex shrink-0 items-start gap-2 border-t border-red-100 bg-red-50 px-3 py-2 dark:bg-red-950/40 dark:border-red-900">
             <span className="mt-0.5 h-2 w-2 shrink-0 rounded-full bg-red-500 animate-pulse" />
-            <p className="text-[11px] text-red-700">
+            <p className="text-[11px] text-red-700 dark:text-red-300">
               <span className="font-semibold">Invalid JSON — </span>
               {validation.reason}
             </p>
@@ -353,7 +355,7 @@ export function JsonEditor({
               <Minimize2 className="h-4 w-4" /> Close Fullscreen
             </button>
           </div>
-          <div className="flex-1 bg-white rounded-b-2xl overflow-hidden">
+          <div className="flex-1 bg-white rounded-b-2xl overflow-hidden dark:bg-slate-900">
             {editorContent}
           </div>
         </div>

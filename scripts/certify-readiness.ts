@@ -2,10 +2,7 @@ import { AI_TOOLS } from '@/components/tools/ai/ai-tools';
 import { readFileSync, writeFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { registeredToolRendererIds } from '../components/tools/registry';
-import { getCategorySeoContent } from '../lib/catalog/category-seo';
 import { categories, tools } from '../lib/catalog/data';
-import { isToolAccessible } from '../lib/catalog/availability';
-import { getToolById, getToolLinkingSections } from '../lib/catalog/helpers';
 import { generateToolContent } from '../lib/seo/content-generator';
 import { buildSoftwareApplicationSchema } from '../lib/seo/schema';
 import { getToolManifest } from '../lib/catalog/manifests/registry';
@@ -110,13 +107,13 @@ function getPhysicalComponentPath(toolId: string, family: string): string {
     } else if ([
       'gpa-calculator', 'cgpa-calculator', 'grade-calculator', 
       'attendance-calculator', 'marks-percentage-calculator', 
-      'rank-predictor'
+     
     ].includes(toolId)) {
       fileName = 'EducationCalculators.tsx';
     } else if ([
       'youtube-money-calculator', 
       'fuel-cost-calculator', 
-      'cac-ltv-calculator', 'saas-pricing-calculator', 'business-valuation-calculator'
+      'cac-ltv-calculator'
     ].includes(toolId)) {
       fileName = 'BusinessCreatorCalculators.tsx';
     } else if ([
@@ -130,7 +127,7 @@ function getPhysicalComponentPath(toolId: string, family: string): string {
     ].includes(toolId)) {
       fileName = 'PropertyConstructionCalculators.tsx';
     } else if ([
-      'solar-panel-calculator', 'battery-backup-calculator', 'ups-calculator', 
+      'solar-panel-calculator', 'battery-backup-calculator', 
       'inverter-calculator', 'power-consumption-calculator', 
       'ev-charging-cost-calculator', 'mileage-calculator', 
       'car-loan-calculator', 'bike-loan-calculator', 
@@ -153,16 +150,16 @@ function getPhysicalComponentPath(toolId: string, family: string): string {
       fileName = 'EncodingSecurityEngine.tsx';
     } else if ([
       'html-formatter', 'js-formatter', 'sql-formatter', 'xml-formatter', 
-      'xml-validator', 'yaml-validator', 'csv-viewer', 'csv-formatter', 
+      'xml-validator', 'yaml-validator', 'csv-viewer', 
       'curl-generator', 'api-request-builder', 'http-header-parser', 
       'user-agent-parser', 'color-picker', 'color-contrast-checker'
     ].includes(toolId)) {
       fileName = 'DeveloperToolsEngine.tsx';
     } else if ([
       'css-box-shadow-generator', 'css-gradient-generator', 'glassmorphism-generator', 
-      'neumorphism-generator', 'flexbox-playground', 'css-grid-generator', 
-      'svg-blob-generator', 'svg-wave-generator', 'css-animation-generator', 
-      'css-button-generator', 'css-formatter'
+      'flexbox-playground', 'css-grid-generator', 
+      'svg-blob-generator', 'svg-wave-generator', 
+      'css-formatter'
     ].includes(toolId)) {
       fileName = 'CssUiEngine.tsx';
     } else if (toolId === 'base64-encoder-decoder') {

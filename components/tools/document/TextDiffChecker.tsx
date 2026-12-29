@@ -160,7 +160,7 @@ export default function TextDiffChecker() {
   return (
     <div className="space-y-6">
       {/* Word-Level Diff Metrics Banner */}
-      <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl border border-indigo-200/80 dark:border-indigo-900/60 bg-gradient-to-r from-indigo-50/80 via-purple-50/50 to-cyan-50/50 dark:from-indigo-950/30 dark:via-purple-950/20 dark:to-cyan-950/30 shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl border border-indigo-200/80 dark:border-indigo-900/60 bg-gradient-to-r from-indigo-50/80 via-indigo-50/50 to-cyan-50/50 dark:from-indigo-950/30 dark:via-indigo-950/20 dark:to-cyan-950/30 shadow-xs">
         <div className="flex items-center gap-3">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-xs">
             <Zap className="h-4.5 w-4.5" />
@@ -242,7 +242,7 @@ export default function TextDiffChecker() {
                 onClick={() => setEditingB(!editingB)}
                 className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-[11px] font-bold text-slate-700 dark:text-slate-300 hover:border-indigo-500 cursor-pointer"
               >
-                {editingB ? <Eye className="h-3 w-3 text-indigo-600" /> : <Edit3 className="h-3 w-3 text-indigo-600" />}
+                {editingB ? <Eye className="h-3 w-3 text-indigo-600 dark:text-indigo-400" /> : <Edit3 className="h-3 w-3 text-indigo-600 dark:text-indigo-400" />}
                 {editingB ? 'Show Diff' : 'Edit Text B'}
               </button>
               <input ref={fileInputRefB} type="file" accept=".txt,.md,.text" onChange={handleFileUploadB} className="hidden" />

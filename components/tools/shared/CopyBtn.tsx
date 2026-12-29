@@ -11,7 +11,7 @@ export function CopyBtn({ value, disabled }: { value: string; disabled?: boolean
         variant="secondary"
         disabled={disabled}
         onClick={() => copy(value)}
-        icon={copied ? <CheckCircle2 className="h-4 w-4 text-emerald-600" /> : <ClipboardCopy className="h-4 w-4" />}
+        icon={copied ? <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" /> : <ClipboardCopy className="h-4 w-4" />}
       >
         {error ? 'Copy failed' : copied ? 'Copied!' : 'Copy'}
       </ActionBtn>

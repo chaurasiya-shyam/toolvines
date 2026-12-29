@@ -2,8 +2,6 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { getSiteUrl } from '@/lib/site-url';
 
-const SITE_URL = getSiteUrl();
-
 export const metadata: Metadata = {
   title: 'Privacy Policy',
   description:
@@ -124,18 +122,13 @@ export default function PrivacyPage() {
             <section>
               <h2 className="text-lg font-semibold text-slate-900">5. Third-Party APIs &amp; Data Disclosures</h2>
               <p className="mt-2">
-                To deliver real-time data, some of our tools make direct API requests to external, third-party services. When you interact with these tools, the following third-party APIs may process minimal technical details:
+                To deliver real-time data, some tools ask outside services for public data. Tools that contact a service directly from your browser share your IP address with it, as any website visit does:
               </p>
               <ul className="mt-2 list-disc space-y-1 pl-6">
-                <li><strong>ipapi.co (Geolocation API):</strong> Used to detect your approximate location (country, region) based on your IP address to pre-fill regional preferences (e.g., currency, timezone, country parameters). Your IP is shared temporarily to fulfill this request.</li>
-                <li><strong>open.er-api.com (Exchange Rate API):</strong> Used to fetch current exchange rates for our Currency Converter.</li>
-                <li><strong>restcountries.com:</strong> Sourced for country list information and regional statistics.</li>
-                <li><strong>api.worldbank.org:</strong> Fetched to provide country developmental indicators and average life expectancies.</li>
-                <li><strong>openholidaysapi.org:</strong> Sourced for public and business holiday dates globally.</li>
-                <li><strong>fdo.rocketlaunch.live:</strong> Sourced for live rocket launch scheduling data.</li>
-                <li><strong>wheretheiss.at:</strong> Sourced for real-time ISS tracking telemetry.</li>
-                <li><strong>NASA Open APIs:</strong> Sourced for the Astronomy Picture of the Day (APOD) imagery.</li>
-                <li><strong>uselessfacts.jsph.pl:</strong> Sourced for fun trivia widgets.</li>
+                <li><strong>open.er-api.com (Exchange Rate API):</strong> Used to fetch current exchange rates for our Currency Converter. If it does not answer, api.frankfurter.dev is used.</li>
+                <li><strong>api.worldbank.org:</strong> Used through our server for country figures and inflation history.</li>
+                <li><strong>CelesTrak:</strong> Used through our server for the orbits of the space stations and Hubble.</li>
+                <li><strong>date.nager.at and openholidaysapi.org:</strong> Used for public holiday dates in the Business Days Calculator.</li>
               </ul>
               <p className="mt-2">
                 These third-party providers process requested data under their own respective privacy policies.

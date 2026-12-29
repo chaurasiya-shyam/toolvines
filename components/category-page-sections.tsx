@@ -1,16 +1,16 @@
 import Link from 'next/link';
-import { ArrowLeft, Sparkles, Filter } from 'lucide-react';
+import { ArrowLeft, Sparkles } from 'lucide-react';
 import { ToolCard } from '@/components/tool-card';
 import type { Category } from '@/lib/catalog/types';
 import type { LightTool } from '@/lib/catalog/light-tool';
 import type { CategoryFaqItem } from '@/lib/catalog/category-seo';
-import { getAbsoluteUrl, getCategoryLink } from '@/lib/site-url';
+import { getCategoryLink } from '@/lib/site-url';
 import { CategoryIcon } from '@/components/ui/CategoryIcon';
 import { Card3DTilt } from '@/components/effects/Card3DTilt';
 
 export function CategoryBackLink() {
   return (
-    <Link href="/categories" className="mb-7 inline-flex items-center gap-2 text-indigo-600 hover:text-indigo-700 font-bold text-xs uppercase tracking-wider">
+    <Link href="/categories" className="mb-7 inline-flex items-center gap-2 text-indigo-600 hover:text-indigo-700 font-bold text-xs uppercase tracking-wider dark:text-indigo-400 dark:hover:text-indigo-300">
       <ArrowLeft className="w-4 h-4" />
       Back to Categories
     </Link>
@@ -77,7 +77,7 @@ export function RelatedCategoriesSection({ categories }: { categories: Category[
 
       <div className="relative z-10">
         <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-          📌 Related Categories
+          Related Categories
         </h2>
         <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {categories.map((item) => (
@@ -119,7 +119,7 @@ export function CategoryFaqSection({ items }: { items: CategoryFaqItem[] }) {
 
       <div className="relative z-10">
         <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-          💡 Category FAQ
+          Category FAQ
         </h2>
         <div className="mt-5 divide-y divide-slate-200/80 dark:divide-slate-800/80">
           {items.map((item) => (
@@ -257,7 +257,7 @@ export function CategoryComparisonSection({ categoryId }: { categoryId: string }
 
       <div className="relative z-10">
         <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-          📄 {data.title}
+          {data.title}
         </h2>
         <p className="mt-1 text-sm text-slate-600 dark:text-slate-400 font-medium">{data.subtitle}</p>
 

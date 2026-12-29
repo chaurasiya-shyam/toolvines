@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next';
 import { tools, categories } from '@/lib/catalog';
 import { isToolAccessible } from '@/lib/catalog/availability';
 import { getSiteUrl } from '@/lib/site-url';
-import { getPopularIntentRoutes, getCanonicalToolRoutes, getCategoryRoutes, compressImageTargetKbs } from '@/lib/seo-routes';
+import { getPopularIntentRoutes, compressImageTargetKbs } from '@/lib/seo-routes';
 import type { ToolFamily } from '@/lib/catalog/types';
 import { programmaticSeoPages } from '@/lib/catalog/programmatic-seo';
 import retiredTools from '@/lib/catalog/retired-tools.json';

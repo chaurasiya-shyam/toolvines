@@ -77,7 +77,7 @@ function drawSample(): Picture {
       ctx.fillStyle = '#111827';
       ctx.fillText(value, 480, 235 + i * 80);
     });
-    ctx.fillStyle = '#4f46e5';
+    ctx.fillStyle = '#147a5c';
     ctx.fillRect(170, 550, 220, 60);
     ctx.fillStyle = '#ffffff';
     ctx.font = '700 26px system-ui, sans-serif';
@@ -183,7 +183,7 @@ export default function AnnotateImage({ tool }: ToolRendererProps) {
     if (selected) {
       const r = boundsOf(selected, dims, measure);
       ctx.save();
-      ctx.strokeStyle = '#4f46e5';
+      ctx.strokeStyle = '#147a5c';
       ctx.fillStyle = '#ffffff';
       ctx.lineWidth = 1.5 * ratio;
       ctx.strokeRect(r.x - 4 * ratio, r.y - 4 * ratio, r.w + 8 * ratio, r.h + 8 * ratio);
@@ -492,8 +492,7 @@ export default function AnnotateImage({ tool }: ToolRendererProps) {
         <DropZone
           accept="image/*"
           onFiles={(files) => void handleFiles(files)}
-          label="Paste, drop or choose a picture"
-          sublabel="Screenshots, photos, JPG, PNG or WebP. It stays on your device."
+          sublabel="JPG, PNG or WebP"
           icon={<ImagePlus className="h-5 w-5" />}
         />
         <div className="flex justify-center">
@@ -558,7 +557,7 @@ export default function AnnotateImage({ tool }: ToolRendererProps) {
             onPointerCancel={cancelDrag}
             onDoubleClick={editSelectedText}
             onKeyDown={handleCanvasKey}
-            className={`block bg-white focus-visible:outline-2 focus-visible:outline-indigo-500 ${mode === 'select' ? 'cursor-default' : mode === 'text' ? 'cursor-text' : 'cursor-crosshair'}`}
+            className={`block bg-white focus-visible:outline-2 focus-visible:outline-indigo-500 dark:bg-slate-900 ${mode === 'select' ? 'cursor-default' : mode === 'text' ? 'cursor-text' : 'cursor-crosshair'}`}
             style={{
               touchAction: 'pinch-zoom',
               ...(zoom === 1 ? { maxWidth: '100%', maxHeight: 'max(280px, calc(100dvh - 22rem))' } : { width: fitWidth * zoom, maxWidth: 'none' }),
@@ -580,7 +579,7 @@ export default function AnnotateImage({ tool }: ToolRendererProps) {
                   finishText();
                 }
               }}
-              className="absolute resize rounded border-2 border-indigo-600 bg-white/95 px-1 font-bold leading-tight outline-none placeholder:font-normal placeholder:text-slate-500"
+              className="absolute resize rounded border-2 border-indigo-600 bg-white/95 px-1 font-bold leading-tight outline-none placeholder:font-normal placeholder:text-slate-500 dark:bg-slate-900"
               style={{
                 left: `${Math.min(70, ((textEdit.at.x - view.x) / view.w) * 100)}%`,
                 top: `${((textEdit.at.y - view.y) / view.h) * 100}%`,

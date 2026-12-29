@@ -78,4 +78,4 @@ The five user-pickable brand themes go away: one product, one colour.
 6. Closing search prompt.
 
 ## Catalogue
-See `tool-audit.md`: 312 tools today, 206 after merging duplicates and cutting thin pages, plus 17 learning pages moved to an Explore section. Every merged or cut URL gets a 301.
+279 tools. The rules for adding, merging and retiring a tool are in `docs/TOOLS.md`. Every retired address redirects through `lib/catalog/retired-tools.json`.

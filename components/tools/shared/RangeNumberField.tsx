@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 
 export interface RangeNumberFieldProps {
   id: string;
@@ -42,7 +41,7 @@ export function RangeNumberField({
 
   return (
     <div className="space-y-1.5">
-      <div className="flex items-center justify-between gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300">
+      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs font-semibold text-slate-600 dark:text-slate-300">
         <label htmlFor={id} className="cursor-pointer leading-tight">
           {label}
         </label>
@@ -68,7 +67,7 @@ export function RangeNumberField({
                 onChange(clamped);
               }
             }}
-            className="w-24 bg-transparent text-right text-xs font-bold text-slate-900 dark:text-white focus:outline-none tabular-nums"
+            className="w-20 min-w-0 bg-transparent text-right text-xs sm:w-24 font-bold text-slate-900 dark:text-white focus:outline-none tabular-nums"
           />
           {suffix && <span className="text-[11px] font-bold text-slate-400 select-none">{suffix}</span>}
         </div>
@@ -98,7 +97,7 @@ export function RangeNumberField({
                   className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold transition cursor-pointer ${
                     Math.abs(value - preset.value) < 0.0001
                       ? 'bg-indigo-600 text-white shadow-2xs'
-                      : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 hover:text-indigo-700 dark:hover:bg-indigo-950/60'
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 hover:text-indigo-700 dark:hover:bg-indigo-950/60 dark:hover:text-indigo-300'
                   }`}
                 >
                   {preset.label}

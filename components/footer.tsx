@@ -1,5 +1,6 @@
 'use client';
 
+import { FeedbackLink } from '@/components/feedback/FeedbackLink';
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -7,9 +8,8 @@ import { usePathname } from 'next/navigation';
 import { HindiFooter } from '@/components/local-work/HindiShell';
 import { categories } from '@/lib/catalog/categories';
 import shell from '@/lib/catalog/generated/shell.json';
-import { getAbsoluteUrl, getCategoryLink, getToolLink } from '@/lib/site-url';
-import { Linkedin, Facebook, Instagram, Youtube, Twitter } from '@/components/social-icons';
-import { FileText } from 'lucide-react';
+import { getAbsoluteUrl, getToolLink } from '@/lib/site-url';
+import { Linkedin, Instagram, Youtube, Twitter } from '@/components/social-icons';
 
 export function Footer() {
   const pathname = usePathname();
@@ -87,7 +87,7 @@ function EnglishFooter() {
                 href="https://www.linkedin.com/company/neelstack"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:border-indigo-200 hover:text-indigo-700 transition-colors"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:border-indigo-200 hover:text-indigo-700 transition-colors dark:hover:text-indigo-300"
                 title="LinkedIn"
                 aria-label="LinkedIn"
               >
@@ -97,7 +97,7 @@ function EnglishFooter() {
                 href="https://www.facebook.com/toolvines"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:border-indigo-200 hover:text-indigo-700 transition-colors"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:border-indigo-200 hover:text-indigo-700 transition-colors dark:hover:text-indigo-300"
                 title="Facebook"
                 aria-label="Facebook"
               >
@@ -107,7 +107,7 @@ function EnglishFooter() {
                 href="https://www.instagram.com/_neelstack"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:border-indigo-200 hover:text-indigo-700 transition-colors"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:border-indigo-200 hover:text-indigo-700 transition-colors dark:hover:text-indigo-300"
                 title="Instagram"
                 aria-label="Instagram"
               >
@@ -117,7 +117,7 @@ function EnglishFooter() {
                 href="https://www.youtube.com/@neelstack"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:border-indigo-200 hover:text-indigo-700 transition-colors"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:border-indigo-200 hover:text-indigo-700 transition-colors dark:hover:text-indigo-300"
                 title="YouTube"
                 aria-label="YouTube"
               >
@@ -127,7 +127,7 @@ function EnglishFooter() {
                 href="https://x.com/neelstack"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:border-indigo-200 hover:text-indigo-700 transition-colors"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:border-indigo-200 hover:text-indigo-700 transition-colors dark:hover:text-indigo-300"
                 title="X (Twitter)"
                 aria-label="X (Twitter)"
               >
@@ -287,6 +287,8 @@ function EnglishFooter() {
               >
                 Contact Support
               </a>
+
+              <FeedbackLink />
 
               <p className="text-xs text-slate-500 dark:text-slate-500">
                 Usually responds within 24–48 hours.

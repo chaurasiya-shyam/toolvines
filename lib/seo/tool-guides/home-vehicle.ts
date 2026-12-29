@@ -65,9 +65,6 @@ export const homeVehicleGuides: ToolGuideMap = {
   "battery-backup-calculator": { how: "Backup hours = battery Ah × volts × usable share × inverter efficiency / load in watts. A 150 Ah, 12 V battery with a 300 W load gives about 3.5 to 4 hours.", faq: [
     ["Why do I get less backup than calculated?", "Lead-acid batteries lose capacity with age, and heavy loads drain them faster than their rating suggests. After three years, expect 70% to 80%."],
     ["Lithium or lead-acid?", "Lithium costs more but gives 80% to 90% of its rating and lasts longer. Lead-acid should be drained only to about half."]] },
-  "ups-calculator": { how: "UPS size in VA = total load in watts / power factor, with 20% to 25% added as a margin. A 400 W computer set-up at a power factor of 0.7 needs about a 700 VA unit.", faq: [
-    ["What is the difference between VA and watts?", "Watts are the power really used. VA is what the UPS must supply. A 1,000 VA UPS often supports only 600 to 700 watts."],
-    ["Should I connect a printer or heater?", "No. Laser printers and heaters draw a large rush of power and can overload it."]] },
   "inverter-calculator": { how: "Add the watts of everything you want to run at the same time, divide by the power factor (about 0.8) and add a margin. Fans, lights and a TV using 500 W need roughly an 800 VA inverter.", faq: [
     ["Can a home inverter run a fridge or an AC?", "A fridge needs 2 to 3 times its normal power to start, so allow for that. An AC usually needs an inverter of 2.5 kVA or more with several batteries."],
     ["Sine wave or square wave?", "Choose pure sine wave. Square wave units are cheaper but make fans hum and can harm electronics."]] },

@@ -2,24 +2,7 @@
 
 import { useMemo, useState, useRef, useEffect } from 'react';
 import { sanitizeUserText, TEXT_LIMITS } from '@/lib/validation';
-import {
-  FileText,
-  Copy,
-  Trash2,
-  Upload,
-  Download,
-  Volume2,
-  VolumeX,
-  Target,
-  Sparkles,
-  BarChart3,
-  BookOpen,
-  Clock,
-  Zap,
-  CheckCircle2,
-  Search,
-  RotateCcw,
-} from 'lucide-react';
+import { Copy, Trash2, Upload, Download, Volume2, VolumeX, Target, BarChart3, BookOpen, CheckCircle2, Search } from 'lucide-react';
 import { copyText } from '@/lib/clipboard';
 
 // Common English Stop Words for Keyword Density Filtering
@@ -366,7 +349,7 @@ export default function WordCounter() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 w-full sm:w-auto">
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
             <span className="text-xs font-bold text-slate-500 dark:text-slate-400 shrink-0">Goal:</span>
             {[250, 500, 1000, 2000].map((goal) => (
               <button
@@ -407,7 +390,7 @@ export default function WordCounter() {
             className={`h-full transition-all duration-300 ${
               targetProgress >= 100
                 ? 'bg-gradient-to-r from-emerald-500 to-teal-400'
-                : 'bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-500'
+                : 'bg-gradient-to-r from-indigo-600 via-indigo-600 to-cyan-500'
             }`}
             style={{ width: `${targetProgress}%` }}
           />
@@ -465,8 +448,8 @@ export default function WordCounter() {
                 disabled={!input}
                 className={`inline-flex items-center gap-1.5 min-h-8 rounded-xl border px-3 py-1 text-xs font-semibold transition cursor-pointer ${
                   isSpeaking
-                    ? 'border-red-300 bg-red-50 text-red-600 animate-pulse'
-                    : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100'
+                    ? 'border-red-300 bg-red-50 text-red-600 animate-pulse dark:bg-red-950/40 dark:text-red-400'
+                    : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                 }`}
               >
                 {isSpeaking ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5 text-purple-600 dark:text-purple-400" />}
@@ -536,7 +519,7 @@ export default function WordCounter() {
                 type="button"
                 onClick={() => transformCase(c.type)}
                 disabled={!input}
-                className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/60 px-2.5 py-1 text-[11px] font-semibold text-slate-700 dark:text-slate-300 hover:border-indigo-400 hover:text-indigo-600 disabled:opacity-40 transition cursor-pointer"
+                className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/60 px-2.5 py-1 text-[11px] font-semibold text-slate-700 dark:text-slate-300 hover:border-indigo-400 hover:text-indigo-600 disabled:opacity-40 transition cursor-pointer dark:hover:text-indigo-400"
               >
                 {c.label}
               </button>
@@ -581,7 +564,7 @@ export default function WordCounter() {
                     className={`px-2.5 py-0.5 text-[10px] font-semibold rounded-lg transition-all cursor-pointer ${
                       densityTab === t
                         ? 'bg-indigo-600 text-white shadow-2xs'
-                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
                     }`}
                   >
                     {t} W

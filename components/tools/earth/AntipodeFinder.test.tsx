@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { it, expect } from 'vitest';
 import { defineToolTests } from '@/test-utils/tool-test-factory';
 import AntipodeFinder from './AntipodeFinder';
 

@@ -130,7 +130,7 @@ export const documentTools: Tool[] = [
       {
         question: 'How does Hindi / Devanagari mode work?',
         answer:
-          'It debounces your paused text to call semantic Hindi translation when online, falling back seamlessly to built-in phonetic Devanagari transliteration when offline.',
+          'When you pause typing, it translates to Hindi through the internet, falling back to built-in phonetic Devanagari transliteration when offline.',
       },
     ],
     keywords: [
@@ -250,54 +250,6 @@ export const documentTools: Tool[] = [
       'sort lines of text online',
       'list sorter free',
       'numeric text sorter',
-    ],
-  },
-  {
-    id: 'text-reverser',
-    name: 'Text and Line Reverser',
-    description: 'Reverse text characters, words, or lines safely with Unicode support.',
-    fullDescription:
-      'Text and Line Reverser mirrors string structures safely across Unicode code points in four modes: characters, word order per line, vertical line order, or full mirror.',
-    categoryId: 'document-tools',
-    category: 'Document Tools',
-    family: 'document',
-    icon: '◀️',
-    available: true,
-    howToSteps: [
-      {
-        name: 'Choose a reversal mode',
-        text: 'Select Reverse Characters, Reverse Words, Reverse Lines, or Reverse Lines & Chars.',
-      },
-      {
-        name: 'Type, paste, or upload source text',
-        text: 'Enter text directly or upload a .txt/.md document.',
-      },
-      {
-        name: 'Copy, swap, or download output',
-        text: 'Copy reversed text immediately, swap output back into input, or download reversed-text.txt.',
-      },
-    ],
-    faq: [
-      {
-        question: 'Does character reversal break emojis or Unicode symbols?',
-        answer:
-          'No. Reversal splits by full Unicode code points (Array.from) so emojis and surrogate characters stay intact without corruption.',
-      },
-      {
-        question: 'Can I flip line order from bottom to top without reversing words?',
-        answer:
-          'Yes. Choose the Reverse Lines mode to invert row order while keeping each line readable.',
-      },
-    ],
-    keywords: [
-      'text reverser',
-      'reverse characters',
-      'reverse line order',
-      'flip text string',
-      'reverse text online free',
-      'mirror writing generator',
-      'flip string characters',
-      'backwards text generator',
     ],
   },
   {
@@ -605,7 +557,7 @@ export const documentTools: Tool[] = [
     faq: [
       { question: 'Can I export a standalone HTML page with CSS included?', answer: 'Yes. Check Full HTML5 Page above the output pane to wrap the generated semantic markup in a complete styled HTML5 document.' },
       { question: 'Does conversion handle fenced code blocks safely?', answer: 'Yes. HTML characters inside fenced code blocks and inline code spans are escaped automatically so raw code snippets display cleanly.' },
-      { question: 'Can I reverse-convert back from HTML to Markdown?', answer: 'Yes. Click HTML → Markdown or Swap at the top bar to switch directions seamlessly using the current content.' },
+      { question: 'Can I reverse-convert back from HTML to Markdown?', answer: 'Yes. Click HTML → Markdown or Swap at the top bar to switch directions using the current content.' },
     ],
   },
   {
@@ -691,60 +643,30 @@ export const documentTools: Tool[] = [
   },
   {
     id: 'word-document-viewer',
-    name: 'Open Word / Docs Online',
-    description: 'View Microsoft Word (.docx, .doc) files online directly in your browser. Free, secure, and private.',
+    name: 'Word Viewer',
+    description: 'Open and read a Word file without Microsoft Office. See its real pages, copy the text or save it as a PDF.',
     fullDescription:
-      'Upload and view DOCX and other text documents completely locally. Render headings, styling, paragraphs, and lists instantly without sending any data to the cloud.',
+      'Open a .docx file and read it as pages, with its fonts, pictures, tables, headers and page numbers. Zoom, read in full screen, copy the text or save a PDF. The file is not uploaded.',
     categoryId: 'document-tools',
     category: 'Document Tools',
     family: 'document',
     icon: '👁️',
     available: true,
     howToSteps: [
-      {
-        name: 'Drop or select a .docx or text file',
-        text: 'Drag a Microsoft Word (.docx) or plain-text file onto the upload dropzone.',
-      },
-      {
-        name: 'Read formatted headings, lists, and tables',
-        text: 'Document structure renders privately inside your browser with zero remote server transfer.',
-      },
-      {
-        name: 'Copy extracted text or clean formatting',
-        text: 'Highlight sections directly or copy plain text into another editor.',
-      },
+      { name: 'Choose a Word file', text: 'Pick a .docx file from your phone or computer.' },
+      { name: 'Read the pages', text: 'Zoom in, or read in full screen.' },
+      { name: 'Copy or save', text: 'Copy the text, or save the file as a PDF.' },
     ],
     keywords: [
+      'word viewer',
+      'docx viewer',
+      'open word file online',
+      'read docx without word',
       'word document viewer',
-      'view docx online',
-      'docx viewer free',
-      'open word online',
-      'free docs viewer',
-      'read docx file online',
-      'online docx reader',
-      'view word files without office',
-    ],
-    faq: [
-      {
-        question: 'Is my document uploaded to a server?',
-        answer:
-          'No. The document is opened and rendered completely locally in your browser. Your data never leaves your computer, ensuring absolute privacy.',
-      },
-      {
-        question: 'What file formats are supported?',
-        answer:
-          'This viewer supports Microsoft Word Document formats (.docx) and standard text formats directly.',
-      },
-      {
-        question: 'Can I edit the Word document here?',
-        answer:
-          'Currently, this is a secure document reader. You can read, view formatting, copy text, or clean document styling, but editing the source file is not supported.',
-      },
-      {
-        question: 'Is this viewer free to use?',
-        answer:
-          'Yes, it is 100% free with no registrations, no watermarks, and no usage limits.',
-      },
+      'open docx on phone',
+      'view word document online',
+      'docx reader',
+      'word file opener',
     ],
   },
 ];

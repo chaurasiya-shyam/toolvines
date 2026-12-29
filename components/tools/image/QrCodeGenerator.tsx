@@ -2,10 +2,9 @@
 
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { readToolQuery, useToolPreset } from '@/lib/tool-preset';
-import { Download, Sliders, Trash2, Shield, QrCode, FileText, Info, Check } from 'lucide-react';
+import { Download, Sliders, Trash2, QrCode } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { DropZone } from '@/components/tools/shared/DropZone';
-import { ActionBtn } from '@/components/tools/shared/ActionBtn';
 import { PasswordInput } from '@/components/ui/PasswordInput';
 import { useToast } from '@/lib/hooks/useToast';
 import { exportOutputFile } from '@/lib/tool-utils';
@@ -399,28 +398,28 @@ export default function QrCodeGenerator({ tool }: ToolRendererProps) {
     <div className="space-y-6">
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Designer Side Panel */}
-        <div className="lg:col-span-6 space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-slate-700 border-b border-slate-100 pb-3">
-            QR Content & Designing
+        <div className="lg:col-span-6 space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <h2 className="text-sm font-bold uppercase tracking-wider text-slate-700 border-b border-slate-100 pb-3 dark:text-slate-300 dark:border-slate-800">
+            What should the QR code open?
           </h2>
 
           {/* Type selectors */}
           <div
             role="tablist"
             aria-label="Select QR Code Type"
-            className="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl"
+            className="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl dark:bg-slate-800"
           >
             {(
               [
-                ['url', '🔗 URL'],
-                ['text', '📝 Text'],
-                ['wifi', '📶 WiFi'],
-                ['email', '✉️ Email'],
-                ['sms', '💬 SMS'],
-                ['vcard', '👤 vCard'],
-                ['phone', '📞 Phone'],
-                ['whatsapp', '💬 WhatsApp'],
-                ['geo', '📍 Location'],
+                ['url', 'URL'],
+                ['text', 'Text'],
+                ['wifi', 'WiFi'],
+                ['email', 'Email'],
+                ['sms', 'SMS'],
+                ['vcard', 'vCard'],
+                ['phone', 'Phone'],
+                ['whatsapp', 'WhatsApp'],
+                ['geo', 'Location'],
               ] as const
             ).map(([type, label]) => (
               <button
@@ -433,8 +432,8 @@ export default function QrCodeGenerator({ tool }: ToolRendererProps) {
                 onClick={() => setQrType(type)}
                 className={`py-1.5 text-center text-[10px] font-bold rounded-lg transition-all ${
                   qrType === type
-                    ? 'bg-white text-indigo-700 shadow-sm'
-                    : 'text-slate-700 hover:text-slate-900'
+                    ? 'bg-white text-indigo-700 shadow-sm dark:bg-slate-900 dark:text-indigo-300'
+                    : 'text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-slate-100'
                 }`}
               >
                 {label}
@@ -444,23 +443,23 @@ export default function QrCodeGenerator({ tool }: ToolRendererProps) {
 
           {/* Quick Action Bar for Example / Reset */}
           <div className="flex items-center justify-between pt-1">
-            <span className="text-[11px] font-medium text-slate-500">
-              Fill in your details below:
+            <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+              Your details
             </span>
             <div className="flex items-center gap-1.5">
               <button
                 type="button"
                 onClick={applyExample}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-bold transition"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-bold transition dark:bg-indigo-950/40 dark:text-indigo-300 dark:hover:bg-indigo-950/60"
                 title="Fill sample data for testing"
               >
-                💡 Use Example
+                Show an example
               </button>
               {(urlInput || textInput || wifiSsid || emailAddress || smsPhone || phoneInput || waPhone || geoLat || vCardName) && (
                 <button
                   type="button"
                   onClick={clearInputs}
-                  className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-slate-500 hover:text-rose-600 hover:bg-rose-50 text-[11px] font-semibold transition"
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-slate-500 hover:text-rose-600 hover:bg-rose-50 text-[11px] font-semibold transition dark:text-slate-400 dark:hover:text-rose-400 dark:hover:bg-rose-950/60"
                   title="Clear all fields"
                 >
                   <Trash2 className="h-3 w-3" /> Clear
@@ -487,7 +486,7 @@ export default function QrCodeGenerator({ tool }: ToolRendererProps) {
 
             {qrType === 'text' && (
               <div>
-                <label className="tv-label" htmlFor="qr-text-payload">Raw Text Message</label>
+                <label className="tv-label" htmlFor="qr-text-payload">Text</label>
                 <textarea
                   id="qr-text-payload"
                   rows={3}
@@ -502,7 +501,7 @@ export default function QrCodeGenerator({ tool }: ToolRendererProps) {
             {qrType === 'wifi' && (
               <div className="grid grid-cols-2 gap-3">
                 <div className="col-span-2">
-                  <label className="tv-label" htmlFor="wifi-ssid-input">Network Name (SSID)</label>
+                  <label className="tv-label" htmlFor="wifi-ssid-input">Wi-Fi name</label>
                   <input
                     id="wifi-ssid-input"
                     type="text"
@@ -513,7 +512,7 @@ export default function QrCodeGenerator({ tool }: ToolRendererProps) {
                   />
                 </div>
                 <div>
-                  <label className="tv-label" htmlFor="wifi-password-input">SSID Password</label>
+                  <label className="tv-label" htmlFor="wifi-password-input">Wi-Fi password</label>
                   <PasswordInput
                     id="wifi-password-input"
                     value={wifiPassword}
@@ -523,7 +522,7 @@ export default function QrCodeGenerator({ tool }: ToolRendererProps) {
                   />
                 </div>
                 <div>
-                  <label className="tv-label" htmlFor="wifi-auth-select">Authentication</label>
+                  <label className="tv-label" htmlFor="wifi-auth-select">Security</label>
                   <select
                     id="wifi-auth-select"
                     value={wifiAuth}
@@ -602,7 +601,7 @@ export default function QrCodeGenerator({ tool }: ToolRendererProps) {
 
             {qrType === 'phone' && (
               <div>
-                <label className="tv-label" htmlFor="qr-phone-input">Direct Phone Dial Number</label>
+                <label className="tv-label" htmlFor="qr-phone-input">Phone number</label>
                 <input
                   id="qr-phone-input"
                   type="tel"
@@ -727,11 +726,11 @@ export default function QrCodeGenerator({ tool }: ToolRendererProps) {
           </div>
 
           {/* Color & eye customizers */}
-          <div className="border-t border-slate-100 pt-4 space-y-4">
+          <div className="border-t border-slate-100 pt-4 space-y-4 dark:border-slate-800">
             <div className="flex items-center gap-2">
               <Sliders className="h-4 w-4 text-slate-400" />
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                Design & Styling
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                Design
               </span>
             </div>
 
@@ -778,8 +777,8 @@ export default function QrCodeGenerator({ tool }: ToolRendererProps) {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <div className="flex justify-between text-xs font-bold text-slate-600">
-                  <span id="qr-size-label">Sizing (px)</span>
+                <div className="flex justify-between text-xs font-bold text-slate-600 dark:text-slate-400">
+                  <span id="qr-size-label">Size (px)</span>
                   <span className="font-mono">{qrSize}px</span>
                 </div>
                 <input
@@ -790,48 +789,47 @@ export default function QrCodeGenerator({ tool }: ToolRendererProps) {
                   onChange={(e) => setQrSize(Number(e.target.value))}
                   aria-label="QR Code Sizing in pixels"
                   aria-describedby="qr-size-label"
-                  className="w-full h-1.5 bg-slate-100 rounded-lg appearance-none cursor-pointer mt-1 accent-indigo-600"
+                  className="w-full h-1.5 bg-slate-100 rounded-lg appearance-none cursor-pointer mt-1 accent-indigo-600 dark:bg-slate-800"
                 />
               </div>
               <div>
-                <label className="tv-label" htmlFor="ecc-select">Error Correction (ECC)</label>
+                <label className="tv-label" htmlFor="ecc-select">Still works if damaged</label>
                 <select
                   id="ecc-select"
                   value={qrEcc}
                   onChange={(e) => setQrEcc(e.target.value as any)}
                   className="tv-input mt-1"
                 >
-                  <option value="L">L (7% Recovery)</option>
-                  <option value="M">M (15% Recovery)</option>
-                  <option value="Q">Q (25% Recovery)</option>
-                  <option value="H">H (30% Recovery - Recommended for logo overlays)</option>
+                  <option value="L">A little (7%)</option>
+                  <option value="M">Some (15%)</option>
+                  <option value="Q">A lot (25%)</option>
+                  <option value="H">Most (30%), best with a logo</option>
                 </select>
               </div>
             </div>
 
             {/* Logo uploads */}
             <div className="space-y-3 pt-2">
-              <label className="tv-label">Branding Logo Overlay</label>
+              <label className="tv-label">Your logo</label>
               {!logoSrc ? (
                 <DropZone
                   accept="image/*"
                   onFilesSelected={handleLogoSelected}
-                  label="Upload Central Logo"
-                  sublabel="Overlay logo inside the QR code center"
+                  label="Logo for the middle"
                 />
               ) : (
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between border border-slate-200 p-2 rounded-xl bg-slate-50 text-xs">
+                  <div className="flex items-center justify-between border border-slate-200 p-2 rounded-xl bg-slate-50 text-xs dark:border-slate-800 dark:bg-slate-950/40">
                     <div className="flex items-center gap-2">
                       <img src={logoSrc} className="h-8 w-8 object-contain rounded" alt="" />
-                      <span className="truncate max-w-[150px] font-medium text-slate-700">
+                      <span className="truncate max-w-[150px] font-medium text-slate-700 dark:text-slate-300">
                         {logoFile?.name}
                       </span>
                     </div>
                     <button
                       type="button"
                       onClick={handleClearLogo}
-                      className="text-[10px] font-bold text-rose-600 hover:underline"
+                      className="text-[10px] font-bold text-rose-600 hover:underline dark:text-rose-400"
                     >
                       Change Logo
                     </button>
@@ -842,17 +840,17 @@ export default function QrCodeGenerator({ tool }: ToolRendererProps) {
                       type="checkbox"
                       checked={logoPadding}
                       onChange={(e) => setLogoPadding(e.target.checked)}
-                      className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 h-4 w-4"
+                      className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 h-4 w-4 dark:border-slate-700 dark:text-indigo-400"
                     />
-                    <label className="text-xs font-semibold text-slate-600" htmlFor="logo-padding-check">
-                      Clear background under logo (Safety Padding)
+                    <label className="text-xs font-semibold text-slate-600 dark:text-slate-400" htmlFor="logo-padding-check">
+                      Clear space behind the logo
                     </label>
                   </div>
 
                   {/* Logo size, rotation, and offsets styling customizers */}
                   <div className="space-y-3 p-3 bg-slate-50 dark:bg-slate-900/50 rounded-2xl border border-slate-100 dark:border-slate-800 animate-in fade-in duration-200 mt-3 text-xs">
                     <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block mb-1">
-                      Logo Overlay Adjustments
+                      Move the logo
                     </span>
                     
                     <div className="grid grid-cols-2 gap-3">
@@ -897,7 +895,7 @@ export default function QrCodeGenerator({ tool }: ToolRendererProps) {
                       {/* Logo Position X Slider */}
                       <div>
                         <div className="flex justify-between font-bold text-slate-600 dark:text-slate-350">
-                          <span id="logo-x-label">Offset X (Horiz)</span>
+                          <span id="logo-x-label">Left / right</span>
                           <span className="font-mono">{logoOffsetX > 0 ? `+${logoOffsetX}` : logoOffsetX}px</span>
                         </div>
                         <input
@@ -915,7 +913,7 @@ export default function QrCodeGenerator({ tool }: ToolRendererProps) {
                       {/* Logo Position Y Slider */}
                       <div>
                         <div className="flex justify-between font-bold text-slate-600 dark:text-slate-350">
-                          <span id="logo-y-label">Offset Y (Vert)</span>
+                          <span id="logo-y-label">Up / down</span>
                           <span className="font-mono">{logoOffsetY > 0 ? `+${logoOffsetY}` : logoOffsetY}px</span>
                         </div>
                         <input
@@ -939,13 +937,13 @@ export default function QrCodeGenerator({ tool }: ToolRendererProps) {
 
         {/* Preview Panel */}
         <div className="lg:col-span-6 flex flex-col gap-4">
-          <div className="flex-1 flex flex-col items-center justify-center rounded-2xl border border-slate-200 bg-slate-50/50 p-6 min-h-[350px]">
+          <div className="flex-1 flex flex-col items-center justify-center rounded-2xl border border-slate-200 bg-slate-50/50 p-6 min-h-[350px] dark:border-slate-800 dark:bg-slate-950/40">
             <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-4 block">
-              Custom Designed QR Code
+              Your QR code
             </span>
 
             {qrTooLong ? (
-              <div role="alert" className="max-w-xs rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900">
+              <div role="alert" className="max-w-xs rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
                 This is {qrBytes.toLocaleString('en-US')} bytes, and a QR code at this error correction level holds at most {QR_CAPACITY[qrEcc].toLocaleString('en-US')}. Shorten the text, or link to it instead.
               </div>
             ) : qrString ? (
@@ -954,7 +952,7 @@ export default function QrCodeGenerator({ tool }: ToolRendererProps) {
                 <div
                   ref={containerRef}
                   style={{ backgroundColor: qrBgColor }}
-                  className="p-6 rounded-2xl shadow-sm border border-slate-200/50 bg-white"
+                  className="p-6 rounded-2xl shadow-sm border border-slate-200/50 bg-white dark:border-slate-800 dark:bg-slate-900"
                   role="img"
                   aria-label={`Generated QR Code containing: ${qrString}`}
                 >
@@ -982,24 +980,24 @@ export default function QrCodeGenerator({ tool }: ToolRendererProps) {
                   />
                 </div>
 
-                <div className="mt-4 p-3 bg-slate-100 rounded-xl border border-slate-200 text-xs w-full max-w-xs text-left" aria-live="polite">
-                  <span className="font-bold text-slate-700 block mb-1">Encoded Content Text:</span>
-                  <p className="font-mono text-slate-800 break-all select-all">{qrString}</p>
+                <div className="mt-4 p-3 bg-slate-100 rounded-xl border border-slate-200 text-xs w-full max-w-xs text-left dark:bg-slate-800 dark:border-slate-800" aria-live="polite">
+                  <span className="font-bold text-slate-700 block mb-1 dark:text-slate-300">It contains:</span>
+                  <p className="font-mono text-slate-800 break-all select-all dark:text-slate-200">{qrString}</p>
                 </div>
               </>
             ) : (
               <div className="py-12 px-4 text-center flex flex-col items-center justify-center max-w-xs">
-                <div className="h-14 w-14 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600 mb-3">
+                <div className="h-14 w-14 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600 mb-3 dark:bg-indigo-950/40 dark:border-indigo-900 dark:text-indigo-400">
                   <QrCode className="h-7 w-7" />
                 </div>
-                <p className="text-sm font-bold text-slate-800">No QR Code Generated Yet</p>
-                <p className="text-xs text-slate-500 mt-1">Enter your details or website on the left, or click Use Example for a quick test.</p>
+                <p className="text-sm font-bold text-slate-800 dark:text-slate-200">Your QR code will show here</p>
+                <p className="text-xs text-slate-500 mt-1 dark:text-slate-400">Type a website or your details to make it.</p>
                 <button
                   type="button"
                   onClick={applyExample}
                   className="mt-4 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition shadow-xs"
                 >
-                  💡 Use Example
+                  Show an example
                 </button>
               </div>
             )}
@@ -1020,8 +1018,8 @@ export default function QrCodeGenerator({ tool }: ToolRendererProps) {
                   type="button"
                   onClick={handleExportSvg}
                   disabled={!qrString}
-                  className={`flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white py-2 text-xs font-bold transition ${
-                    qrString ? 'text-slate-600 hover:bg-slate-50' : 'text-slate-300 cursor-not-allowed opacity-60'
+                  className={`flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white py-2 text-xs font-bold transition dark:border-slate-800 dark:bg-slate-900 ${
+                    qrString ? 'text-slate-600 hover:bg-slate-50 dark:text-slate-400 dark:hover:bg-slate-800' : 'text-slate-300 cursor-not-allowed opacity-60'
                   }`}
                 >
                   Save SVG
@@ -1030,8 +1028,8 @@ export default function QrCodeGenerator({ tool }: ToolRendererProps) {
                   type="button"
                   onClick={handleExportPdf}
                   disabled={!qrString}
-                  className={`flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white py-2 text-xs font-bold transition ${
-                    qrString ? 'text-slate-600 hover:bg-slate-50' : 'text-slate-300 cursor-not-allowed opacity-60'
+                  className={`flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white py-2 text-xs font-bold transition dark:border-slate-800 dark:bg-slate-900 ${
+                    qrString ? 'text-slate-600 hover:bg-slate-50 dark:text-slate-400 dark:hover:bg-slate-800' : 'text-slate-300 cursor-not-allowed opacity-60'
                   }`}
                 >
                   Save PDF

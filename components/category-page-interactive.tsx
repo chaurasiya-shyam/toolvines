@@ -159,10 +159,10 @@ export function CategoryQuickRoutesSection({
         {(
           [
             ['all', 'All Routes'],
-            ['webp', '⚡ WebP / AVIF'],
-            ['png', '🖼️ PNG'],
-            ['jpg', '📸 JPG / JPEG'],
-            ['doc', '📄 TIFF / BMP'],
+            ['webp', 'WebP / AVIF'],
+            ['png', 'PNG'],
+            ['jpg', 'JPG / JPEG'],
+            ['doc', 'TIFF / BMP'],
           ] as const
         ).map(([tabId, tabLabel]) => (
           <button

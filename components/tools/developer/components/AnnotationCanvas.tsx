@@ -1,10 +1,8 @@
-import React, { useRef, useMemo, useEffect } from 'react';
+import React, { useMemo, useEffect } from 'react';
 import {
   Stage, Layer, Rect, Circle, Line, Arrow as KonvaArrow, Image as KonvaImage, Transformer, Group, RegularPolygon, Text
 } from 'react-konva';
-import {
-  ZoomIn, ZoomOut, RotateCcw, ChevronLeft, ChevronRight, Undo2, Redo2, Settings, Copy, Clipboard, ArrowUpToLine, ArrowDownToLine, Trash2, Eye, Lock
-} from 'lucide-react';
+import { ZoomIn, ZoomOut, RotateCcw, Copy, Clipboard, ArrowUpToLine, ArrowDownToLine, Trash2, Eye, Lock } from 'lucide-react';
 import { Category, Shape, hexToRgba } from '../utils/annotationTypes';
 
 interface CanvasProps {
@@ -460,28 +458,28 @@ export function AnnotationCanvas({
   return (
     <div className="flex-1 flex items-center justify-center overflow-auto p-4 select-none relative">
       {/* Floating Canvas Zoom Controls */}
-      <div className="absolute right-4 bottom-4 flex flex-col items-center bg-white/95 backdrop-blur-md border border-slate-200/80 shadow-lg rounded-2xl p-1.5 gap-1.5 z-30 select-none hover:shadow-xl transition-all">
+      <div className="absolute right-4 bottom-4 flex flex-col items-center bg-white/95 backdrop-blur-md border border-slate-200/80 shadow-lg rounded-2xl p-1.5 gap-1.5 z-30 select-none hover:shadow-xl transition-all dark:bg-slate-900 dark:border-slate-800">
         <button
           onClick={() => handleZoomIncrement(1.15)}
-          className="p-2 hover:bg-slate-100 active:bg-slate-200 rounded-xl text-slate-700 transition cursor-pointer flex items-center justify-center border border-transparent hover:border-slate-200/30"
+          className="p-2 hover:bg-slate-100 active:bg-slate-200 rounded-xl text-slate-700 transition cursor-pointer flex items-center justify-center border border-transparent hover:border-slate-200/30 dark:hover:bg-slate-800 dark:text-slate-300"
           title="Zoom In"
         >
           <ZoomIn className="h-4.5 w-4.5" />
         </button>
-        <span className="text-[10px] font-mono font-bold text-slate-800 bg-slate-50 border border-slate-200 px-1.5 py-0.5 min-w-11 text-center select-none shadow-inner">
+        <span className="text-[10px] font-mono font-bold text-slate-800 bg-slate-50 border border-slate-200 px-1.5 py-0.5 min-w-11 text-center select-none shadow-inner dark:text-slate-200 dark:bg-slate-950/40 dark:border-slate-800">
           {Math.round(zoom * 100)}%
         </span>
         <button
           onClick={() => handleZoomIncrement(0.85)}
-          className="p-2 hover:bg-slate-100 active:bg-slate-200 rounded-xl text-slate-700 transition cursor-pointer flex items-center justify-center border border-transparent hover:border-slate-200/30"
+          className="p-2 hover:bg-slate-100 active:bg-slate-200 rounded-xl text-slate-700 transition cursor-pointer flex items-center justify-center border border-transparent hover:border-slate-200/30 dark:hover:bg-slate-800 dark:text-slate-300"
           title="Zoom Out"
         >
           <ZoomOut className="h-4.5 w-4.5" />
         </button>
-        <div className="w-full border-t border-slate-200/80 my-0.5" />
+        <div className="w-full border-t border-slate-200/80 my-0.5 dark:border-slate-800" />
         <button
           onClick={handleResetZoom}
-          className="p-2 hover:bg-slate-100 active:bg-slate-200 rounded-xl text-slate-500 hover:text-indigo-650 transition cursor-pointer flex items-center justify-center border border-transparent hover:border-slate-200/30"
+          className="p-2 hover:bg-slate-100 active:bg-slate-200 rounded-xl text-slate-500 hover:text-indigo-650 transition cursor-pointer flex items-center justify-center border border-transparent hover:border-slate-200/30 dark:hover:bg-slate-800 dark:text-slate-400 dark:hover:text-indigo-400"
           title="Reset Zoom"
         >
           <RotateCcw className="h-4.5 w-4.5" />
@@ -942,7 +940,7 @@ export function AnnotationCanvas({
               >
                 <div className="font-bold text-white truncate">{hc?.name || 'Unknown'}</div>
                 <div className="text-slate-400 font-medium capitalize">{hs.type} &bull; {Math.round((hs.confidence ?? 1) * 100)}% conf</div>
-                {hs.tags && hs.tags.length > 0 && <div className="text-slate-500 mt-0.5 truncate">{hs.tags.join(', ')}</div>}
+                {hs.tags && hs.tags.length > 0 && <div className="text-slate-500 mt-0.5 truncate dark:text-slate-400">{hs.tags.join(', ')}</div>}
               </div>
             );
           })()}
@@ -952,35 +950,35 @@ export function AnnotationCanvas({
             const cs = shapes.find(s => s.id === contextMenu.shapeId);
             return (
               <div
-                className="absolute z-50 bg-white border border-slate-200 rounded-2xl shadow-2xl py-1.5 w-52 text-xs"
+                className="absolute z-50 bg-white border border-slate-200 rounded-2xl shadow-2xl py-1.5 w-52 text-xs dark:bg-slate-900 dark:border-slate-800"
                 style={{ left: contextMenu.x, top: contextMenu.y }}
               >
                 {[
                   { label: 'Duplicate', icon: Copy, action: () => { selectShape(contextMenu.shapeId); duplicateSelected(); setContextMenu(null); } },
                   { label: 'Copy', icon: Clipboard, action: () => { selectShape(contextMenu.shapeId); copySelected(); setContextMenu(null); } },
                 ].map(item => (
-                  <button key={item.label} onClick={item.action} className="w-full flex items-center gap-2.5 px-3 py-1.5 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 cursor-pointer transition rounded-lg mx-1" style={{width: 'calc(100% - 8px)'}}>
+                  <button key={item.label} onClick={item.action} className="w-full flex items-center gap-2.5 px-3 py-1.5 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 cursor-pointer transition rounded-lg mx-1 dark:hover:bg-indigo-950/40 dark:text-slate-300 dark:hover:text-indigo-300" style={{width: 'calc(100% - 8px)'}}>
                     <item.icon className="h-3.5 w-3.5" />{item.label}
                   </button>
                 ))}
-                <div className="border-t border-slate-100 my-1" />
-                <button onClick={() => { bringToFront(contextMenu.shapeId); setContextMenu(null); }} className="w-full flex items-center gap-2.5 px-3 py-1.5 hover:bg-slate-50 text-slate-650 cursor-pointer transition rounded-lg mx-1" style={{width: 'calc(100% - 8px)'}}>
+                <div className="border-t border-slate-100 my-1 dark:border-slate-800" />
+                <button onClick={() => { bringToFront(contextMenu.shapeId); setContextMenu(null); }} className="w-full flex items-center gap-2.5 px-3 py-1.5 hover:bg-slate-50 text-slate-650 cursor-pointer transition rounded-lg mx-1 dark:hover:bg-slate-800 dark:text-slate-400" style={{width: 'calc(100% - 8px)'}}>
                   <ArrowUpToLine className="h-3.5 w-3.5" />Bring to Front
                 </button>
-                <button onClick={() => { sendToBack(contextMenu.shapeId); setContextMenu(null); }} className="w-full flex items-center gap-2.5 px-3 py-1.5 hover:bg-slate-50 text-slate-650 cursor-pointer transition rounded-lg mx-1" style={{width: 'calc(100% - 8px)'}}>
+                <button onClick={() => { sendToBack(contextMenu.shapeId); setContextMenu(null); }} className="w-full flex items-center gap-2.5 px-3 py-1.5 hover:bg-slate-50 text-slate-650 cursor-pointer transition rounded-lg mx-1 dark:hover:bg-slate-800 dark:text-slate-400" style={{width: 'calc(100% - 8px)'}}>
                   <ArrowDownToLine className="h-3.5 w-3.5" />Send to Back
                 </button>
                 {cs && (
                   <>
-                    <div className="border-t border-slate-100 my-1" />
-                    <button onClick={() => { setShapes(prev => prev.map(s => s.id === contextMenu.shapeId ? {...s, visible: !s.visible} : s)); setContextMenu(null); }} className="w-full flex items-center gap-2.5 px-3 py-1.5 hover:bg-slate-50 text-slate-600 cursor-pointer transition rounded-lg mx-1" style={{width: 'calc(100% - 8px)'}}>
+                    <div className="border-t border-slate-100 my-1 dark:border-slate-800" />
+                    <button onClick={() => { setShapes(prev => prev.map(s => s.id === contextMenu.shapeId ? {...s, visible: !s.visible} : s)); setContextMenu(null); }} className="w-full flex items-center gap-2.5 px-3 py-1.5 hover:bg-slate-50 text-slate-600 cursor-pointer transition rounded-lg mx-1 dark:hover:bg-slate-800 dark:text-slate-400" style={{width: 'calc(100% - 8px)'}}>
                       <Eye className="h-3.5 w-3.5" />{cs.visible === false ? 'Show' : 'Hide'}
                     </button>
-                    <button onClick={() => { setShapes(prev => prev.map(s => s.id === contextMenu.shapeId ? {...s, locked: !s.locked} : s)); setContextMenu(null); }} className="w-full flex items-center gap-2.5 px-3 py-1.5 hover:bg-slate-50 text-slate-600 cursor-pointer transition rounded-lg mx-1" style={{width: 'calc(100% - 8px)'}}>
+                    <button onClick={() => { setShapes(prev => prev.map(s => s.id === contextMenu.shapeId ? {...s, locked: !s.locked} : s)); setContextMenu(null); }} className="w-full flex items-center gap-2.5 px-3 py-1.5 hover:bg-slate-50 text-slate-600 cursor-pointer transition rounded-lg mx-1 dark:hover:bg-slate-800 dark:text-slate-400" style={{width: 'calc(100% - 8px)'}}>
                       <Lock className="h-3.5 w-3.5" />{cs.locked ? 'Unlock' : 'Lock'}
                     </button>
-                    <div className="border-t border-slate-100 my-1" />
-                    <button onClick={() => { selectShape(contextMenu.shapeId); deleteActiveShape(); setContextMenu(null); }} className="w-full flex items-center gap-2.5 px-3 py-1.5 hover:bg-rose-50 text-rose-600 cursor-pointer transition rounded-lg mx-1" style={{width: 'calc(100% - 8px)'}}>
+                    <div className="border-t border-slate-100 my-1 dark:border-slate-800" />
+                    <button onClick={() => { selectShape(contextMenu.shapeId); deleteActiveShape(); setContextMenu(null); }} className="w-full flex items-center gap-2.5 px-3 py-1.5 hover:bg-rose-50 text-rose-600 cursor-pointer transition rounded-lg mx-1 dark:hover:bg-rose-950/60 dark:text-rose-400" style={{width: 'calc(100% - 8px)'}}>
                       <Trash2 className="h-3.5 w-3.5" />Delete
                     </button>
                   </>
@@ -990,9 +988,9 @@ export function AnnotationCanvas({
           })()}
         </div>
       ) : (
-        <div className="flex flex-col items-center justify-center p-12 bg-white border border-slate-200 rounded-2xl shadow-sm space-y-3">
+        <div className="flex flex-col items-center justify-center p-12 bg-white border border-slate-200 rounded-2xl shadow-sm space-y-3 dark:bg-slate-900 dark:border-slate-800">
           <div className="h-8 w-8 border-4 border-indigo-650 border-t-transparent rounded-full animate-spin" />
-          <span className="text-xs text-slate-500 font-bold">Rendering canvas viewport...</span>
+          <span className="text-xs text-slate-500 font-bold dark:text-slate-400">Rendering canvas viewport...</span>
         </div>
       )}
     </div>

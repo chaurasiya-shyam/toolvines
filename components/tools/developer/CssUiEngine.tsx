@@ -1,93 +1,20 @@
 'use client';
 
-import { useCallback, useId, useMemo, useState } from 'react';
+import { useId, useMemo, useState, useCallback } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
 import { triggerDownload } from '@/lib/tool-utils';
-import {
-  adjustHex,
-  buildBoxShadowCss,
-  buildButtonTailwind,
-  buildGradientCode,
-  buildNeumorphismSpec,
-  generateBlobSvgPath,
-  generateWaveLayerPath,
-  hexToRgb,
-  normalizeHexColor,
-  type ButtonVariant,
-  type GradientStop,
-  type NeuLightCorner,
-  type NeuSurfaceStyle,
-  type ShadowLayer,
-} from '@/lib/developer/css-ui-generators';
+import { buildBoxShadowCss, buildGradientCode, generateBlobSvgPath, generateWaveLayerPath, hexToRgb, normalizeHexColor, type GradientStop, type ShadowLayer } from '@/lib/developer/css-ui-generators';
 import { Download, Plus, RefreshCw, RotateCcw, Trash2, ArrowLeftRight } from 'lucide-react';
 
 type CssTab =
   | 'css-box-shadow-generator'
   | 'css-gradient-generator'
   | 'glassmorphism-generator'
-  | 'neumorphism-generator'
   | 'flexbox-playground'
   | 'css-grid-generator'
   | 'svg-blob-generator'
-  | 'svg-wave-generator'
-  | 'css-animation-generator'
-  | 'css-button-generator';
-
-type AnimType =
-  | 'fade'
-  | 'slide-up'
-  | 'slide-down'
-  | 'slide-left'
-  | 'bounce'
-  | 'rotate'
-  | 'pulse'
-  | 'shake'
-  | 'zoom-in'
-  | 'flip-x';
-
-const ANIM_KEYFRAMES: Record<AnimType, { name: string; frames: string }> = {
-  fade: {
-    name: 'fadeIn',
-    frames: `from { opacity: 0; }\n  to { opacity: 1; }`,
-  },
-  'slide-up': {
-    name: 'slideUp',
-    frames: `from { transform: translateY(40px); opacity: 0; }\n  to { transform: translateY(0); opacity: 1; }`,
-  },
-  'slide-down': {
-    name: 'slideDown',
-    frames: `from { transform: translateY(-40px); opacity: 0; }\n  to { transform: translateY(0); opacity: 1; }`,
-  },
-  'slide-left': {
-    name: 'slideLeft',
-    frames: `from { transform: translateX(50px); opacity: 0; }\n  to { transform: translateX(0); opacity: 1; }`,
-  },
-  bounce: {
-    name: 'bounce',
-    frames: `0%, 100% { transform: translateY(0); animation-timing-function: cubic-bezier(0.8,0,1,1); }\n  50% { transform: translateY(-24px); animation-timing-function: cubic-bezier(0,0,0.2,1); }`,
-  },
-  rotate: {
-    name: 'spin',
-    frames: `from { transform: rotate(0deg); }\n  to { transform: rotate(360deg); }`,
-  },
-  pulse: {
-    name: 'pulse',
-    frames: `0%, 100% { transform: scale(1); opacity: 1; }\n  50% { transform: scale(1.12); opacity: 0.85; }`,
-  },
-  shake: {
-    name: 'shake',
-    frames: `0%, 100% { transform: translateX(0); }\n  15%, 45%, 75% { transform: translateX(-8px); }\n  30%, 60%, 90% { transform: translateX(8px); }`,
-  },
-  'zoom-in': {
-    name: 'zoomIn',
-    frames: `from { transform: scale(0.5); opacity: 0; }\n  to { transform: scale(1); opacity: 1; }`,
-  },
-  'flip-x': {
-    name: 'flipX',
-    frames: `from { transform: perspective(400px) rotateX(90deg); opacity: 0; }\n  to { transform: perspective(400px) rotateX(0deg); opacity: 1; }`,
-  },
-};
+  | 'svg-wave-generator';
 
 function ColorInput({
   label,
@@ -189,14 +116,6 @@ export default function CssUiEngine({ tool }: ToolRendererProps) {
   const [glassColor, setGlassColor] = useState('#ffffff');
   const [glassBackdrop, setGlassBackdrop] = useState<'aurora' | 'sunset' | 'dark' | 'light'>('aurora');
 
-  // ── Neumorphism ────────────────────────────────────────────────────────────
-  const [neuColor, setNeuColor] = useState('#e0e5ec');
-  const [neuSize, setNeuSize] = useState(14);
-  const [neuBlur, setNeuBlur] = useState(28);
-  const [neuRadius, setNeuRadius] = useState(20);
-  const [neuStyle, setNeuStyle] = useState<NeuSurfaceStyle>('flat');
-  const [neuLightCorner, setNeuLightCorner] = useState<NeuLightCorner>('top-left');
-
   // ── Flexbox ────────────────────────────────────────────────────────────────
   const [flexDir, setFlexDir] = useState('row');
   const [flexJustify, setFlexJustify] = useState('center');
@@ -238,28 +157,6 @@ export default function CssUiEngine({ tool }: ToolRendererProps) {
   const [waveColor, setWaveColor] = useState('#4f46e5');
   const [waveOpacity, setWaveOpacity] = useState(0.85);
 
-  // ── Animation ──────────────────────────────────────────────────────────────
-  const [animType, setAnimType] = useState<AnimType>('fade');
-  const [animDuration, setAnimDuration] = useState(0.8);
-  const [animTiming, setAnimTiming] = useState('cubic-bezier(0.34,1.56,0.64,1)');
-  const [animIteration, setAnimIteration] = useState('1');
-  const [animDelay, setAnimDelay] = useState(0);
-  const [animFillMode, setAnimFillMode] = useState<'none' | 'forwards' | 'backwards' | 'both'>('forwards');
-  const [animDirection, setAnimDirection] = useState<'normal' | 'reverse' | 'alternate' | 'alternate-reverse'>('normal');
-  const [animPreviewKey, setAnimPreviewKey] = useState(0);
-
-  // ── Button ─────────────────────────────────────────────────────────────────
-  const [btnPaddingX, setBtnPaddingX] = useState(24);
-  const [btnPaddingY, setBtnPaddingY] = useState(12);
-  const [btnBorderRadius, setBtnBorderRadius] = useState(10);
-  const [btnColor, setBtnColor] = useState('#4f46e5');
-  const [btnTextColor, setBtnTextColor] = useState('#ffffff');
-  const [btnText, setBtnText] = useState('Get Started');
-  const [btnFontSize, setBtnFontSize] = useState(14);
-  const [btnVariant, setBtnVariant] = useState<ButtonVariant>('solid');
-  const [btnSimulateHover, setBtnSimulateHover] = useState(false);
-  const [btnElevation, setBtnElevation] = useState(true);
-
   const [outputTab, setOutputTab] = useState<'css' | 'tailwind' | 'html'>('css');
 
   const resetTab = useCallback(() => {
@@ -283,14 +180,6 @@ export default function CssUiEngine({ tool }: ToolRendererProps) {
         setGlassBorderOpacity(0.3);
         setGlassColor('#ffffff');
         setGlassBackdrop('aurora');
-        break;
-      case 'neumorphism-generator':
-        setNeuColor('#e0e5ec');
-        setNeuSize(14);
-        setNeuBlur(28);
-        setNeuRadius(20);
-        setNeuStyle('flat');
-        setNeuLightCorner('top-left');
         break;
       case 'flexbox-playground':
         setFlexDir('row');
@@ -332,27 +221,6 @@ export default function CssUiEngine({ tool }: ToolRendererProps) {
         setWaveColor('#4f46e5');
         setWaveOpacity(0.85);
         break;
-      case 'css-animation-generator':
-        setAnimType('fade');
-        setAnimDuration(0.8);
-        setAnimTiming('cubic-bezier(0.34,1.56,0.64,1)');
-        setAnimIteration('1');
-        setAnimDelay(0);
-        setAnimFillMode('forwards');
-        setAnimDirection('normal');
-        break;
-      case 'css-button-generator':
-        setBtnPaddingX(24);
-        setBtnPaddingY(12);
-        setBtnBorderRadius(10);
-        setBtnColor('#4f46e5');
-        setBtnTextColor('#ffffff');
-        setBtnText('Get Started');
-        setBtnFontSize(14);
-        setBtnVariant('solid');
-        setBtnSimulateHover(false);
-        setBtnElevation(true);
-        break;
     }
   }, [activeTab]);
 
@@ -362,19 +230,6 @@ export default function CssUiEngine({ tool }: ToolRendererProps) {
     () => buildGradientCode({ type: gradType, angle: gradAngle, stops: gradStops }),
     [gradType, gradAngle, gradStops]
   );
-  const neuResult = useMemo(
-    () =>
-      buildNeumorphismSpec({
-        baseColor: neuColor,
-        size: neuSize,
-        blur: neuBlur,
-        radius: neuRadius,
-        style: neuStyle,
-        lightCorner: neuLightCorner,
-      }),
-    [neuColor, neuSize, neuBlur, neuRadius, neuStyle, neuLightCorner]
-  );
-
   const glassRgb = hexToRgb(glassColor, '#ffffff');
   const currentBlobSeed = blobSeedHistory[blobSeedHistory.length - 1] ?? 42;
   const blobPath = useMemo(
@@ -419,60 +274,6 @@ export default function CssUiEngine({ tool }: ToolRendererProps) {
     return `<svg viewBox="0 0 1440 320" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">\n${paths}\n</svg>`;
   }, [waveColor, wavePaths]);
 
-  const btnStyle = useMemo<React.CSSProperties>(() => {
-    const safeBtn = normalizeHexColor(btnColor, '#4f46e5');
-    const safeText = normalizeHexColor(btnTextColor, '#ffffff');
-    const base: React.CSSProperties = {
-      padding: `${btnPaddingY}px ${btnPaddingX}px`,
-      borderRadius: `${btnBorderRadius}px`,
-      fontSize: `${btnFontSize}px`,
-      fontWeight: 700,
-      cursor: 'pointer',
-      transition: 'all 0.2s ease',
-      transform: btnSimulateHover ? 'translateY(-2px)' : 'none',
-      filter: btnSimulateHover && (btnVariant === 'solid' || btnVariant === 'gradient') ? 'brightness(1.1)' : 'none',
-      boxShadow:
-        btnElevation && btnVariant !== 'ghost'
-          ? `0 ${btnSimulateHover ? 12 : 6}px ${btnSimulateHover ? 24 : 16}px -4px ${safeBtn}55`
-          : 'none',
-    };
-    if (btnVariant === 'outline') {
-      return {
-        ...base,
-        backgroundColor: btnSimulateHover ? `${safeBtn}1a` : 'transparent',
-        color: safeBtn,
-        border: `2px solid ${safeBtn}`,
-      };
-    }
-    if (btnVariant === 'ghost') {
-      return {
-        ...base,
-        backgroundColor: btnSimulateHover ? `${safeBtn}30` : `${safeBtn}18`,
-        color: safeBtn,
-        border: 'none',
-      };
-    }
-    if (btnVariant === 'gradient') {
-      return {
-        ...base,
-        background: `linear-gradient(135deg, ${safeBtn}, ${adjustHex(safeBtn, -45)})`,
-        color: safeText,
-        border: 'none',
-      };
-    }
-    return {
-      ...base,
-      backgroundColor: safeBtn,
-      color: safeText,
-      border: 'none',
-    };
-  }, [btnPaddingX, btnPaddingY, btnBorderRadius, btnColor, btnTextColor, btnFontSize, btnVariant, btnSimulateHover, btnElevation]);
-
-  const animInfo = ANIM_KEYFRAMES[animType] || ANIM_KEYFRAMES.fade;
-  const animCss = `@keyframes ${animInfo.name} {\n  ${animInfo.frames}\n}\n\n.animated-element {\n  animation: ${animInfo.name} ${animDuration}s ${animTiming} ${animDelay}s ${animIteration} ${animDirection} ${animFillMode};\n}`;
-  const animInlineStyle = `tvAnim ${animDuration}s ${animTiming} ${animDelay}s ${animIteration} ${animDirection} ${animFillMode}`;
-  const animKeyframesInline = `@keyframes tvAnim { ${animInfo.frames.replace(/\n  /g, ' ')} }`;
-
   const cssCode = useMemo(() => {
     switch (activeTab) {
       case 'css-box-shadow-generator':
@@ -481,8 +282,6 @@ export default function CssUiEngine({ tool }: ToolRendererProps) {
         return `background: ${gradientResult.cssValue};`;
       case 'glassmorphism-generator':
         return `background: rgba(${glassRgb[0]}, ${glassRgb[1]}, ${glassRgb[2]}, ${glassOpacity});\nbackdrop-filter: blur(${glassBlur}px) saturate(${glassSaturation}%);\n-webkit-backdrop-filter: blur(${glassBlur}px) saturate(${glassSaturation}%);\nborder-radius: ${glassRadius}px;\nborder: 1px solid rgba(255, 255, 255, ${glassBorderOpacity});\nbox-shadow: 0 8px 32px rgba(15, 23, 42, 0.22);`;
-      case 'neumorphism-generator':
-        return `background: ${neuResult.backgroundCss};\nborder-radius: ${neuRadius}px;\nbox-shadow: ${neuResult.shadowCss};`;
       case 'flexbox-playground':
         return `.flex-container {\n  display: flex;\n  flex-direction: ${flexDir};\n  justify-content: ${flexJustify};\n  align-items: ${flexAlign};\n  align-content: ${flexAlignContent};\n  flex-wrap: ${flexWrap};\n  gap: ${flexGap}px;\n}`;
       case 'css-grid-generator':
@@ -491,23 +290,6 @@ export default function CssUiEngine({ tool }: ToolRendererProps) {
         return blobSvgMarkup;
       case 'svg-wave-generator':
         return waveSvgMarkup;
-      case 'css-animation-generator':
-        return animCss;
-      case 'css-button-generator': {
-        const safeBtn = normalizeHexColor(btnColor, '#4f46e5');
-        const safeText = normalizeHexColor(btnTextColor, '#ffffff');
-        const shadowCss = btnElevation && btnVariant !== 'ghost' ? `\n  box-shadow: 0 6px 16px -4px ${safeBtn}55;` : '';
-        if (btnVariant === 'outline') {
-          return `.btn {\n  padding: ${btnPaddingY}px ${btnPaddingX}px;\n  border-radius: ${btnBorderRadius}px;\n  background: transparent;\n  color: ${safeBtn};\n  font-size: ${btnFontSize}px;\n  font-weight: 700;\n  border: 2px solid ${safeBtn};\n  cursor: pointer;\n  transition: all 0.2s ease;${shadowCss}\n}\n.btn:hover { background: ${safeBtn}1a; transform: translateY(-2px); }`;
-        }
-        if (btnVariant === 'ghost') {
-          return `.btn {\n  padding: ${btnPaddingY}px ${btnPaddingX}px;\n  border-radius: ${btnBorderRadius}px;\n  background: ${safeBtn}18;\n  color: ${safeBtn};\n  font-size: ${btnFontSize}px;\n  font-weight: 700;\n  border: none;\n  cursor: pointer;\n  transition: all 0.2s ease;\n}\n.btn:hover { background: ${safeBtn}30; transform: translateY(-2px); }`;
-        }
-        if (btnVariant === 'gradient') {
-          return `.btn {\n  padding: ${btnPaddingY}px ${btnPaddingX}px;\n  border-radius: ${btnBorderRadius}px;\n  background: linear-gradient(135deg, ${safeBtn}, ${adjustHex(safeBtn, -45)});\n  color: ${safeText};\n  font-size: ${btnFontSize}px;\n  font-weight: 700;\n  border: none;\n  cursor: pointer;\n  transition: all 0.2s ease;${shadowCss}\n}\n.btn:hover { filter: brightness(1.1); transform: translateY(-2px); }`;
-        }
-        return `.btn {\n  padding: ${btnPaddingY}px ${btnPaddingX}px;\n  border-radius: ${btnBorderRadius}px;\n  background-color: ${safeBtn};\n  color: ${safeText};\n  font-size: ${btnFontSize}px;\n  font-weight: 700;\n  border: none;\n  cursor: pointer;\n  transition: all 0.2s ease;${shadowCss}\n}\n.btn:hover { filter: brightness(1.1); transform: translateY(-2px); }`;
-      }
       default:
         return '';
     }
@@ -522,8 +304,6 @@ export default function CssUiEngine({ tool }: ToolRendererProps) {
     glassSaturation,
     glassRadius,
     glassBorderOpacity,
-    neuResult,
-    neuRadius,
     flexDir,
     flexJustify,
     flexAlign,
@@ -538,15 +318,6 @@ export default function CssUiEngine({ tool }: ToolRendererProps) {
     gridHeroSpan,
     blobSvgMarkup,
     waveSvgMarkup,
-    animCss,
-    btnColor,
-    btnTextColor,
-    btnElevation,
-    btnVariant,
-    btnPaddingX,
-    btnPaddingY,
-    btnBorderRadius,
-    btnFontSize,
   ]);
 
   const tailwindCode = useMemo(() => {
@@ -557,8 +328,6 @@ export default function CssUiEngine({ tool }: ToolRendererProps) {
         return gradientResult.tailwindClass;
       case 'glassmorphism-generator':
         return `bg-[rgba(${glassRgb[0]},${glassRgb[1]},${glassRgb[2]},${glassOpacity})] backdrop-blur-[${glassBlur}px] backdrop-saturate-[${glassSaturation}%] rounded-[${glassRadius}px] border border-white/[${glassBorderOpacity}] shadow-[0_8px_32px_rgba(15,23,42,0.22)]`;
-      case 'neumorphism-generator':
-        return neuResult.tailwindClass;
       case 'flexbox-playground': {
         const jMap: Record<string, string> = {
           'flex-start': 'justify-start',
@@ -587,18 +356,6 @@ export default function CssUiEngine({ tool }: ToolRendererProps) {
         return gridAutoFit
           ? `grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-y-[${gridRowGap}px] gap-x-[${gridColGap}px]`
           : `grid grid-cols-${gridCols} grid-rows-${gridRows} gap-y-[${gridRowGap}px] gap-x-[${gridColGap}px]`;
-      case 'css-animation-generator':
-        return `// tailwind.config.ts theme.extend\nkeyframes: {\n  '${animInfo.name}': {\n    ${animInfo.frames.split('\n').join('\n    ')}\n  }\n},\nanimation: {\n  '${animInfo.name}': '${animInfo.name} ${animDuration}s ${animTiming} ${animDelay}s ${animIteration} ${animDirection} ${animFillMode}'\n}`;
-      case 'css-button-generator':
-        return buildButtonTailwind({
-          variant: btnVariant,
-          paddingX: btnPaddingX,
-          paddingY: btnPaddingY,
-          borderRadius: btnBorderRadius,
-          color: btnColor,
-          textColor: btnTextColor,
-          fontSize: btnFontSize,
-        });
       default:
         return '';
     }
@@ -613,7 +370,6 @@ export default function CssUiEngine({ tool }: ToolRendererProps) {
     glassSaturation,
     glassRadius,
     glassBorderOpacity,
-    neuResult,
     flexDir,
     flexJustify,
     flexAlign,
@@ -624,26 +380,9 @@ export default function CssUiEngine({ tool }: ToolRendererProps) {
     gridRows,
     gridRowGap,
     gridColGap,
-    animInfo,
-    animDuration,
-    animTiming,
-    animDelay,
-    animIteration,
-    animDirection,
-    animFillMode,
-    btnVariant,
-    btnPaddingX,
-    btnPaddingY,
-    btnBorderRadius,
-    btnColor,
-    btnTextColor,
-    btnFontSize,
   ]);
 
   const htmlCode = useMemo(() => {
-    if (activeTab === 'css-button-generator') {
-      return `<button type="button" class="btn">${btnText || 'Button'}</button>`;
-    }
     if (activeTab === 'css-grid-generator') {
       const cells = Array.from(
         { length: gridCols * gridRows },
@@ -658,10 +397,10 @@ export default function CssUiEngine({ tool }: ToolRendererProps) {
       return `<div class="flex-container">\n${boxes}\n</div>`;
     }
     return '';
-  }, [activeTab, btnText, gridCols, gridRows, flexItems]);
+  }, [activeTab, gridCols, gridRows, flexItems]);
 
   const isSvgTab = activeTab === 'svg-blob-generator' || activeTab === 'svg-wave-generator';
-  const supportsHtmlTab = ['css-button-generator', 'css-grid-generator', 'flexbox-playground'].includes(activeTab);
+  const supportsHtmlTab = ['css-grid-generator', 'flexbox-playground'].includes(activeTab);
 
   const displayCode =
     outputTab === 'tailwind' && tailwindCode
@@ -677,13 +416,13 @@ export default function CssUiEngine({ tool }: ToolRendererProps) {
         <div className="lg:col-span-6 space-y-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
           <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
             <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100 uppercase tracking-wider">
-              Design Variables
+              Settings
             </h3>
             <button
               type="button"
               onClick={resetTab}
               title="Reset to defaults"
-              className="flex items-center gap-1 text-xs font-bold text-slate-500 hover:text-indigo-600 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1 transition cursor-pointer"
+              className="flex items-center gap-1 text-xs font-bold text-slate-500 hover:text-indigo-600 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1 transition cursor-pointer dark:text-slate-400 dark:hover:text-indigo-400"
             >
               <RotateCcw className="h-3 w-3" /> Reset
             </button>
@@ -738,7 +477,7 @@ export default function CssUiEngine({ tool }: ToolRendererProps) {
                           onClick={() =>
                             setShadowLayers((prev) => prev.filter((item) => item.id !== layer.id))
                           }
-                          className="text-rose-500 hover:text-rose-700 p-1 cursor-pointer"
+                          className="text-rose-500 hover:text-rose-700 p-1 cursor-pointer dark:hover:text-rose-300"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -751,7 +490,7 @@ export default function CssUiEngine({ tool }: ToolRendererProps) {
                       { key: 'spread' as const, label: 'Spread Radius', min: -30, max: 50 },
                     ].map((s) => (
                       <div key={s.key}>
-                        <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1">
+                        <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1 dark:text-slate-400">
                           <label htmlFor={`sh-${layer.id}-${s.key}`}>{s.label}</label>
                           <span>{layer[s.key]}px</span>
                         </div>
@@ -783,7 +522,7 @@ export default function CssUiEngine({ tool }: ToolRendererProps) {
                         }
                       />
                       <div>
-                        <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1">
+                        <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1 dark:text-slate-400">
                           <label htmlFor={`sh-op-${layer.id}`}>Opacity</label>
                           <span>{layer.opacity}</span>
                         </div>
@@ -839,7 +578,7 @@ export default function CssUiEngine({ tool }: ToolRendererProps) {
                         },
                       ])
                     }
-                    className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-indigo-300 py-2 text-xs font-bold text-indigo-600 hover:bg-indigo-50 cursor-pointer"
+                    className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-indigo-300 py-2 text-xs font-bold text-indigo-600 hover:bg-indigo-50 cursor-pointer dark:text-indigo-400 dark:hover:bg-indigo-950/40"
                   >
                     <Plus className="w-3.5 h-3.5" /> Add Shadow Layer
                   </button>
@@ -847,7 +586,7 @@ export default function CssUiEngine({ tool }: ToolRendererProps) {
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
                   <div>
-                    <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1">
+                    <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1 dark:text-slate-400">
                       <label htmlFor="sh-card-radius">Card Radius</label>
                       <span>{shadowBoxRadius}px</span>
                     </div>
@@ -921,7 +660,7 @@ export default function CssUiEngine({ tool }: ToolRendererProps) {
 
                 {gradType !== 'radial' && (
                   <div>
-                    <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1">
+                    <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1 dark:text-slate-400">
                       <label htmlFor="grad-angle">Angle</label>
                       <span>{gradAngle}°</span>
                     </div>
@@ -949,7 +688,7 @@ export default function CssUiEngine({ tool }: ToolRendererProps) {
                             type="button"
                             aria-label={`Remove stop ${idx + 1}`}
                             onClick={() => setGradStops((prev) => prev.filter((s) => s.id !== stop.id))}
-                            className="text-rose-500 hover:text-rose-700 cursor-pointer"
+                            className="text-rose-500 hover:text-rose-700 cursor-pointer dark:hover:text-rose-300"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -990,7 +729,7 @@ export default function CssUiEngine({ tool }: ToolRendererProps) {
                           { id: `gs-${Date.now()}`, color: '#38bdf8', position: 50 },
                         ])
                       }
-                      className="flex-1 inline-flex items-center justify-center gap-1 rounded-xl border border-indigo-200 py-2 text-xs font-bold text-indigo-600 hover:bg-indigo-50 cursor-pointer"
+                      className="flex-1 inline-flex items-center justify-center gap-1 rounded-xl border border-indigo-200 py-2 text-xs font-bold text-indigo-600 hover:bg-indigo-50 cursor-pointer dark:border-indigo-800 dark:text-indigo-400 dark:hover:bg-indigo-950/40"
                     >
                       <Plus className="w-3.5 h-3.5" /> Add Color Stop
                     </button>
@@ -1006,7 +745,7 @@ export default function CssUiEngine({ tool }: ToolRendererProps) {
                             }))
                         )
                       }
-                      className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50 cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50 cursor-pointer dark:border-slate-800 dark:text-slate-400 dark:hover:bg-slate-800"
                     >
                       <ArrowLeftRight className="w-3.5 h-3.5" /> Reverse
                     </button>
@@ -1026,7 +765,7 @@ export default function CssUiEngine({ tool }: ToolRendererProps) {
                         key={bg}
                         type="button"
                         onClick={() => setGlassBackdrop(bg)}
-                        className={`py-1.5 rounded-lg text-xs font-bold border capitalize cursor-pointer ${glassBackdrop === bg ? 'bg-indigo-600 border-indigo-600 text-white' : 'border-slate-200 text-slate-600'}`}
+                        className={`py-1.5 rounded-lg text-xs font-bold border capitalize cursor-pointer ${glassBackdrop === bg ? 'bg-indigo-600 border-indigo-600 text-white' : 'border-slate-200 text-slate-600 dark:border-slate-800 dark:text-slate-400'}`}
                       >
                         {bg}
                       </button>
@@ -1041,7 +780,7 @@ export default function CssUiEngine({ tool }: ToolRendererProps) {
                   { id: 'gl-bd', label: 'Border Opacity', value: glassBorderOpacity, set: setGlassBorderOpacity, min: 0, max: 1, step: 0.05, unit: '' },
                 ].map((s) => (
                   <div key={s.id}>
-                    <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1">
+                    <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1 dark:text-slate-400">
                       <label htmlFor={s.id}>{s.label}</label>
                       <span>{s.value}{s.unit}</span>
                     </div>
@@ -1061,64 +800,6 @@ export default function CssUiEngine({ tool }: ToolRendererProps) {
               </div>
             )}
 
-            {/* ── 4. Neumorphism ── */}
-            {activeTab === 'neumorphism-generator' && (
-              <div className="space-y-4">
-                <ColorInput label="Base Surface Color" value={neuColor} onChange={setNeuColor} id="neu-color" />
-                <div>
-                  <span className="tv-label block mb-1">Surface Geometry</span>
-                  <div className="flex gap-3">
-                    {(['flat', 'concave', 'convex'] as const).map((s) => (
-                      <label key={s} className="flex items-center gap-1.5 text-xs font-semibold cursor-pointer">
-                        <input type="radio" checked={neuStyle === s} onChange={() => setNeuStyle(s)} className="accent-indigo-600" />
-                        {s.charAt(0).toUpperCase() + s.slice(1)}
-                      </label>
-                    ))}
-                  </div>
-                </div>
-                <div>
-                  <label className="tv-label" htmlFor="neu-light-corner">Light Source Direction</label>
-                  <select
-                    id="neu-light-corner"
-                    value={neuLightCorner}
-                    onChange={(e) => setNeuLightCorner(e.target.value as NeuLightCorner)}
-                    className="tv-input"
-                  >
-                    <option value="top-left">Top Left (Standard 145°)</option>
-                    <option value="top-right">Top Right (225°)</option>
-                    <option value="bottom-left">Bottom Left (45°)</option>
-                    <option value="bottom-right">Bottom Right (315°)</option>
-                  </select>
-                </div>
-                {[
-                  { id: 'neu-sz', label: 'Extrusion Distance', value: neuSize, set: setNeuSize, min: 4, max: 40 },
-                  { id: 'neu-bl', label: 'Shadow Blur', value: neuBlur, set: setNeuBlur, min: 4, max: 80 },
-                  { id: 'neu-rd', label: 'Border Radius', value: neuRadius, set: setNeuRadius, min: 0, max: 64 },
-                ].map((s) => (
-                  <div key={s.id}>
-                    <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1">
-                      <label htmlFor={s.id}>{s.label}</label>
-                      <span>{s.value}px</span>
-                    </div>
-                    <input
-                      id={s.id}
-                      type="range"
-                      min={s.min}
-                      max={s.max}
-                      value={s.value}
-                      onChange={(e) => s.set(Number(e.target.value))}
-                      className="w-full accent-indigo-600 cursor-pointer"
-                    />
-                  </div>
-                ))}
-                <div className="flex items-center gap-3 text-[11px] text-slate-500 bg-slate-50 dark:bg-slate-800 rounded-lg p-2.5 border border-slate-100 dark:border-slate-700">
-                  <span className="w-3.5 h-3.5 rounded-full border border-slate-300" style={{ background: neuResult.lightHex }} />
-                  Light: {neuResult.lightHex}
-                  <span className="w-3.5 h-3.5 rounded-full border border-slate-300 ml-2" style={{ background: neuResult.darkHex }} />
-                  Dark: {neuResult.darkHex}
-                </div>
-              </div>
-            )}
 
             {/* ── 5. Flexbox Playground ── */}
             {activeTab === 'flexbox-playground' && (
@@ -1162,7 +843,7 @@ export default function CssUiEngine({ tool }: ToolRendererProps) {
                 ))}
 
                 <div>
-                  <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1">
+                  <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1 dark:text-slate-400">
                     <label htmlFor="fx-gap">Gap</label>
                     <span>{flexGap}px</span>
                   </div>
@@ -1180,7 +861,7 @@ export default function CssUiEngine({ tool }: ToolRendererProps) {
                             prev.length < 8 ? [...prev, { id: prev.length + 1, grow: 0, alignSelf: 'auto' }] : prev
                           )
                         }
-                        className="px-2 py-0.5 rounded bg-indigo-50 text-indigo-600 border border-indigo-200 cursor-pointer"
+                        className="px-2 py-0.5 rounded bg-indigo-50 text-indigo-600 border border-indigo-200 cursor-pointer dark:bg-indigo-950/40 dark:text-indigo-400 dark:border-indigo-800"
                       >
                         + Item
                       </button>
@@ -1189,7 +870,7 @@ export default function CssUiEngine({ tool }: ToolRendererProps) {
                         onClick={() =>
                           setFlexItems((prev) => (prev.length > 2 ? prev.slice(0, -1) : prev))
                         }
-                        className="px-2 py-0.5 rounded bg-slate-100 text-slate-600 cursor-pointer"
+                        className="px-2 py-0.5 rounded bg-slate-100 text-slate-600 cursor-pointer dark:bg-slate-800 dark:text-slate-400"
                       >
                         - Item
                       </button>
@@ -1197,7 +878,7 @@ export default function CssUiEngine({ tool }: ToolRendererProps) {
                   </div>
                   {flexItems[selectedFlexIdx] && (
                     <div className="flex flex-wrap items-center gap-2 text-xs pt-1">
-                      <span className="font-semibold text-slate-600">Selected Box #{selectedFlexIdx + 1}:</span>
+                      <span className="font-semibold text-slate-600 dark:text-slate-400">Selected Box #{selectedFlexIdx + 1}:</span>
                       <button
                         type="button"
                         onClick={() =>
@@ -1207,7 +888,7 @@ export default function CssUiEngine({ tool }: ToolRendererProps) {
                             )
                           )
                         }
-                        className={`px-2 py-0.5 rounded border font-bold cursor-pointer ${flexItems[selectedFlexIdx].grow > 0 ? 'bg-indigo-600 text-white border-indigo-600' : 'border-slate-300'}`}
+                        className={`px-2 py-0.5 rounded border font-bold cursor-pointer ${flexItems[selectedFlexIdx].grow > 0 ? 'bg-indigo-600 text-white border-indigo-600' : 'border-slate-300 dark:border-slate-700'}`}
                       >
                         flex-grow: {flexItems[selectedFlexIdx].grow}
                       </button>
@@ -1253,7 +934,7 @@ export default function CssUiEngine({ tool }: ToolRendererProps) {
                   { id: 'gr-span', label: 'Item 1 Column Span', value: gridHeroSpan, set: setGridHeroSpan, min: 1, max: gridCols, unit: '' },
                 ].map((s) => (
                   <div key={s.id}>
-                    <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1">
+                    <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1 dark:text-slate-400">
                       <label htmlFor={s.id}>{s.label}</label>
                       <span>{s.value}{s.unit}</span>
                     </div>
@@ -1267,14 +948,14 @@ export default function CssUiEngine({ tool }: ToolRendererProps) {
             {activeTab === 'svg-blob-generator' && (
               <div className="space-y-4">
                 <div>
-                  <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1">
+                  <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1 dark:text-slate-400">
                     <label htmlFor="blob-pts">Control Points</label>
                     <span>{blobPoints}</span>
                   </div>
                   <input id="blob-pts" type="range" min={4} max={14} value={blobPoints} onChange={(e) => setBlobPoints(Number(e.target.value))} className="w-full accent-indigo-600 cursor-pointer" />
                 </div>
                 <div>
-                  <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1">
+                  <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1 dark:text-slate-400">
                     <label htmlFor="blob-wob">Wobble Complexity</label>
                     <span>{Math.round(blobWobble * 100)}%</span>
                   </div>
@@ -1286,7 +967,7 @@ export default function CssUiEngine({ tool }: ToolRendererProps) {
                       key={m}
                       type="button"
                       onClick={() => setBlobFillMode(m)}
-                      className={`flex-1 py-1.5 rounded-xl border text-xs font-bold capitalize cursor-pointer ${blobFillMode === m ? 'bg-indigo-600 border-indigo-600 text-white' : 'border-slate-200 text-slate-600'}`}
+                      className={`flex-1 py-1.5 rounded-xl border text-xs font-bold capitalize cursor-pointer ${blobFillMode === m ? 'bg-indigo-600 border-indigo-600 text-white' : 'border-slate-200 text-slate-600 dark:border-slate-800 dark:text-slate-400'}`}
                     >
                       {m}
                     </button>
@@ -1310,7 +991,7 @@ export default function CssUiEngine({ tool }: ToolRendererProps) {
                     <button
                       type="button"
                       onClick={() => setBlobSeedHistory((h) => h.slice(0, -1))}
-                      className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 cursor-pointer"
+                      className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 cursor-pointer dark:border-slate-800 dark:text-slate-400 dark:hover:bg-slate-800"
                     >
                       Previous
                     </button>
@@ -1326,14 +1007,14 @@ export default function CssUiEngine({ tool }: ToolRendererProps) {
                   <button
                     type="button"
                     onClick={() => setWaveStyle((s) => (s === 'smooth' ? 'sharp' : 'smooth'))}
-                    className="py-1.5 px-3 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:border-indigo-400 cursor-pointer"
+                    className="py-1.5 px-3 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:border-indigo-400 cursor-pointer dark:border-slate-800 dark:text-slate-300"
                   >
                     Style: {waveStyle === 'smooth' ? 'Smooth Bezier' : 'Sharp Geometric'}
                   </button>
                   <button
                     type="button"
                     onClick={() => setWaveFlip((f) => !f)}
-                    className="py-1.5 px-3 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:border-indigo-400 cursor-pointer"
+                    className="py-1.5 px-3 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:border-indigo-400 cursor-pointer dark:border-slate-800 dark:text-slate-300"
                   >
                     Edge: {waveFlip ? 'Top Header' : 'Bottom Footer'}
                   </button>
@@ -1345,7 +1026,7 @@ export default function CssUiEngine({ tool }: ToolRendererProps) {
                   { id: 'wv-op', label: 'Front Opacity', value: waveOpacity, set: setWaveOpacity, min: 0.2, max: 1, step: 0.05, unit: '' },
                 ].map((s) => (
                   <div key={s.id}>
-                    <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1">
+                    <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1 dark:text-slate-400">
                       <label htmlFor={s.id}>{s.label}</label>
                       <span>{s.value}{s.unit}</span>
                     </div>
@@ -1363,135 +1044,7 @@ export default function CssUiEngine({ tool }: ToolRendererProps) {
               </div>
             )}
 
-            {/* ── 9. CSS Animation Generator ── */}
-            {activeTab === 'css-animation-generator' && (
-              <div className="space-y-4">
-                <div>
-                  <label className="tv-label" htmlFor="anim-type">Animation Preset</label>
-                  <select id="anim-type" value={animType} onChange={(e) => { setAnimType(e.target.value as AnimType); setAnimPreviewKey((k) => k + 1); }} className="tv-input">
-                    {(Object.keys(ANIM_KEYFRAMES) as AnimType[]).map((t) => (
-                      <option key={t} value={t}>{t.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())}</option>
-                    ))}
-                  </select>
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1">
-                      <label htmlFor="anim-dur">Duration</label><span>{animDuration}s</span>
-                    </div>
-                    <input id="anim-dur" type="range" min={0.2} max={5} step={0.1} value={animDuration} onChange={(e) => setAnimDuration(Number(e.target.value))} className="w-full accent-indigo-600 cursor-pointer" />
-                  </div>
-                  <div>
-                    <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1">
-                      <label htmlFor="anim-del">Delay</label><span>{animDelay}s</span>
-                    </div>
-                    <input id="anim-del" type="range" min={0} max={3} step={0.1} value={animDelay} onChange={(e) => setAnimDelay(Number(e.target.value))} className="w-full accent-indigo-600 cursor-pointer" />
-                  </div>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="tv-label" htmlFor="anim-timing">Timing Function</label>
-                    <select id="anim-timing" value={animTiming} onChange={(e) => setAnimTiming(e.target.value)} className="tv-input">
-                      {['ease', 'ease-in', 'ease-out', 'ease-in-out', 'linear', 'cubic-bezier(0.34,1.56,0.64,1)'].map((t) => (
-                        <option key={t} value={t}>{t}</option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="tv-label" htmlFor="anim-iter">Iterations</label>
-                    <select id="anim-iter" value={animIteration} onChange={(e) => setAnimIteration(e.target.value)} className="tv-input">
-                      {['1', '2', '3', 'infinite'].map((v) => <option key={v} value={v}>{v}</option>)}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="tv-label" htmlFor="anim-fill">Fill Mode</label>
-                    <select id="anim-fill" value={animFillMode} onChange={(e) => setAnimFillMode(e.target.value as 'none' | 'forwards' | 'backwards' | 'both')} className="tv-input">
-                      {['none', 'forwards', 'backwards', 'both'].map((m) => <option key={m} value={m}>{m}</option>)}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="tv-label" htmlFor="anim-dir">Direction</label>
-                    <select id="anim-dir" value={animDirection} onChange={(e) => setAnimDirection(e.target.value as 'normal' | 'reverse' | 'alternate' | 'alternate-reverse')} className="tv-input">
-                      {['normal', 'reverse', 'alternate', 'alternate-reverse'].map((d) => <option key={d} value={d}>{d}</option>)}
-                    </select>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setAnimPreviewKey((k) => k + 1)}
-                  className="w-full flex items-center justify-center gap-2 py-2 px-4 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl transition cursor-pointer"
-                >
-                  <RefreshCw className="h-3.5 w-3.5" /> Replay Animation
-                </button>
-              </div>
-            )}
 
-            {/* ── 10. CSS Button Generator ── */}
-            {activeTab === 'css-button-generator' && (
-              <div className="space-y-4">
-                <div>
-                  <label className="tv-label" htmlFor="btn-text-input">Button Label</label>
-                  <input id="btn-text-input" type="text" value={btnText} onChange={(e) => setBtnText(e.target.value)} className="tv-input" placeholder="Click Me" maxLength={40} />
-                </div>
-                <div>
-                  <span className="tv-label block mb-1">Variant</span>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                    {(['solid', 'outline', 'ghost', 'gradient'] as const).map((v) => (
-                      <button
-                        key={v}
-                        type="button"
-                        onClick={() => setBtnVariant(v)}
-                        className={`py-1.5 text-xs font-bold rounded-xl border transition cursor-pointer ${btnVariant === v ? 'bg-indigo-600 border-indigo-600 text-white' : 'bg-white border-slate-200 text-slate-600 hover:border-indigo-300'}`}
-                      >
-                        {v.charAt(0).toUpperCase() + v.slice(1)}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1">
-                      <label htmlFor="btn-px">Padding X</label><span>{btnPaddingX}px</span>
-                    </div>
-                    <input id="btn-px" type="range" min={8} max={60} value={btnPaddingX} onChange={(e) => setBtnPaddingX(Number(e.target.value))} className="w-full accent-indigo-600 cursor-pointer" />
-                  </div>
-                  <div>
-                    <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1">
-                      <label htmlFor="btn-py">Padding Y</label><span>{btnPaddingY}px</span>
-                    </div>
-                    <input id="btn-py" type="range" min={4} max={30} value={btnPaddingY} onChange={(e) => setBtnPaddingY(Number(e.target.value))} className="w-full accent-indigo-600 cursor-pointer" />
-                  </div>
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1">
-                      <label htmlFor="btn-rad">Radius</label><span>{btnBorderRadius}px</span>
-                    </div>
-                    <input id="btn-rad" type="range" min={0} max={50} value={btnBorderRadius} onChange={(e) => setBtnBorderRadius(Number(e.target.value))} className="w-full accent-indigo-600 cursor-pointer" />
-                  </div>
-                  <div>
-                    <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1">
-                      <label htmlFor="btn-fs">Font Size</label><span>{btnFontSize}px</span>
-                    </div>
-                    <input id="btn-fs" type="range" min={10} max={24} value={btnFontSize} onChange={(e) => setBtnFontSize(Number(e.target.value))} className="w-full accent-indigo-600 cursor-pointer" />
-                  </div>
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <ColorInput label="Primary Color" value={btnColor} onChange={setBtnColor} id="btn-color" />
-                  <ColorInput label="Text Color" value={btnTextColor} onChange={setBtnTextColor} id="btn-txt-color" />
-                </div>
-                <div className="flex flex-wrap gap-4 text-xs font-semibold text-slate-600">
-                  <label className="inline-flex items-center gap-2 cursor-pointer">
-                    <input type="checkbox" checked={btnSimulateHover} onChange={(e) => setBtnSimulateHover(e.target.checked)} className="accent-indigo-600" />
-                    Preview Hover State
-                  </label>
-                  <label className="inline-flex items-center gap-2 cursor-pointer">
-                    <input type="checkbox" checked={btnElevation} onChange={(e) => setBtnElevation(e.target.checked)} className="accent-indigo-600" />
-                    Soft Glow Shadow
-                  </label>
-                </div>
-              </div>
-            )}
           </div>
         </div>
 
@@ -1502,9 +1055,7 @@ export default function CssUiEngine({ tool }: ToolRendererProps) {
             <div
               className="flex-1 flex justify-center items-center rounded-xl p-6 min-h-[220px] overflow-hidden relative transition-colors"
               style={
-                activeTab === 'neumorphism-generator'
-                  ? { backgroundColor: normalizeHexColor(neuColor, '#e0e5ec') }
-                  : activeTab === 'css-box-shadow-generator'
+                activeTab === 'css-box-shadow-generator'
                     ? { backgroundColor: normalizeHexColor(shadowCanvasBg, '#f1f5f9') }
                     : activeTab === 'glassmorphism-generator'
                       ? {
@@ -1522,7 +1073,7 @@ export default function CssUiEngine({ tool }: ToolRendererProps) {
             >
               {activeTab === 'flexbox-playground' ? (
                 <div
-                  className="w-full h-full bg-white border border-slate-200 rounded-xl p-3 min-h-[180px]"
+                  className="w-full h-full bg-white border border-slate-200 rounded-xl p-3 min-h-[180px] dark:bg-slate-900 dark:border-slate-800"
                   style={{
                     display: 'flex',
                     flexDirection: flexDir as React.CSSProperties['flexDirection'],
@@ -1569,7 +1120,7 @@ export default function CssUiEngine({ tool }: ToolRendererProps) {
                     <div
                       key={i}
                       style={i === 0 && gridHeroSpan > 1 ? { gridColumn: `span ${Math.min(gridHeroSpan, gridCols)}` } : undefined}
-                      className="bg-indigo-100 border border-indigo-300 rounded-lg flex justify-center items-center font-bold text-indigo-800 text-xs py-2"
+                      className="bg-indigo-200 border border-indigo-300 rounded-lg flex justify-center items-center font-bold text-indigo-900 text-xs py-2"
                     >
                       {i + 1}
                     </div>
@@ -1599,7 +1150,7 @@ export default function CssUiEngine({ tool }: ToolRendererProps) {
                   />
                 </svg>
               ) : activeTab === 'svg-wave-generator' ? (
-                <div className="w-full rounded-xl overflow-hidden bg-slate-100 border border-slate-200">
+                <div className="w-full rounded-xl overflow-hidden bg-slate-100 border border-slate-200 dark:bg-slate-800 dark:border-slate-800">
                   {!waveFlip && <div className="h-12" />}
                   <svg viewBox="0 0 1440 320" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-36 block">
                     {wavePaths.map((p) => (
@@ -1613,19 +1164,6 @@ export default function CssUiEngine({ tool }: ToolRendererProps) {
                   </svg>
                   {waveFlip && <div className="h-12" />}
                 </div>
-              ) : activeTab === 'css-animation-generator' ? (
-                <>
-                  <style>{animKeyframesInline}</style>
-                  <div
-                    key={animPreviewKey}
-                    className="w-20 h-20 bg-indigo-600 rounded-2xl shadow-lg flex items-center justify-center text-white text-xs font-bold"
-                    style={{ animation: animInlineStyle }}
-                  >
-                    Animate
-                  </div>
-                </>
-              ) : activeTab === 'css-button-generator' ? (
-                <button type="button" style={btnStyle}>{btnText || 'Button'}</button>
               ) : activeTab === 'glassmorphism-generator' ? (
                 <div
                   className="w-52 h-36 flex justify-center items-center font-bold text-white text-xs text-center p-4"
@@ -1640,22 +1178,11 @@ export default function CssUiEngine({ tool }: ToolRendererProps) {
                 >
                   Glassmorphism Card
                 </div>
-              ) : activeTab === 'neumorphism-generator' ? (
-                <div
-                  className="w-36 h-36 flex justify-center items-center font-bold text-xs"
-                  style={{
-                    background: neuResult.backgroundCss,
-                    boxShadow: neuResult.shadowCss,
-                    borderRadius: `${neuRadius}px`,
-                    color: neuResult.textHex,
-                  }}
-                >
-                  Neumorphism
-                </div>
               ) : (
                 <div
-                  className="w-44 h-32 flex justify-center items-center font-bold text-xs text-slate-700"
+                  className="w-44 h-32 flex justify-center items-center font-bold text-xs"
                   style={{
+                    color: '#334155', // The card keeps its own colours in dark mode.
                     background:
                       activeTab === 'css-gradient-generator'
                         ? gradientResult.cssValue
@@ -1688,14 +1215,14 @@ export default function CssUiEngine({ tool }: ToolRendererProps) {
                     <button
                       type="button"
                       onClick={() => setOutputTab('css')}
-                      className={`px-2 py-0.5 rounded-md transition cursor-pointer ${outputTab === 'css' ? 'bg-white dark:bg-slate-900 text-indigo-700 shadow-xs' : 'text-slate-500'}`}
+                      className={`px-2 py-0.5 rounded-md transition cursor-pointer ${outputTab === 'css' ? 'bg-white dark:bg-slate-900 text-indigo-700 shadow-xs dark:text-indigo-300' : 'text-slate-500 dark:text-slate-400'}`}
                     >
                       CSS
                     </button>
                     <button
                       type="button"
                       onClick={() => setOutputTab('tailwind')}
-                      className={`px-2 py-0.5 rounded-md transition cursor-pointer ${outputTab === 'tailwind' ? 'bg-white dark:bg-slate-900 text-indigo-700 shadow-xs' : 'text-slate-500'}`}
+                      className={`px-2 py-0.5 rounded-md transition cursor-pointer ${outputTab === 'tailwind' ? 'bg-white dark:bg-slate-900 text-indigo-700 shadow-xs dark:text-indigo-300' : 'text-slate-500 dark:text-slate-400'}`}
                     >
                       Tailwind
                     </button>
@@ -1703,7 +1230,7 @@ export default function CssUiEngine({ tool }: ToolRendererProps) {
                       <button
                         type="button"
                         onClick={() => setOutputTab('html')}
-                        className={`px-2 py-0.5 rounded-md transition cursor-pointer ${outputTab === 'html' ? 'bg-white dark:bg-slate-900 text-indigo-700 shadow-xs' : 'text-slate-500'}`}
+                        className={`px-2 py-0.5 rounded-md transition cursor-pointer ${outputTab === 'html' ? 'bg-white dark:bg-slate-900 text-indigo-700 shadow-xs dark:text-indigo-300' : 'text-slate-500 dark:text-slate-400'}`}
                       >
                         HTML
                       </button>
@@ -1714,7 +1241,7 @@ export default function CssUiEngine({ tool }: ToolRendererProps) {
               <textarea
                 aria-label="Generated code"
                 readOnly
-                rows={isSvgTab || activeTab === 'css-animation-generator' ? 8 : 5}
+                rows={isSvgTab ? 8 : 5}
                 value={displayCode}
                 className="tv-textarea font-mono text-xs bg-slate-50/50 dark:bg-slate-950/60 cursor-default"
               />

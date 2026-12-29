@@ -46,6 +46,6 @@ HTMLCanvasElement.prototype.getContext = vi.fn().mockReturnValue({
 describe('ImageCollageMaker Custom Tests', () => {
   it('renders the DropZone initially when no photos are uploaded', () => {
     render(<ImageCollageMaker tool={mockTool} />);
-    expect(screen.getByText(/Drop photos here to start/i)).toBeInTheDocument();
+    expect(screen.getByText(/Choose photos/i)).toBeInTheDocument();
   });
 });

@@ -1,7 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ZoomIn, ZoomOut, RotateCw, Download, Loader2, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Download, Loader2, Maximize2, Minimize2, RotateCw, Search, X, ZoomIn, ZoomOut } from 'lucide-react';
+import { loadPdfJs } from '@/lib/pdf/loader';
 import { triggerDownload } from '@/lib/tool-utils';
 
 interface PdfViewerProps {
@@ -9,536 +10,247 @@ interface PdfViewerProps {
   filename?: string;
   password?: string;
   onLoaded?: () => void;
+  onError?: (error: Error) => void;
   pageRotations?: Record<number, number>;
+  /** Fill the space that is given instead of a fixed height. */
+  className?: string;
 }
 
-import { loadPdfJs } from '@/lib/pdf/loader';
+type PageSize = { width: number; height: number; rotate: number };
+const BUTTON = 'inline-flex h-10 min-w-10 items-center justify-center rounded-lg px-2 text-slate-600 transition hover:bg-slate-100 disabled:opacity-35 dark:text-slate-300 dark:hover:bg-slate-800';
 
-// ─── PageCanvas: renders lazily, only when isNear === true ───────────────────
-interface PageCanvasProps {
-  doc: any;
-  pageNum: number;
-  effectiveScale: number;
-  rotation: number;
-  pageRotations?: Record<number, number>;
-  isNear: boolean;
-}
-
-function PageCanvas({ doc, pageNum, effectiveScale, rotation, pageRotations, isNear }: PageCanvasProps) {
+/** One page. It is drawn only when it is close to the screen, so a 500 page file opens as fast as a short one. */
+function Page({ doc, number, size, scale, turn, query }: { doc: any; number: number; size: PageSize; scale: number; turn: number; query: string }) {
+  const box = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const renderTaskRef = useRef<any>(null);
-  const [rendered, setRendered] = useState(false);
+  const textRef = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(number <= 2);
+  const [ready, setReady] = useState(0);
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!doc || !canvas) return;
-    if (!isNear) {
-      // Far from viewport — hide but keep layout stable
-      canvas.style.opacity = '0';
-      return;
-    }
-
-    let cancelled = false;
-
-    async function render() {
-      if (!canvas) return;
-      // Cancel in-flight render
-      if (renderTaskRef.current) {
-        try { renderTaskRef.current.cancel(); } catch (_) {}
-        renderTaskRef.current = null;
-      }
-
-      try {
-        const page = await doc.getPage(pageNum);
-        if (cancelled) return;
-
-        const extra = pageRotations?.[pageNum - 1] ?? 0;
-        const viewport = page.getViewport({
-          scale: effectiveScale,
-          rotation: (page.rotate ?? 0) + extra + rotation,
-        });
-
-        const pr = window.devicePixelRatio || 1;
-        canvas.width = viewport.width * pr;
-        canvas.height = viewport.height * pr;
-        canvas.style.width = `${viewport.width}px`;
-        canvas.style.height = `${viewport.height}px`;
-
-        const ctx = canvas.getContext('2d');
-        if (!ctx || cancelled) return;
-        ctx.setTransform(pr, 0, 0, pr, 0, 0);
-
-        const task = page.render({ canvas: null, canvasContext: ctx, viewport });
-        renderTaskRef.current = task;
-        await task.promise;
-        renderTaskRef.current = null;
-        if (!cancelled) {
-          canvas.style.opacity = '1';
-          setRendered(true);
-        }
-      } catch (e: any) {
-        if (e?.name !== 'RenderingCancelledException') console.error('Render error p' + pageNum, e);
-      }
-    }
-
-    render();
-    return () => { cancelled = true; };
-  }, [doc, pageNum, effectiveScale, rotation, pageRotations, isNear]);
-
-  return (
-    <div className="relative flex items-center justify-center w-full">
-      {/* Skeleton placeholder shown until first render */}
-      {!rendered && isNear && (
-        <div
-          className="absolute inset-0 bg-white rounded-lg flex items-center justify-center"
-          style={{ zIndex: 1 }}
-        >
-          <Loader2 className="h-6 w-6 animate-spin text-indigo-400" />
-        </div>
-      )}
-      <canvas
-        ref={canvasRef}
-        className="shadow-xl border border-slate-200/70 bg-white rounded-lg max-w-full transition-opacity duration-200"
-        style={{ opacity: 0 }}
-      />
-    </div>
-  );
-}
-
-// ─── PageSlot: scroll-snap slot, 93% min-height ─────────────────────────────
-function PageSlot({
-  pageNum,
-  containerHeight,
-  children,
-}: {
-  pageNum: number;
-  containerHeight: number;
-  children: React.ReactNode;
-}) {
-  return (
-    <div
-      data-page={pageNum}
-      className="flex flex-col items-center w-full px-4 pt-4 pb-3"
-      style={{
-        scrollSnapAlign: 'start',
-        minHeight: containerHeight > 0 ? `${containerHeight * 0.93}px` : '93vh',
-      }}
-    >
-      <div className="text-[9px] font-bold text-slate-400 mb-2 select-none tracking-widest uppercase">
-        Page {pageNum}
-      </div>
-      {children}
-    </div>
-  );
-}
-
-// ─── PdfViewer ───────────────────────────────────────────────────────────────
-export default function PdfViewer({ file, filename, password, onLoaded, pageRotations }: PdfViewerProps) {
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const renderObserverRef = useRef<IntersectionObserver | null>(null);
-  const trackObserverRef = useRef<IntersectionObserver | null>(null);
-  const isProgrammaticRef = useRef(false);
-  const naturalWidthRef = useRef<number>(0);
-
-  const [pdfDoc, setPdfDoc] = useState<any>(null);
-  const [numPages, setNumPages] = useState(0);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [nearPages, setNearPages] = useState<Set<number>>(new Set([1]));
-  const [containerWidth, setContainerWidth] = useState(0);
-  const [containerHeight, setContainerHeight] = useState(0);
-  const [userZoom, setUserZoom] = useState(1.0);
-  const [rotation, setRotation] = useState(0);
-  const [docLoading, setDocLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [pageInput, setPageInput] = useState('1');
-
-  const onLoadedRef = useRef(onLoaded);
-  useEffect(() => { onLoadedRef.current = onLoaded; }, [onLoaded]);
-
-  // ── Auto fit-width scale ────────────────────────────────────────────────
-  // eslint-disable-next-line react-hooks/refs
-  const autoScale = naturalWidthRef.current > 0 && containerWidth > 0
-    // eslint-disable-next-line react-hooks/refs
-    ? containerWidth / naturalWidthRef.current
-    : 1.0;
-  const effectiveScale = autoScale * userZoom;
-
-  // ── ResizeObserver: track container size ───────────────────────────────
-  useEffect(() => {
-    const el = scrollRef.current;
-    if (!el) return;
-    const ro = new ResizeObserver(([entry]) => {
-      setContainerWidth(entry.contentRect.width - 32); // subtract 2x padding
-      setContainerHeight(entry.contentRect.height);
-    });
-    ro.observe(el);
-    return () => ro.disconnect();
+    if (!box.current || typeof IntersectionObserver === 'undefined') return;
+    const watcher = new IntersectionObserver(([entry]) => setNear(entry.isIntersecting), { rootMargin: '900px 0px' });
+    watcher.observe(box.current);
+    return () => watcher.disconnect();
   }, []);
 
-  // ── Load PDF document ──────────────────────────────────────────────────
   useEffect(() => {
-    if (!file) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setPdfDoc(null); setNumPages(0); setCurrentPage(1);
-      setPageInput('1'); setNearPages(new Set([1]));
-      return;
-    }
-    let isMounted = true;
-    let loadingTask: ReturnType<Awaited<ReturnType<typeof loadPdfJs>>['getDocument']> | undefined;
-    setPdfDoc(null); setDocLoading(true); setError(null);
+    const canvas = canvasRef.current, text = textRef.current;
+    if (!near || !canvas || !text) return;
+    let stopped = false;
+    let task: any, layer: any;
+    void (async () => {
+      try {
+        const page = await doc.getPage(number);
+        const viewport = page.getViewport({ scale, rotation: (size.rotate + turn) % 360 });
+        const sharp = Math.min(window.devicePixelRatio || 1, 2.5, Math.sqrt(12_000_000 / (viewport.width * viewport.height)));
+        // Draw next to the old picture and swap, so zooming never flashes white.
+        const next = document.createElement('canvas');
+        next.width = Math.floor(viewport.width * sharp);
+        next.height = Math.floor(viewport.height * sharp);
+        const context = next.getContext('2d');
+        if (stopped || !context) return;
+        task = page.render({ canvas: null, canvasContext: context, viewport, transform: [sharp, 0, 0, sharp, 0, 0] });
+        await task.promise;
+        if (stopped) return;
+        canvas.width = next.width;
+        canvas.height = next.height;
+        canvas.getContext('2d')?.drawImage(next, 0, 0);
+        next.width = next.height = 0;
+        const { TextLayer } = await loadPdfJs();
+        text.replaceChildren();
+        text.style.setProperty('--total-scale-factor', String(scale));
+        text.style.setProperty('--scale-factor', String(scale));
+        layer = new TextLayer({ textContentSource: page.streamTextContent(), container: text, viewport });
+        await layer.render();
+        if (!stopped) setReady((n) => n + 1);
+      } catch (error) {
+        if ((error as Error)?.name !== 'RenderingCancelledException' && !stopped) console.error('PDF page', number, error);
+      }
+    })();
+    return () => { stopped = true; task?.cancel?.(); layer?.cancel?.(); };
+  }, [near, doc, number, scale, turn, size.rotate]);
 
-    async function load() {
+  useEffect(() => {
+    const needle = query.trim().toLowerCase();
+    textRef.current?.querySelectorAll('span').forEach((span) => {
+      span.classList.toggle('pdf-hit', needle.length > 1 && (span.textContent ?? '').toLowerCase().includes(needle));
+    });
+  }, [query, ready]);
+
+  const flipped = (size.rotate + turn) % 180 !== 0;
+  const width = (flipped ? size.height : size.width) * scale, height = (flipped ? size.width : size.height) * scale;
+  return (
+    <div ref={box} data-page={number} className="relative mx-auto mb-3 bg-white shadow-md dark:bg-slate-900" style={{ width, height }}>
+      <canvas ref={canvasRef} className="block h-full w-full" role="img" aria-label={`Page ${number}`} />
+      <div ref={textRef} className="pdf-text-layer" />
+    </div>
+  );
+}
+
+export default function PdfViewer({ file, filename, password, onLoaded, onError, pageRotations, className = 'h-[min(80vh,900px)] min-h-[420px]' }: PdfViewerProps) {
+  const frame = useRef<HTMLDivElement>(null);
+  const scroller = useRef<HTMLDivElement>(null);
+  const [doc, setDoc] = useState<any>(null);
+  const [sizes, setSizes] = useState<PageSize[]>([]);
+  const [current, setCurrent] = useState(1);
+  const [typed, setTyped] = useState<string | null>(null);
+  const [room, setRoom] = useState(0);
+  const [zoom, setZoom] = useState(1);
+  const [turn, setTurn] = useState(0);
+  const [error, setError] = useState('');
+  const [full, setFull] = useState(false);
+  const [finding, setFinding] = useState(false);
+  const [query, setQuery] = useState('');
+  const [hits, setHits] = useState<number[] | null>(null);
+  const callbacks = useRef({ onLoaded, onError });
+  useEffect(() => { callbacks.current = { onLoaded, onError }; });
+
+  const [opened, setOpened] = useState({ file, password });
+  if (opened.file !== file || opened.password !== password) {
+    setOpened({ file, password });
+    setDoc(null); setSizes([]); setError(''); setCurrent(1); setHits(null);
+  }
+
+  useEffect(() => {
+    if (!file) return;
+    let stopped = false;
+    let task: any;
+    void (async () => {
       try {
         const pdfjs = await loadPdfJs();
-        if (!pdfjs) return;
-        let data: any;
-        if (file instanceof File || file instanceof Blob) {
-          data = { data: new Uint8Array(await file.arrayBuffer()) };
-          if (password) data.password = password;
-        } else {
-          data = { url: file };
-          if (password) data.password = password;
-        }
-        if (!isMounted) return;
-        loadingTask = pdfjs.getDocument({ ...data, isEvalSupported: false });
-        const doc = await loadingTask.promise;
-        if (!isMounted) return;
-
-        // Cache natural page width for fit-width calculation
-        const p1 = await doc.getPage(1);
-        if (!isMounted) return;
-        naturalWidthRef.current = p1.getViewport({ scale: 1, rotation: 0 }).width;
-
-        setPdfDoc(doc);
-        setNumPages(doc.numPages);
-        setCurrentPage(1); setPageInput('1');
-        setNearPages(new Set([1, 2]));
-        setDocLoading(false);
-        onLoadedRef.current?.();
-      } catch (err: any) {
-        if (err.name !== 'PasswordException') console.error(err);
-        if (isMounted) { setError(err.message ?? 'Failed to load PDF.'); setDocLoading(false); }
+        const source = typeof file === 'string' ? { url: file } : { data: new Uint8Array(await file.arrayBuffer()) };
+        if (stopped) return;
+        task = pdfjs.getDocument({ isEvalSupported: false, ...source, password: password || undefined });
+        const pdf = await task.promise;
+        const first = await pdf.getPage(1);
+        const measure = (page: any): PageSize => { const { width, height } = page.getViewport({ scale: 1, rotation: 0 }); return { width, height, rotate: page.rotate ?? 0 }; };
+        if (stopped) return;
+        const same = Array<PageSize>(pdf.numPages).fill(measure(first));
+        setSizes(same);
+        setDoc(pdf);
+        callbacks.current.onLoaded?.();
+        // Pages may differ in size. Correct them quietly after the first page is on screen.
+        const real = [...same];
+        for (let n = 2; n <= Math.min(pdf.numPages, 1500) && !stopped; n++) real[n - 1] = measure(await pdf.getPage(n));
+        if (!stopped && real.some((s, i) => s !== same[i] && (s.width !== same[i].width || s.height !== same[i].height || s.rotate !== same[i].rotate))) setSizes(real);
+      } catch (e) {
+        if (stopped) return;
+        const problem = e as Error;
+        setError(problem.name === 'PasswordException' ? 'This PDF is locked with a password.' : 'This PDF could not be opened. The file may be damaged.');
+        callbacks.current.onError?.(problem);
       }
-    }
-    load();
-    return () => { isMounted = false; void loadingTask?.destroy().catch(() => {}); };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    })();
+    return () => { stopped = true; void task?.destroy?.().catch(() => {}); };
   }, [file, password]);
 
-  // ── IntersectionObserver 1: render gate (±1 neighbour) ────────────────
   useEffect(() => {
-    const container = scrollRef.current;
-    if (!container || !pdfDoc) return;
+    const el = scroller.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const watcher = new ResizeObserver(([entry]) => setRoom(entry.contentRect.width));
+    watcher.observe(el);
+    return () => watcher.disconnect();
+  }, []);
 
-    renderObserverRef.current?.disconnect();
-    renderObserverRef.current = new IntersectionObserver(
-      (entries) => {
-        setNearPages(prev => {
-          const next = new Set(prev);
-          entries.forEach(e => {
-            const pg = Number((e.target as HTMLElement).dataset.page);
-            if (!pg) return;
-            if (e.isIntersecting) {
-              next.add(pg);
-              next.add(pg - 1); // preload prev
-              next.add(pg + 1); // preload next
-            } else if (!e.isIntersecting) {
-              // Keep ±1 from current page always near
-              if (Math.abs(pg - currentPage) > 2) next.delete(pg);
-            }
-          });
-          return next;
-        });
-      },
-      { root: container, rootMargin: '150% 0px', threshold: 0 }
-    );
-
-    const slots = container.querySelectorAll('[data-page]');
-    slots.forEach(s => renderObserverRef.current!.observe(s));
-    return () => renderObserverRef.current?.disconnect();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pdfDoc, numPages]);
-
-  // ── IntersectionObserver 2: page tracker ──────────────────────────────
   useEffect(() => {
-    const container = scrollRef.current;
-    if (!container || !pdfDoc) return;
+    if (!full) return;
+    const close = (e: KeyboardEvent) => { if (e.key === 'Escape') setFull(false); };
+    const { overflow } = document.body.style;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', close);
+    return () => { document.body.style.overflow = overflow; window.removeEventListener('keydown', close); };
+  }, [full]);
 
-    trackObserverRef.current?.disconnect();
-    trackObserverRef.current = new IntersectionObserver(
-      (entries) => {
-        if (isProgrammaticRef.current) return;
-        let best: { pg: number; ratio: number } | null = null;
-        entries.forEach(e => {
-          const pg = Number((e.target as HTMLElement).dataset.page);
-          if (!pg) return;
-          if (!best || e.intersectionRatio > best.ratio) {
-            best = { pg, ratio: e.intersectionRatio } as { pg: number; ratio: number };
-          }
-        });
-        const bestResult = best as { pg: number; ratio: number } | null;
-        if (bestResult && bestResult.ratio > 0.15) {
-          setCurrentPage(bestResult.pg);
-          setPageInput(String(bestResult.pg));
-        }
-      },
-      { root: container, threshold: [0, 0.15, 0.5, 1.0] }
-    );
+  const first = sizes[0];
+  const flipped = first ? (first.rotate + turn + (pageRotations?.[0] ?? 0)) % 180 !== 0 : false;
+  const fit = first && room ? Math.min(room - 16, 1100) / (flipped ? first.height : first.width) : 1;
+  const scale = Math.max(0.1, fit * zoom);
 
-    const slots = container.querySelectorAll('[data-page]');
-    slots.forEach(s => trackObserverRef.current!.observe(s));
-    return () => trackObserverRef.current?.disconnect();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pdfDoc, numPages]);
+  const goTo = useCallback((n: number) => {
+    const page = Math.max(1, Math.min(sizes.length, n)), el = scroller.current;
+    const target = el?.querySelector<HTMLElement>(`[data-page="${page}"]`);
+    if (el && target) el.scrollTo?.({ top: target.offsetTop - 8 });
+    setCurrent(page);
+  }, [sizes.length]);
 
-  // ── goToPage: single source of truth for all navigation ───────────────
-  const goToPage = useCallback((n: number) => {
-    if (!scrollRef.current) return;
-    const clamped = Math.max(1, Math.min(numPages, n));
-    setCurrentPage(clamped);
-    setPageInput(String(clamped));
-    // Ensure the target page and its neighbour are pre-rendered
-    setNearPages(prev => new Set([...prev, clamped - 1, clamped, clamped + 1]));
-
-    isProgrammaticRef.current = true;
-    const slot = scrollRef.current.querySelector(`[data-page="${clamped}"]`) as HTMLElement | null;
-    if (slot) {
-      slot.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const onScroll = () => {
+    const el = scroller.current;
+    if (!el) return;
+    const line = el.scrollTop + el.clientHeight * 0.35;
+    let page = 1;
+    for (const node of el.querySelectorAll<HTMLElement>('[data-page]')) {
+      if (node.offsetTop > line) break;
+      page = Number(node.dataset.page);
     }
-    setTimeout(() => { isProgrammaticRef.current = false; }, 900);
-  }, [numPages]);
+    setCurrent(page);
+  };
 
-  // ── Keyboard navigation ────────────────────────────────────────────────
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const tag = (e.target as HTMLElement)?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-      if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown') {
-        e.preventDefault();
-        goToPage(currentPage + 1);
-      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') {
-        e.preventDefault();
-        goToPage(currentPage - 1);
+  const search = async (next = 1) => {
+    const needle = query.trim().toLowerCase();
+    if (!doc || needle.length < 2) return;
+    let found = hits;
+    if (!found) {
+      found = [];
+      for (let n = 1; n <= sizes.length; n++) {
+        const content = await (await doc.getPage(n)).getTextContent();
+        if (content.items.map((i: any) => (i.str ?? '') + (i.hasEOL ? ' ' : '')).join('').toLowerCase().includes(needle)) found.push(n);
       }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [currentPage, goToPage]);
-
-  // ── Download ───────────────────────────────────────────────────────────
-  const handleDownload = () => {
-    if (!file) return;
-    if (file instanceof File) triggerDownload(file, file.name);
-    else if (file instanceof Blob) triggerDownload(file, filename ?? 'document.pdf');
-    else { const a = document.createElement('a'); a.href = file; a.download = filename ?? 'document.pdf'; a.click(); }
+      setHits(found);
+      if (found.length) goTo(found.find((n) => n >= current) ?? found[0]);
+      return;
+    }
+    if (!found.length) return;
+    goTo(next > 0 ? (found.find((n) => n > current) ?? found[0]) : (found.findLast((n) => n < current) ?? found[found.length - 1]));
   };
 
   if (!file) return null;
-
-  const zoomPresets = [0.75, 1.0, 1.5];
+  const download = () => {
+    if (typeof file === 'string') { const a = document.createElement('a'); a.href = file; a.download = filename ?? 'document.pdf'; a.click(); }
+    else triggerDownload(file, filename ?? (file instanceof File ? file.name : 'document.pdf'));
+  };
 
   return (
-    <div className="flex flex-col w-full bg-slate-50 rounded-xl border border-slate-200 overflow-hidden text-slate-800" style={{ minHeight: '580px', maxHeight: '85vh' }}>
-
-      {/* ── Toolbar ─────────────────────────────────────────────── */}
-      <div className="flex flex-wrap items-center justify-between gap-2 bg-white px-3 py-2 border-b border-slate-200 shrink-0 shadow-sm">
-
-        {/* Left: page navigation */}
-        <div className="flex items-center gap-1.5">
-          <button
-            aria-label="Previous page"
-            disabled={currentPage <= 1 || docLoading}
-            onClick={() => goToPage(currentPage - 1)}
-            className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-indigo-50 hover:text-indigo-600 disabled:opacity-30 transition border border-transparent hover:border-indigo-100"
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </button>
-
-          <div className="flex items-center gap-1 px-2.5 py-1 bg-slate-100 rounded-lg border border-slate-200 min-w-[72px]">
-            <input
-              type="text"
-              inputMode="numeric"
-              value={pageInput}
-              onChange={e => setPageInput(e.target.value)}
-              onBlur={() => { const n = parseInt(pageInput, 10); goToPage(isNaN(n) ? currentPage : n); }}
-              onKeyDown={e => {
-                if (e.key === 'Enter') {
-                  const n = parseInt(pageInput, 10);
-                  goToPage(isNaN(n) ? currentPage : n);
-                  (e.target as HTMLInputElement).blur();
-                }
-              }}
-              className="w-7 text-center text-xs font-bold bg-transparent outline-none text-slate-800"
-              aria-label="Page number"
-            />
-            <span className="text-[10px] text-slate-400 font-medium select-none whitespace-nowrap">/ {numPages || '—'}</span>
-          </div>
-
-          <button
-            aria-label="Next page"
-            disabled={currentPage >= numPages || docLoading}
-            onClick={() => goToPage(currentPage + 1)}
-            className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-indigo-50 hover:text-indigo-600 disabled:opacity-30 transition border border-transparent hover:border-indigo-100"
-          >
-            <ChevronRight className="h-4 w-4" />
-          </button>
-
-          {numPages > 0 && (
-            <span className="hidden sm:inline text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600 border border-indigo-100 ml-0.5 select-none">
-              {numPages} page{numPages !== 1 ? 's' : ''}
-            </span>
-          )}
-        </div>
-
-        {/* Right: zoom presets + zoom +/- + rotate + download */}
-        <div className="flex items-center gap-1.5">
-          {/* Zoom preset buttons */}
-          <div className="hidden sm:flex items-center gap-0.5 bg-slate-100 border border-slate-200 rounded-lg p-0.5">
-            {zoomPresets.map(z => (
-              <button
-                key={z}
-                onClick={() => setUserZoom(z)}
-                className={`px-1.5 py-0.5 rounded text-[10px] font-bold transition ${
-                  Math.abs(userZoom - z) < 0.01
-                    ? 'bg-indigo-600 text-white'
-                    : 'text-slate-500 hover:bg-white hover:text-indigo-600'
-                }`}
-              >
-                {Math.round(z * 100)}%
-              </button>
-            ))}
-          </div>
-
-          {/* Fine zoom */}
-          <div className="flex items-center gap-0.5 bg-slate-100 border border-slate-200 rounded-lg p-0.5">
-            <button
-              aria-label="Zoom out"
-              disabled={userZoom <= 0.5 || docLoading}
-              onClick={() => setUserZoom(z => Math.max(0.5, parseFloat((z - 0.1).toFixed(2))))}
-              className="p-1 rounded hover:bg-white hover:shadow-xs disabled:opacity-30 transition"
-            >
-              <ZoomOut className="h-3.5 w-3.5" />
-            </button>
-            <button
-              onClick={() => setUserZoom(1.0)}
-              title="Reset zoom"
-              className="text-[10px] font-bold px-1 select-none min-w-[38px] text-center rounded hover:bg-white transition text-slate-600 hover:text-indigo-600"
-            >
-              {Math.round(userZoom * 100)}%
-            </button>
-            <button
-              aria-label="Zoom in"
-              disabled={userZoom >= 3.0 || docLoading}
-              onClick={() => setUserZoom(z => Math.min(3.0, parseFloat((z + 0.1).toFixed(2))))}
-              className="p-1 rounded hover:bg-white hover:shadow-xs disabled:opacity-30 transition"
-            >
-              <ZoomIn className="h-3.5 w-3.5" />
-            </button>
-          </div>
-
-          <button
-            aria-label="Rotate"
-            disabled={docLoading}
-            onClick={() => setRotation(r => (r + 90) % 360)}
-            className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-slate-100 border border-slate-200 transition"
-          >
-            <RotateCw className="h-3.5 w-3.5" />
-          </button>
-
-          <button
-            aria-label="Download"
-            disabled={docLoading}
-            onClick={handleDownload}
-            className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-slate-100 border border-slate-200 transition"
-          >
-            <Download className="h-3.5 w-3.5" />
-          </button>
-        </div>
+    <div
+      ref={frame}
+      className={full
+        ? 'fixed inset-0 z-[100] flex flex-col bg-slate-100 dark:bg-slate-950'
+        : `flex w-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-slate-100 dark:border-slate-800 dark:bg-slate-950 ${className}`}
+    >
+      <div className="flex shrink-0 flex-wrap items-center gap-x-1 border-b border-slate-200 bg-white px-2 py-1 dark:border-slate-800 dark:bg-slate-900" role="toolbar" aria-label="PDF controls">
+        <button type="button" className={BUTTON} aria-label="Previous page" disabled={!doc || current <= 1} onClick={() => goTo(current - 1)}><ChevronLeft className="h-5 w-5" /></button>
+        <input
+          type="text" inputMode="numeric" aria-label="Page number"
+          value={typed ?? String(current)}
+          onChange={(e) => setTyped(e.target.value)}
+          onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
+          onBlur={() => { const n = parseInt(typed ?? '', 10); if (n) goTo(n); setTyped(null); }}
+          className="h-9 w-11 rounded-lg border border-slate-200 bg-transparent text-center text-sm font-semibold text-slate-800 dark:border-slate-700 dark:text-slate-100"
+        />
+        <span className="px-1 text-sm text-slate-500 dark:text-slate-400">of {sizes.length || '–'}</span>
+        <button type="button" className={BUTTON} aria-label="Next page" disabled={!doc || current >= sizes.length} onClick={() => goTo(current + 1)}><ChevronRight className="h-5 w-5" /></button>
+        <span className="flex-1" />
+        <button type="button" className={BUTTON} aria-label="Zoom out" disabled={!doc || zoom <= 0.4} onClick={() => setZoom((z) => Math.max(0.4, z / 1.2))}><ZoomOut className="h-5 w-5" /></button>
+        <button type="button" className={`${BUTTON} hidden text-sm font-semibold sm:inline-flex`} title="Fit to width" disabled={!doc} onClick={() => setZoom(1)}>{Math.round(zoom * 100)}%</button>
+        <button type="button" className={BUTTON} aria-label="Zoom in" disabled={!doc || zoom >= 4} onClick={() => setZoom((z) => Math.min(4, z * 1.2))}><ZoomIn className="h-5 w-5" /></button>
+        <button type="button" className={BUTTON} aria-label="Find in this PDF" aria-expanded={finding} disabled={!doc} onClick={() => { setFinding((v) => !v); setQuery(''); setHits(null); }}><Search className="h-5 w-5" /></button>
+        <button type="button" className={BUTTON} aria-label="Turn the pages" disabled={!doc} onClick={() => setTurn((t) => (t + 90) % 360)}><RotateCw className="h-5 w-5" /></button>
+        <button type="button" className={`${BUTTON} hidden sm:inline-flex`} aria-label="Download" disabled={!doc} onClick={download}><Download className="h-5 w-5" /></button>
+        <button type="button" className={BUTTON} aria-label={full ? 'Close full screen' : 'Full screen'} disabled={!doc} onClick={() => setFull((v) => !v)}>{full ? <Minimize2 className="h-5 w-5" /> : <Maximize2 className="h-5 w-5" />}</button>
       </div>
-
-      {/* ── Scroll container: scroll-snap proximity ──────────────── */}
-      <div
-        ref={scrollRef}
-        className="relative flex-1 min-h-0 overflow-y-auto overflow-x-hidden bg-slate-100"
-        style={{
-          scrollSnapType: 'y proximity',
-          scrollBehavior: 'auto',
-        }}
-      >
-        {docLoading && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-100/95 z-30 gap-2">
-            <Loader2 className="h-8 w-8 animate-spin text-indigo-600" />
-            <p className="text-xs font-semibold text-slate-500">Loading document…</p>
-          </div>
-        )}
-
-        {error ? (
-          <div className="flex flex-col items-center justify-center p-8 text-center gap-2 bg-white rounded-xl border border-red-100 max-w-sm mx-auto mt-8">
-            <p className="text-sm font-bold text-red-600">Failed to load PDF</p>
-            <p className="text-xs text-red-500">{error}</p>
-          </div>
-        ) : pdfDoc ? (
-          Array.from({ length: numPages }, (_, i) => {
-            const pg = i + 1;
-            const isNear = nearPages.has(pg);
-            return (
-              <PageSlot key={pg} pageNum={pg} containerHeight={containerHeight}>
-                <PageCanvas
-                  doc={pdfDoc}
-                  pageNum={pg}
-                  effectiveScale={effectiveScale}
-                  rotation={rotation}
-                  pageRotations={pageRotations}
-                  isNear={isNear}
-                />
-              </PageSlot>
-            );
-          })
-        ) : null}
-      </div>
-
-      {/* ── Bottom strip: dots + Prev / Next ─────────────────────── */}
-      {numPages > 1 && (
-        <div className="flex items-center justify-center gap-3 px-4 py-2 bg-white border-t border-slate-200 shrink-0">
-          <button
-            aria-label="Previous page"
-            disabled={currentPage <= 1}
-            onClick={() => goToPage(currentPage - 1)}
-            className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 disabled:opacity-30 transition"
-          >
-            <ChevronLeft className="h-3.5 w-3.5" /> Prev
-          </button>
-
-          <div className="flex items-center gap-1 overflow-hidden max-w-[200px]">
-            {Array.from({ length: Math.min(numPages, 15) }, (_, i) => {
-              const pg = i + 1;
-              const isActive = pg === currentPage;
-              return (
-                <button
-                  key={pg}
-                  onClick={() => goToPage(pg)}
-                  title={`Page ${pg}`}
-                  className={`rounded-full transition-all duration-200 shrink-0 ${
-                    isActive ? 'w-5 h-2 bg-indigo-600' : 'w-2 h-2 bg-slate-300 hover:bg-indigo-400'
-                  }`}
-                />
-              );
-            })}
-            {numPages > 15 && (
-              <span className="text-[10px] text-slate-400 ml-0.5 select-none">+{numPages - 15}</span>
-            )}
-          </div>
-
-          <button
-            aria-label="Next page"
-            disabled={currentPage >= numPages}
-            onClick={() => goToPage(currentPage + 1)}
-            className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 disabled:opacity-30 transition"
-          >
-            Next <ChevronRight className="h-3.5 w-3.5" />
-          </button>
-        </div>
+      {finding && (
+        <form className="flex shrink-0 items-center gap-1 border-b border-slate-200 bg-white px-2 py-1 dark:border-slate-800 dark:bg-slate-900" onSubmit={(e) => { e.preventDefault(); void search(); }}>
+          <input autoFocus aria-label="Find a word" placeholder="Find a word" value={query} onChange={(e) => { setQuery(e.target.value); setHits(null); }} className="h-10 min-w-0 flex-1 rounded-lg border border-slate-200 bg-transparent px-3 text-sm text-slate-800 dark:border-slate-700 dark:text-slate-100" />
+          <span className="px-1 text-sm text-slate-500 dark:text-slate-400" role="status">{hits && (hits.length ? `On ${hits.length} page${hits.length === 1 ? '' : 's'}` : 'Not found')}</span>
+          {!!hits?.length && <button type="button" className={BUTTON} aria-label="Previous result" onClick={() => void search(-1)}><ChevronLeft className="h-5 w-5" /></button>}
+          <button type="submit" className={`${BUTTON} text-sm font-semibold`}>{hits?.length ? 'Next' : 'Find'}</button>
+          <button type="button" className={BUTTON} aria-label="Close find" onClick={() => { setFinding(false); setQuery(''); setHits(null); }}><X className="h-5 w-5" /></button>
+        </form>
       )}
+      <div ref={scroller} onScroll={onScroll} tabIndex={0} role="region" aria-label="PDF pages" className="relative min-h-0 flex-1 overflow-auto p-2">
+        {error ? <p className="mx-auto mt-8 max-w-sm rounded-xl bg-white p-4 text-center text-sm text-rose-700 dark:bg-slate-900 dark:text-rose-300">{error}</p>
+          : !doc ? <div className="flex h-full items-center justify-center gap-2 text-sm text-slate-500 dark:text-slate-400"><Loader2 className="h-5 w-5 animate-spin" /> Opening…</div>
+            : sizes.map((size, i) => <Page key={i} doc={doc} number={i + 1} size={size} scale={scale} turn={turn + (pageRotations?.[i] ?? 0)} query={query} />)}
+      </div>
     </div>
   );
 }

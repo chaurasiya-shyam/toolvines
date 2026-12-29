@@ -1,20 +1,7 @@
 'use client';
 
 import { useMemo, useState, useRef } from 'react';
-import {
-  Sparkles,
-  Copy,
-  Trash2,
-  Upload,
-  Download,
-  CheckCircle2,
-  ArrowRightLeft,
-  Zap,
-  Filter,
-  Check,
-  FileText,
-  RotateCcw,
-} from 'lucide-react';
+import { Copy, Upload, Download, ArrowRightLeft, Zap, Filter } from 'lucide-react';
 import { sanitizeUserText, TEXT_LIMITS } from '@/lib/validation';
 import { triggerDownload } from '@/lib/tool-utils';
 import { copyText } from '@/lib/clipboard';
@@ -227,7 +214,7 @@ export default function TextCleaner() {
             <button
               type="button"
               onClick={resetRules}
-              className="text-xs font-bold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 px-2 py-1"
+              className="text-xs font-bold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 px-2 py-1 dark:text-slate-400"
             >
               Reset Default
             </button>
@@ -273,7 +260,7 @@ export default function TextCleaner() {
 
       {/* Stats Reduction Header Banner */}
       {input && (
-        <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl border border-indigo-200/80 dark:border-indigo-900/60 bg-gradient-to-r from-indigo-50/80 via-purple-50/50 to-cyan-50/50 dark:from-indigo-950/30 dark:via-purple-950/20 dark:to-cyan-950/30">
+        <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl border border-indigo-200/80 dark:border-indigo-900/60 bg-gradient-to-r from-indigo-50/80 via-indigo-50/50 to-cyan-50/50 dark:from-indigo-950/30 dark:via-indigo-950/20 dark:to-cyan-950/30">
           <div className="flex items-center gap-3">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-xs">
               <Zap className="h-4 w-4" />

@@ -1,3 +1,4 @@
+import { announceSavedFile } from '@/lib/files/hand-off';
 import { sanitizeDownloadFilename } from '@/lib/validation';
 
 export function formatBytes(bytes: number): string {
@@ -128,7 +129,7 @@ export function exportOutputFile(options: ExportOutputFileOptions) {
       URL.revokeObjectURL(url);
     }, 40000);
 
-    toast.success(`Successfully exported: ${finalName}`);
+    if (!announceSavedFile(blob, finalName)) toast.success(`Saved ${finalName}`);
   } catch (err: any) {
     const errorMsg = `Export failed: ${err.message || 'Unknown error'}`;
     toast.error(errorMsg);

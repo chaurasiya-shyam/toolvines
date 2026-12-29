@@ -260,7 +260,7 @@ export default function CaseConverter() {
                     onClick={() => setInputText('Hello World! Translate this text into different casing standards.')}
                     className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline"
                   >
-                    💡 Use Example
+                    Use Example
                   </button>
                   {inputText && (
                     <button
@@ -291,7 +291,7 @@ export default function CaseConverter() {
                   className={`px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer flex items-center gap-1
                     ${isBold
                       ? 'border-indigo-400 bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 shadow-xs'
-                      : 'border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50'
+                      : 'border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
                     }`}
                 >
                   <span className="font-semibold">B</span> Bold
@@ -302,7 +302,7 @@ export default function CaseConverter() {
                   className={`px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer flex items-center gap-1
                     ${isItalic
                       ? 'border-indigo-400 bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 shadow-xs'
-                      : 'border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50'
+                      : 'border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
                     }`}
                 >
                   <span className="italic font-serif">I</span> Italic
@@ -313,7 +313,7 @@ export default function CaseConverter() {
                   className={`px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer flex items-center gap-1
                     ${isUnderline
                       ? 'border-indigo-400 bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 shadow-xs'
-                      : 'border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50'
+                      : 'border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
                     }`}
                 >
                   <span className="underline decoration-2">U</span> Underline
@@ -367,9 +367,9 @@ export default function CaseConverter() {
             <button
               type="button"
               onClick={handleDownload}
-              className="py-2 px-4 bg-white dark:bg-slate-800 hover:bg-slate-50 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold shadow-2xs transition flex items-center gap-1.5 cursor-pointer"
+              className="py-2 px-4 bg-white dark:bg-slate-800 hover:bg-slate-50 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold shadow-2xs transition flex items-center gap-1.5 cursor-pointer dark:hover:bg-slate-800"
             >
-              <Download className="h-3.5 w-3.5 text-slate-500" />
+              <Download className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" />
               Download .txt
             </button>
             <CopyBtn value={convertedText} />

@@ -76,9 +76,9 @@ describe('AI Service Orchestrator', () => {
   });
 
   test('cache keys keep the case and line breaks that matter in code', async () => {
-    const original = await generateCacheKey('ai-documentation-generator', 'function Add(a) {}');
-    expect(await generateCacheKey('ai-documentation-generator', 'function add(a) {}')).not.toBe(original);
-    expect(await generateCacheKey('ai-documentation-generator', '  function Add(a) {}\n')).toBe(original);
+    const original = await generateCacheKey('readme-generator', 'function Add(a) {}');
+    expect(await generateCacheKey('readme-generator', 'function add(a) {}')).not.toBe(original);
+    expect(await generateCacheKey('readme-generator', '  function Add(a) {}\n')).toBe(original);
   });
 
   test('generateCacheKey generates correct prefix and length', async () => {

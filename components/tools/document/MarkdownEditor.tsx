@@ -64,7 +64,7 @@ export function greet(product: string): string {
 `;
 
 const SAMPLE_HTML = `<article>
-  <h1>HTML to Markdown Studio</h1>
+  <h1>HTML to Markdown</h1>
   <p>Convert <strong>semantic HTML</strong> articles, CMS exports, tables, and documentation directly into clean <em>GitHub-Flavored Markdown</em>.</p>
   <h2>Key Capabilities</h2>
   <ul>
@@ -495,12 +495,12 @@ export default function MarkdownEditor({ tool }: Partial<ToolRendererProps> = {}
             className="w-full min-h-[380px] flex-1 p-4 font-mono text-xs sm:text-sm leading-relaxed bg-transparent text-slate-900 dark:text-slate-100 resize-y focus:outline-none"
           />
 
-          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 text-xs text-slate-500">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 text-xs text-slate-500 dark:text-slate-400">
             <span>{sourceText.length.toLocaleString('en-US')} source chars</span>
             <button
               type="button"
               onClick={handleDownloadSource}
-              className="inline-flex items-center gap-1 font-bold text-slate-700 dark:text-slate-300 hover:text-indigo-600 cursor-pointer"
+              className="inline-flex items-center gap-1 font-bold text-slate-700 dark:text-slate-300 hover:text-indigo-600 cursor-pointer dark:hover:text-indigo-400"
             >
               <Download className="w-3 h-3" />
               Save {mode === 'html-to-md' ? '.html' : '.md'}
@@ -548,7 +548,7 @@ export default function MarkdownEditor({ tool }: Partial<ToolRendererProps> = {}
                   type="checkbox"
                   checked={wrapHtmlDoc}
                   onChange={(e) => setWrapHtmlDoc(e.target.checked)}
-                  className="rounded border-slate-300"
+                  className="rounded border-slate-300 dark:border-slate-700"
                 />
                 Full HTML5 Page
               </label>

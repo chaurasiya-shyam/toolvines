@@ -91,50 +91,6 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
       },
     ],
   },
-  'json-patch-generator': {
-    validPresets: [
-      {
-        inputs: [
-          { selector: '[aria-label="Input A"]', value: '{"a": 1}' },
-          { selector: '[aria-label="Input B"]', value: '{"a": 2}' },
-        ],
-        actionButtonText: 'Generate Patch',
-        expectedOutput: 'replace',
-      },
-    ],
-    invalidPresets: [
-      {
-        inputs: [
-          { selector: '[aria-label="Input A"]', value: '{invalid}' },
-          { selector: '[aria-label="Input B"]', value: '{"a": 2}' },
-        ],
-        actionButtonText: 'Generate Patch',
-        expectedOutput: 'Input A',
-      },
-    ],
-  },
-  'json-search': {
-    validPresets: [
-      {
-        inputs: [
-          { selector: '[data-testid="mock-ace-editor"]', value: '{"a": 1, "b": 2}' },
-          { selector: 'input[placeholder="Search query"]', value: 'a' },
-        ],
-        actionButtonText: 'Search',
-        expectedOutput: 'a',
-      },
-    ],
-    invalidPresets: [
-      {
-        inputs: [
-          { selector: '[data-testid="mock-ace-editor"]', value: '{invalid}' },
-          { selector: 'input[placeholder="Search query"]', value: 'a' },
-        ],
-        actionButtonText: 'Search',
-        expectedOutput: 'Expected',
-      },
-    ],
-  },
   'json-flatten': {
     validPresets: [
       {
@@ -190,38 +146,6 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
         inputs: [{ selector: '[data-testid="mock-ace-editor"]', value: 'invalid' }],
         actionButtonText: 'Convert',
         expectedOutput: 'valid',
-      },
-    ],
-  },
-  'json-key-extractor': {
-    validPresets: [
-      {
-        inputs: [{ selector: '[data-testid="mock-ace-editor"]', value: '{"a": 1, "b": {"c": 2}}' }],
-        actionButtonText: 'Convert',
-        expectedOutput: 'totalKeys',
-      },
-    ],
-    invalidPresets: [
-      {
-        inputs: [{ selector: '[data-testid="mock-ace-editor"]', value: '{invalid}' }],
-        actionButtonText: 'Convert',
-        expectedOutput: 'Expected',
-      },
-    ],
-  },
-  'json-array-tool': {
-    validPresets: [
-      {
-        inputs: [{ selector: '[data-testid="mock-ace-editor"]', value: '[1, 2, 2, 3]' }],
-        actionButtonText: 'Convert',
-        expectedOutput: 'Array deduplicated',
-      },
-    ],
-    invalidPresets: [
-      {
-        inputs: [{ selector: '[data-testid="mock-ace-editor"]', value: '{"not": "array"}' }],
-        actionButtonText: 'Convert',
-        expectedOutput: 'array',
       },
     ],
   },
@@ -655,7 +579,7 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
         inputs: [
           { label: 'Date of Birth', value: '' },
         ],
-        expectedOutput: 'Please enter your Date of Birth',
+        expectedOutput: 'Enter your date of birth',
       },
     ],
   },
@@ -983,17 +907,6 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
     ],
     invalidPresets: [],
   },
-  'text-reverser': {
-    validPresets: [
-      {
-        inputs: [
-          { selector: 'input, textarea, select', value: '10' }
-        ],
-        expectedOutput: ''
-      }
-    ],
-    invalidPresets: [],
-  },
   'slug-generator': {
     validPresets: [
       {
@@ -1291,17 +1204,6 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
     ],
     invalidPresets: [],
   },
-  'csv-formatter': {
-    validPresets: [
-      {
-        inputs: [
-          { selector: 'input, textarea, select', value: '10' }
-        ],
-        expectedOutput: ''
-      }
-    ],
-    invalidPresets: [],
-  },
   'curl-generator': {
     validPresets: [
       {
@@ -1401,17 +1303,6 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
     ],
     invalidPresets: [],
   },
-  'neumorphism-generator': {
-    validPresets: [
-      {
-        inputs: [
-          { selector: 'input, textarea, select', value: '10' }
-        ],
-        expectedOutput: ''
-      }
-    ],
-    invalidPresets: [],
-  },
   'flexbox-playground': {
     validPresets: [
       {
@@ -1446,28 +1337,6 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
     invalidPresets: [],
   },
   'svg-wave-generator': {
-    validPresets: [
-      {
-        inputs: [
-          { selector: 'input, textarea, select', value: '10' }
-        ],
-        expectedOutput: ''
-      }
-    ],
-    invalidPresets: [],
-  },
-  'css-animation-generator': {
-    validPresets: [
-      {
-        inputs: [
-          { selector: 'input, textarea, select', value: '10' }
-        ],
-        expectedOutput: ''
-      }
-    ],
-    invalidPresets: [],
-  },
-  'css-button-generator': {
     validPresets: [
       {
         inputs: [
@@ -1930,17 +1799,6 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
     ],
     invalidPresets: [],
   },
-  'ups-calculator': {
-    validPresets: [
-      {
-        inputs: [
-          { selector: 'input, textarea, select', value: '10' }
-        ],
-        expectedOutput: ''
-      }
-    ],
-    invalidPresets: [],
-  },
   'inverter-calculator': {
     validPresets: [
       {
@@ -2217,28 +2075,6 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
     ],
     invalidPresets: [],
   },
-  'thumbnail-aspect-ratio-calculator': {
-    validPresets: [
-      {
-        inputs: [
-          { selector: 'input, textarea, select', value: '10' }
-        ],
-        expectedOutput: ''
-      }
-    ],
-    invalidPresets: [],
-  },
-  'influencer-rate-calculator': {
-    validPresets: [
-      {
-        inputs: [
-          { selector: 'input, textarea, select', value: '10' }
-        ],
-        expectedOutput: ''
-      }
-    ],
-    invalidPresets: [],
-  },
   'cpm-calculator': {
     validPresets: [
       {
@@ -2305,17 +2141,6 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
     ],
     invalidPresets: [],
   },
-  'rank-predictor': {
-    validPresets: [
-      {
-        inputs: [
-          { selector: 'input, textarea, select', value: '10' }
-        ],
-        expectedOutput: ''
-      }
-    ],
-    invalidPresets: [],
-  },
   'protein-intake-calculator': {
     validPresets: [
       {
@@ -2353,31 +2178,10 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
     ],
     invalidPresets: [],
   },
-  'sky-at-your-birth': {
-    validPresets: [
-      {
-        inputs: [
-          { selector: 'input[type="date"]', value: '1995-06-15' }
-        ],
-        expectedOutput: ''
-      }
-    ],
-    invalidPresets: [],
-  },
   'solar-system-explorer': {
     validPresets: [
       {
         inputs: [],
-        expectedOutput: ''
-      }
-    ],
-    invalidPresets: [],
-  },
-  'rocket-launch-simulator': {
-    validPresets: [
-      {
-        inputs: [],
-        actionButtonText: 'LAUNCH',
         expectedOutput: ''
       }
     ],
@@ -2414,72 +2218,6 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
     ],
     invalidPresets: [],
   },
-  'what-if-earth-stopped-spinning': {
-    validPresets: [
-      {
-        inputs: [
-          { selector: 'input[type="range"]', value: '50' }
-        ],
-        expectedOutput: ''
-      }
-    ],
-    invalidPresets: [],
-  },
-  'what-if-moon-disappeared': {
-    validPresets: [
-      {
-        inputs: [
-          { selector: 'input[type="range"]', value: '50' }
-        ],
-        expectedOutput: ''
-      }
-    ],
-    invalidPresets: [],
-  },
-  'what-if-gravity-doubled': {
-    validPresets: [
-      {
-        inputs: [
-          { selector: 'input[type="range"]', value: '2' }
-        ],
-        expectedOutput: ''
-      }
-    ],
-    invalidPresets: [],
-  },
-  'what-if-earth-was-twice-bigger': {
-    validPresets: [
-      {
-        inputs: [
-          { selector: 'input[type="range"]', value: '1.5' }
-        ],
-        expectedOutput: ''
-      }
-    ],
-    invalidPresets: [],
-  },
-  'what-if-humans-lived-200-years': {
-    validPresets: [
-      {
-        inputs: [
-          { selector: 'input[type="range"]', value: '150' }
-        ],
-        expectedOutput: ''
-      }
-    ],
-    invalidPresets: [],
-  },
-  'what-if-dinosaurs-never-went-extinct': {
-    validPresets: [
-      {
-        inputs: [
-          { selector: 'input[type="range"]', value: '5' }
-        ],
-        expectedOutput: ''
-      }
-    ],
-    invalidPresets: [],
-  },
   'compound-interest-calculator': {
     validPresets: [
       {
@@ -2487,17 +2225,6 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
           { label: 'principal', value: '10000' },
           { label: 'rate', value: '10' },
           { label: 'tenure', value: '5' }
-        ],
-        expectedOutput: ''
-      }
-    ],
-    invalidPresets: [],
-  },
-  'life-timeline-simulator': {
-    validPresets: [
-      {
-        inputs: [
-          { selector: '#dob', value: '1995-06-15' }
         ],
         expectedOutput: ''
       }
@@ -2525,16 +2252,6 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
           { selector: '#ev-price-in', value: '1300000' }
         ],
         expectedOutput: ''
-      }
-    ],
-    invalidPresets: [],
-  },
-  'random-curiosity-generator': {
-    validPresets: [
-      {
-        inputs: [],
-        actionButtonText: 'Shuffle Random Fact',
-        expectedOutput: 'Fact'
       }
     ],
     invalidPresets: [],
@@ -2602,30 +2319,19 @@ export const toolInteractionConfigs: Record<string, ToolInteractionConfig> = {
     ],
     invalidPresets: [],
   },
-  'human-body-explorer': {
+  'pdf-viewer': {
+    // TODO: Configure valid and invalid workflow presets to enable integration contract testing.
+    // At least one valid workflow preset is required for the tool test suite to pass.
     validPresets: [
+      /*
       {
-        inputs: [],
-        expectedOutput: ''
+        inputs: [
+          { label: 'Example Label', value: 'example value' }
+        ],
+        actionButtonText: 'Convert',
+        expectedOutput: 'expected output text content',
       }
-    ],
-    invalidPresets: [],
-  },
-  'earth-history-timeline': {
-    validPresets: [
-      {
-        inputs: [],
-        expectedOutput: ''
-      }
-    ],
-    invalidPresets: [],
-  },
-  'screenshot-mockup-suite': {
-    validPresets: [
-      {
-        inputs: [],
-        expectedOutput: ''
-      }
+      */
     ],
     invalidPresets: [],
   },

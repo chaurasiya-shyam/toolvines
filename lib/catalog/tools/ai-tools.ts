@@ -77,48 +77,6 @@ export const aiTools: Tool[] = [
     ],
   },
   {
-    id: 'commit-message-generator',
-    name: 'AI Commit Message Generator',
-    description: 'Write a Git commit message from a diff or a short note.',
-    fullDescription:
-      'Paste a diff or describe your change and get a message in the Conventional Commits style, with a ready git commit command.',
-    categoryId: 'ai-tools',
-    category: 'AI Tools',
-    family: 'ai',
-    icon: '💻',
-    available: true,
-    howToSteps: [
-      { name: 'Paste your change', text: 'Use the output of git diff --staged, or describe the change in your own words.' },
-      { name: 'Add details if you need them', text: 'Choose a type, add a ticket such as Closes #142, or mark a breaking change.' },
-      { name: 'Copy the message or command', text: 'Copy only the message, or the full git commit command.' },
-    ],
-    faq: [
-      {
-        question: 'Does it follow Conventional Commits?',
-        answer: 'Yes. Messages look like “fix(cart): count item quantity in total”, with a body and footer when useful.',
-      },
-      {
-        question: 'What should I paste for the best message?',
-        answer: 'The output of git diff --staged for one change. If a commit mixes several changes, split it first, because one message cannot describe them all well.',
-      },
-      {
-        question: 'Is it safe to paste a private diff?',
-        answer: 'The text is sent to our server and an AI model on AWS. Remove passwords and keys, and follow your company’s rules on sharing code.',
-      },
-    ],
-    keywords: [
-      'commit message generator',
-      'git commit helper',
-      'conventional commits helper',
-      'ai git helper',
-      'git commit message generator',
-      'generate commit messages online',
-      'conventional commit generator',
-      'ai commit helper free',
-      'write git commit logs',
-    ],
-  },
-  {
     id: 'readme-generator',
     name: 'AI Project README Generator',
     description: 'Create a README.md for your project from a short description, with setup, usage and licence sections ready to edit.',
@@ -154,44 +112,6 @@ export const aiTools: Tool[] = [
       'project documentation builder',
       'ai readme creator free',
       'markdown readme helper',
-    ],
-  },
-  {
-    id: 'user-story-generator',
-    name: 'AI User Story Generator',
-    description: 'Turn a feature idea into user stories with Given, When, Then acceptance criteria, ready for Jira, Linear or any tracker.',
-    fullDescription:
-      'Describe a feature and get user stories with acceptance criteria in Given, When, Then form that your team can test.',
-    categoryId: 'ai-tools',
-    category: 'AI Tools',
-    family: 'ai',
-    icon: '🙋',
-    available: true,
-    howToSteps: [
-      { name: 'Describe the feature', text: 'Say who uses it, what they want to do and any rules or limits.' },
-      { name: 'Generate the stories', text: 'Each story gets acceptance criteria, including error cases.' },
-      { name: 'Refine and copy', text: 'Split a large story, add edge cases, then copy the text into Jira, Linear or any tracker.' },
-    ],
-    faq: [
-      {
-        question: 'What makes a good description?',
-        answer: 'Name the user, the goal and the rules. “Customers can keep up to 5 addresses” gives far better criteria than “add addresses”.',
-      },
-      {
-        question: 'Does it replace refinement with the team?',
-        answer: 'No. It gives you a first draft to discuss. Your team still decides scope and priority.',
-      },
-    ],
-    keywords: [
-      'user story generator',
-      'agile story writer',
-      'acceptance criteria builder',
-      'scrum user stories',
-      'agile user story generator',
-      'scrum story builder online',
-      'generate acceptance criteria free',
-      'product owner user stories helper',
-      'jira story helper',
     ],
   },
   {
@@ -573,84 +493,6 @@ export const aiTools: Tool[] = [
       'job posting creator free',
       'write job description template',
       'recruitment description writer',
-    ],
-  },
-  {
-    id: 'ai-sop-generator',
-    name: 'AI SOP Template Generator',
-    description: 'Turn rough steps into a numbered standard operating procedure with roles, checks and what to do when something goes wrong.',
-    fullDescription:
-      'List the steps you know and get a numbered procedure with roles, checks and what to do when something goes wrong.',
-    categoryId: 'ai-tools',
-    category: 'AI Tools',
-    family: 'ai',
-    icon: '📚',
-    available: true,
-    howToSteps: [
-      { name: 'Name the procedure', text: 'For example: opening the store in the morning.' },
-      { name: 'List steps and rules', text: 'Any order is fine. Add safety rules and who is responsible.' },
-      { name: 'Test it on the job', text: 'Ask someone who has not done the task to follow it, then fix what was unclear.' },
-    ],
-    faq: [
-      {
-        question: 'Does choosing ISO 9001 or HACCP make it compliant?',
-        answer: 'No. It arranges the document in a way that suits the standard. Your quality or safety lead must still review and approve it.',
-      },
-      {
-        question: 'Can I get a checklist instead?',
-        answer: 'Yes. Generate the procedure, then press “Turn it into a one-page checklist”.',
-      },
-    ],
-    keywords: [
-      'sop generator',
-      'standard operating procedures',
-      'business guidelines writer',
-      'process doc creator',
-      'sop builder online free',
-      'standard operating procedure writer',
-      'write business sop template',
-      'process documentation creator',
-    ],
-  },
-  {
-    id: 'ai-documentation-generator',
-    name: 'AI Code Documentation Writer',
-    description: 'Add clear documentation comments to a function or small file in JSDoc, Python docstring, Javadoc, C#, Go or Rust style.',
-    fullDescription:
-      'Paste a function or small file and get it back with documentation comments in JSDoc, Python docstring, Javadoc, C#, Go or Rust style.',
-    categoryId: 'ai-tools',
-    category: 'AI Tools',
-    family: 'ai',
-    icon: '📄',
-    available: true,
-    howToSteps: [
-      { name: 'Paste your code', text: 'One function, class or small file works best, up to 8,000 characters.' },
-      { name: 'Choose a comment style', text: 'Pick the one that matches your language.' },
-      { name: 'Compare and copy', text: 'Check that the code itself did not change, then paste it back.' },
-    ],
-    faq: [
-      {
-        question: 'Does it change my code?',
-        answer: 'It is told to add comments only. Compare the two versions, or check the diff in Git, before you commit.',
-      },
-      {
-        question: 'How much code can I paste?',
-        answer: 'Up to 8,000 characters, about 200 lines. Document a large file one function or class at a time.',
-      },
-      {
-        question: 'Is it safe to paste private code?',
-        answer: 'The code is sent to our server and an AI model on AWS. Remove passwords and keys, and follow your company’s rules on sharing code.',
-      },
-    ],
-    keywords: [
-      'code documentation generator',
-      'ai docstrings writer',
-      'javascript comments maker',
-      'python documentation helper',
-      'generate code comments online',
-      'ai docstring generator free',
-      'javascript documentation writer',
-      'python docstring helper',
     ],
   },
 ];

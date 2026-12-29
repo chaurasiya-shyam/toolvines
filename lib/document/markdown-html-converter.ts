@@ -530,7 +530,7 @@ export function wrapFullHtmlDocument(bodyHtml: string, title = 'Document Export'
     pre { background: #0f172a; color: #f8fafc; padding: 1rem; border-radius: 0.75rem; overflow-x: auto; }
     code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em; }
     :not(pre) > code { background: #f1f5f9; padding: 0.15em 0.35em; border-radius: 0.3rem; }
-    blockquote { border-left: 4px solid #6366f1; margin: 1rem 0; padding: 0.25rem 1rem; color: #475569; background: #f8fafc; }
+    blockquote { border-left: 4px solid #1b8a68; margin: 1rem 0; padding: 0.25rem 1rem; color: #475569; background: #f8fafc; }
     table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
     th, td { border: 1px solid #cbd5e1; padding: 0.5rem 0.75rem; text-align: left; }
     th { background: #f1f5f9; font-weight: 700; }

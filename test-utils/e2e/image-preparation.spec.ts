@@ -44,7 +44,7 @@ test.describe('ToolVines website strict image preparation', () => {
   test('compressor reports invalid input, preserves dimensions, and rejects impossible target', async ({ page }) => {
     await page.goto('/tools/image-compressor');
     await expect(page.locator('body')).toHaveAttribute('data-hydrated', 'true', {timeout:20_000});
-    const input = page.locator('input[type="file"]').first();
+    const input = page.getByRole('region', { name: /Image Compressor workspace/ }).locator('input[type="file"]').first();
     await input.setInputFiles({name:'bad.png',mimeType:'image/png',buffer:Buffer.from('not a PNG')});
     await expect(page.getByText(/Unsupported or invalid JPEG, PNG, or WebP image/).first()).toBeVisible();
     const generated = await page.evaluate(async()=>{ const c=document.createElement('canvas');c.width=120;c.height=90;const x=c.getContext('2d')!;x.fillStyle='navy';x.fillRect(0,0,120,90);x.fillStyle='gold';x.fillRect(20,20,50,40);return c.toDataURL('image/png').split(',')[1]; });
@@ -54,7 +54,7 @@ test.describe('ToolVines website strict image preparation', () => {
     await page.getByRole('button',{name:'PNG',exact:true}).first().click();
     await target.fill('0.01');
     await page.getByRole('button',{name:'Compress Image',exact:true}).click();
-    await expect(page.getByText(/PNG cannot fit the byte limit/).first()).toBeVisible();
+    await expect(page.getByText(/A PNG of this picture cannot be that small/).first()).toBeVisible();
     await target.fill('30');
     await page.getByRole('button',{name:'Compress Image',exact:true}).click();
     await expect(page.getByText('1 image compressed.')).toBeVisible();

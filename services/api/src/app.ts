@@ -6,12 +6,7 @@ import { getDynamoAiTableName, isDynamoAiStateConfigured } from '@/lib/ai/dynamo
 import { handleAiProcess, handleAiStatus, handleAiStream } from '@/lib/server/handlers/ai';
 import { handleOgSvg } from '@/lib/server/handlers/og';
 import {
-  handleCountries,
-  handleGeocodingReverse,
-  handleNetworkGeolocate,
   handleSatelliteData,
-  handleSpaceApod,
-  handleSpaceLaunches,
   handleWorldbank,
 } from '@/lib/server/handlers/proxy-feeds';
 import { handleFeedback, handleTelemetryError } from '@/lib/server/handlers/webhooks';
@@ -127,12 +122,7 @@ export function createApiApp(): Hono {
   app.post('/api/ai/process', (c) => handleAiProcess(c.req.raw));
   app.post('/api/ai/stream', (c) => handleAiStream(c.req.raw));
 
-  app.get('/api/countries', (c) => handleCountries(c.req.raw));
-  app.get('/api/geocoding/reverse', (c) => handleGeocodingReverse(c.req.raw));
   app.get('/api/satellite-data', () => handleSatelliteData());
-  app.get('/api/space-apod', (c) => handleSpaceApod(c.req.raw));
-  app.get('/api/space/launches', () => handleSpaceLaunches());
-  app.get('/api/network/geolocate', (c) => handleNetworkGeolocate(c.req.raw));
   app.get('/api/worldbank', (c) => handleWorldbank(c.req.raw));
 
   app.post('/api/feedback', (c) => handleFeedback(c.req.raw));

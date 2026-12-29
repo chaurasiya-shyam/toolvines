@@ -1,25 +1,16 @@
-import {
-  prepareImage,
-  inspectImage,
-} from "../../../../lib/image-processing/browser.ts";
 import { createWorker } from "tesseract.js";
-export async function recognize(file, lang) {
-  if (lang !== "eng" && lang !== "hin") throw Error("invalidInput");
-  const info = await inspectImage(file);
-  const scale = Math.min(
-    1,
-    Math.sqrt(3_000_000 / (info.width * info.height)),
-    2000 / Math.max(info.width, info.height),
-  );
-  const img = await prepareImage(file, {
-    format: "jpeg",
-    width: Math.max(1, Math.floor(info.width * scale)),
-    height: Math.max(1, Math.floor(info.height * scale)),
-    quality: 0.92,
-    fit: "contain",
-  });
+import {
+  fitWithinOutputLimit,
+  prepareImage,
+} from "../../../../lib/image-processing/browser.ts";
+import { photoSize } from "./pdf";
+
+const LANGUAGES = { eng: ["eng"], hin: ["hin"], both: ["hin", "eng"] };
+/** Opens the text reader once, so many pages can be read without loading it again. */
+export async function openTextReader(lang) {
+  if (!Object.hasOwn(LANGUAGES, lang)) throw Error("invalidInput");
   const base = new URL("./local-assets/ocr/", location.href).href;
-  const worker = await createWorker(lang, 1, {
+  const worker = await createWorker(LANGUAGES[lang], 1, {
     workerPath: base + "worker.min.js",
     corePath: base + "tesseract-core-lstm.wasm.js",
     langPath: base,
@@ -28,17 +19,29 @@ export async function recognize(file, lang) {
     gzip: true,
     errorHandler: () => {},
   });
-  let timer;
-  try {
-    const data = await Promise.race([
-      worker.recognize(img.blob),
-      new Promise((_, reject) => {
-        timer = setTimeout(() => reject(Error("ocrTimeout")), 60_000);
-      }),
-    ]);
-    return data.data.text.slice(0, 100_000);
-  } finally {
-    clearTimeout(timer);
-    await worker.terminate();
-  }
+  return {
+    async read(picture) {
+      let timer;
+      try {
+        const { data } = await Promise.race([
+          worker.recognize(picture),
+          new Promise((_, reject) => {
+            timer = setTimeout(() => reject(Error("ocrTimeout")), 90_000);
+          }),
+        ]);
+        return data.text;
+      } finally {
+        clearTimeout(timer);
+      }
+    },
+    close: () => worker.terminate(),
+  };
+}
+/** A photo turned upright and brought to a size that is read well. */
+export async function photoForReading(file) {
+  const size = await photoSize(file);
+  const { width, height } = fitWithinOutputLimit(size.width, size.height, 2600);
+  return (
+    await prepareImage(file, { format: "jpeg", width, height, quality: 0.92 })
+  ).blob;
 }

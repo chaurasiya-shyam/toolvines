@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Star, Clock, Trash2, ArrowRight, MessageSquare, RefreshCw, Info, AlertTriangle } from 'lucide-react';
+import { Star, Clock, Trash2, ArrowRight, MessageSquare, RefreshCw, Info } from 'lucide-react';
 import { getLightToolById as getToolById } from '@/lib/catalog/light';
 import { getRecentlyUsed, getFavorites, toggleFavorite } from '@/lib/cross-tool-history';
 import { getToolLink } from '@/lib/site-url';

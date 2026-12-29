@@ -8,13 +8,13 @@ export function GET() {
   return sitemapResponse([
     {
       url: 'https://toolvines.com/blog',
-      lastModified: formatLastMod(blogPosts[0]?.date),
+      lastModified: formatLastMod(blogPosts.map((post) => post.updated ?? post.date).sort().at(-1)),
       changeFrequency: 'daily',
       priority: 0.85,
     },
     ...blogPosts.map((post) => ({
       url: `https://toolvines.com/blog/${post.slug}`,
-      lastModified: formatLastMod(post.date),
+      lastModified: formatLastMod(post.updated ?? post.date),
       changeFrequency: 'weekly' as const,
       priority: 0.7,
     })),

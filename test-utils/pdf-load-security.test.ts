@@ -18,7 +18,7 @@ it('loads every PDF.js document with evaluation explicitly disabled', () => {
     }
   };
   scan(resolve(process.cwd(), 'components'));
-  expect(loadCount).toBeGreaterThanOrEqual(13);
+  expect(loadCount).toBeGreaterThanOrEqual(11);
 });
 
 it('pins the matching version and uses one local renderer with active content disabled', () => {

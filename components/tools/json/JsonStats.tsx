@@ -59,22 +59,22 @@ export function JsonStats({ input, output }: JsonStatsProps) {
       {items.map((item) => (
         <article
           key={item.label}
-          className="rounded-xl border border-slate-200 bg-white p-3"
+          className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900"
         >
           <p className="mb-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
             {item.label}
           </p>
           <div className="flex items-baseline gap-1.5 flex-wrap">
-            <p className="text-sm font-semibold text-slate-800">{item.value}</p>
+            <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">{item.value}</p>
             {item.suffix ? (
               <span
                 className={[
                   'text-[10px] font-bold rounded px-1 py-0.5',
                   item.highlight === 'green'
-                    ? 'bg-emerald-50 text-emerald-600'
+                    ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400'
                     : item.highlight === 'red'
-                      ? 'bg-red-50 text-red-600'
-                      : 'bg-slate-100 text-slate-500',
+                      ? 'bg-red-50 text-red-600 dark:bg-red-950/40 dark:text-red-400'
+                      : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400',
                 ].join(' ')}
               >
                 {item.suffix}

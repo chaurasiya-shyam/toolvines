@@ -196,7 +196,7 @@ export const UTILITIES_DEV_SEO_MAP: SeoEnrichmentMap = {
       { name: 'Copy Pure CSS or Tailwind Utilities', text: 'Export production background: linear-gradient(...) CSS or full-screen Wallpaper preview.' },
     ],
     faq: [
-      { question: 'Does CSS Gradient Generator support radial and conic gradients?', answer: 'Yes. Switch seamlessly between linear, radial, and conic CSS gradient types.' },
+      { question: 'Does CSS Gradient Generator support radial and conic gradients?', answer: 'Yes. Switch between linear, radial, and conic CSS gradient types.' },
       { question: 'Can I control exact percentage stop locations?', answer: 'Every color stop includes an individual percentage slider from 0% to 100%, plus a Reverse Stops button.' },
       { question: 'What happens when I click a preset palette like Aurora or Sunset?', answer: 'All stops update atomically to harmonious color stops that you can immediately fine-tune.' },
     ],

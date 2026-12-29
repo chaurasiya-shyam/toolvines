@@ -28,16 +28,16 @@
    "id": "image-tools",
    "tools": [
     {
-     "id": "qr-code-generator",
-     "name": "Dynamic QR Code Generator"
-    },
-    {
      "id": "image-compressor",
      "name": "Image Compressor"
     },
     {
      "id": "image-resizer",
      "name": "Image Resizer"
+    },
+    {
+     "id": "qr-code-generator",
+     "name": "QR Code Generator"
     },
     {
      "id": "universal-image-converter",
@@ -149,7 +149,7 @@
   },
   {
    "id": "qr-code-generator",
-   "name": "Dynamic QR Code Generator"
+   "name": "QR Code Generator"
   },
   {
    "id": "case-converter",

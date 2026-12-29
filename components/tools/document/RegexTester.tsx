@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { StatusBadge } from '@/components/tools/shared/StatusBadge';
-import { Check, Clipboard, Info, Play, Sparkles } from 'lucide-react';
+import { Info } from 'lucide-react';
 import { sanitizeUserText, TEXT_LIMITS } from '@/lib/validation';
 
 interface Preset {
@@ -174,7 +174,7 @@ export default function RegexTester() {
               key={preset.name}
               type="button"
               onClick={() => applyPreset(preset)}
-              className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white/70 dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-200 hover:border-indigo-500 hover:text-indigo-600 transition cursor-pointer"
+              className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white/70 dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-200 hover:border-indigo-500 hover:text-indigo-600 transition cursor-pointer dark:hover:text-indigo-400"
             >
               {preset.name}
             </button>

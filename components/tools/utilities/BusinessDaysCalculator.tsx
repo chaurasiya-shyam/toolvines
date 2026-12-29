@@ -342,7 +342,7 @@ export default function BusinessDaysCalculator() {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-slate-200 bg-white p-5">
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className="tv-label" htmlFor="biz-start">Start Date</label>
@@ -369,9 +369,9 @@ export default function BusinessDaysCalculator() {
             type="checkbox"
             checked={excludeHolidays}
             onChange={(e) => setExcludeHolidays(e.target.checked)}
-            className="h-4 w-4 rounded border-slate-300 text-indigo-600"
+            className="h-4 w-4 rounded border-slate-300 text-indigo-600 dark:border-slate-700 dark:text-indigo-400"
           />
-          <label htmlFor="exclude-holidays" className="text-sm font-medium text-slate-700">
+          <label htmlFor="exclude-holidays" className="text-sm font-medium text-slate-700 dark:text-slate-300">
             Exclude public holidays (via date.nager.at — free API)
           </label>
         </div>
@@ -407,12 +407,12 @@ export default function BusinessDaysCalculator() {
           </div>
 
           {result.holidays.length > 0 && (
-            <div className="rounded-2xl border border-slate-200 bg-white p-5">
-              <p className="mb-3 text-sm font-semibold text-slate-700">Excluded Public Holidays ({result.holidays.length})</p>
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+              <p className="mb-3 text-sm font-semibold text-slate-700 dark:text-slate-300">Excluded Public Holidays ({result.holidays.length})</p>
               <div className="max-h-48 space-y-1 overflow-y-auto">
                 {result.holidays.map((h) => (
-                  <div key={h.date} className="flex items-center justify-between rounded-lg bg-rose-50 px-3 py-1.5">
-                    <span className="text-xs font-semibold text-rose-700">{h.date}</span>
+                  <div key={h.date} className="flex items-center justify-between rounded-lg bg-rose-50 px-3 py-1.5 dark:bg-rose-950/40">
+                    <span className="text-xs font-semibold text-rose-700 dark:text-rose-300">{h.date}</span>
                     <span className="text-xs text-rose-500">{h.name}</span>
                   </div>
                 ))}
@@ -422,7 +422,7 @@ export default function BusinessDaysCalculator() {
         </div>
       )}
 
-      <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-500">
+      <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-950/40 dark:text-slate-400">
         Holiday data powered by <strong>date.nager.at</strong> — 100% free, no API key required. Supports 100+ countries.
       </div>
     </div>

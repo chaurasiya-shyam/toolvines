@@ -2,11 +2,14 @@
  * No network or storage calls. The output is a fresh raster, not a modified ID or PDF.
  * All crop coordinates refer to the decoded (EXIF-oriented) source.
  */
+import { drawSharp } from './frame';
+import { smallerPng } from './png-palette';
+
 export const IMAGE_PREPARATION_LIMITS = Object.freeze({
   inputBytes: 20 * 1024 * 1024,
   outputBytes: 20 * 1024 * 1024,
   maxDimension: 8192,
-  inputPixels: 24_000_000,
+  inputPixels: 52_000_000,
   outputPixels: 16_000_000,
 });
 export type RasterFormat = 'jpeg' | 'png' | 'webp';
@@ -19,8 +22,10 @@ export type PrepareImageOptions = {
   crop?: PixelCrop;
   fit?: ImageFit;
   maxBytes?: number;
-  /** Maximum encoder quality, 0.05–1. PNG quality is not adjustable. */
+  /** Maximum encoder quality, 0.05–1. */
   quality?: number;
+  /** PNG only: keep at most 256 colours when quality is below 0.9. A PNG over `maxBytes` always may. */
+  fewerColours?: boolean;
   signal?: AbortSignal;
 };
 export type ImageInfo = { width: number; height: number; format: RasterFormat };
@@ -203,10 +208,10 @@ export async function encodeWithinLimit(encode: (quality: number) => Promise<Blo
   };
   const first = await trial(cap);
   if (first.size <= limit) return { blob: first, quality: options.format === 'png' ? null : cap };
-  if (options.format === 'png') throw new Error('The PNG cannot fit the byte limit at these dimensions. Choose JPEG/WebP or smaller dimensions.');
+  if (options.format === 'png') throw new Error('A PNG of this picture cannot be that small. Save it as JPG or WebP, or make its width and height smaller.');
   const min = .05;
   let low = min, high = cap, best = await trial(min), bestQ = min;
-  if (best.size > limit) throw new Error('Cannot meet the byte limit at these dimensions. Reduce dimensions or increase the limit.');
+  if (best.size > limit) throw new Error('This picture cannot be that small at its current width and height. Make it smaller, or allow a bigger file.');
   for (let i = 0; i < 8 && high - low > .003; i++) {
     const mid = (high + low) / 2;
     const b = await trial(mid);
@@ -226,12 +231,24 @@ export async function prepareImage(file: Blob, options: PrepareImageOptions): Pr
       const ctx = canvas.getContext('2d');
       if (!ctx) throw new Error('Unable to allocate the requested image canvas.');
       if (options.format === 'jpeg') { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, g.width, g.height); }
-      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
       const c = g.crop;
-      ctx.drawImage(bitmap, c.x, c.y, c.width, c.height, g.dx, g.dy, g.dw, g.dh);
-      const result = await encodeWithinLimit((quality) => new Promise<Blob>((resolve, reject) => {
+      drawSharp(ctx, bitmap, { sx: c.x, sy: c.y, sw: c.width, sh: c.height }, g.dx, g.dy, g.dw, g.dh);
+      let result: { blob: Blob; quality: number | null } | undefined;
+      const encode = (quality: number) => new Promise<Blob>((resolve, reject) => {
         canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error('Unable to encode image.')), MIME[options.format], quality);
-      }), options);
+      });
+      if (options.format === 'png') {
+        const full = await encode(1), quality = options.quality ?? 1;
+        abort(options.signal);
+        const tooBig = full.size > (options.maxBytes ?? L.outputBytes);
+        if (tooBig || (options.fewerColours && options.maxBytes === undefined && quality < .9)) {
+          const colours = tooBig || quality >= .7 ? 256 : quality >= .4 ? 128 : 64;
+          const small = await smallerPng(ctx.getImageData(0, 0, g.width, g.height), colours, options.maxBytes);
+          abort(options.signal);
+          if (small && small.size < full.size) result = { blob: small, quality: null };
+        }
+      }
+      result ??= await encodeWithinLimit(encode, options);
       const output = readRasterHeader(new Uint8Array(await result.blob.arrayBuffer()));
       abort(options.signal);
       if (output.format !== options.format || output.width !== g.width || output.height !== g.height) throw new Error('Output verification failed.');

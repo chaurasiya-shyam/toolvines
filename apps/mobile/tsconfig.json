@@ -3,7 +3,7 @@
     "target": "ES2022",
     "module": "ESNext",
     "moduleResolution": "Bundler",
-    "lib": ["ES2022", "DOM"],
+    "lib": ["ES2023", "DOM"],
     "strict": true,
     "noEmit": true,
     "skipLibCheck": true
@@ -11,6 +11,8 @@
   "include": [
     "../../lib/local-work/recipes.ts",
     "../../lib/local-work/calculators.ts",
-    "../../lib/image-processing/browser.ts"
+    "../../lib/image-processing/browser.ts",
+    "../../lib/document/pdf-layout.ts",
+    "../../lib/document/pdf-to-docx.ts"
   ]
 }

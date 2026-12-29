@@ -1,9 +1,11 @@
 'use client';
 
+import { useRevealResult } from '@/lib/hooks/useRevealResult';
 import { ArrowDown, ArrowUp, Download, FileImage, Trash2, Eye, X, RotateCcw, GripVertical, ZoomIn, ZoomOut, RotateCw, FlipHorizontal, FlipVertical } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import type { Tool } from '@/lib/catalog';
 import { ActionBtn } from '@/components/tools/shared/ActionBtn';
+import { drawSharp } from '@/lib/image-processing/frame';
 import { DropZone } from '@/components/tools/shared/DropZone';
 import { StatusBadge } from '@/components/tools/shared/StatusBadge';
 import { formatBytes, triggerDownload } from '@/lib/tool-utils';
@@ -96,9 +98,7 @@ async function resizeAndCompressImage(file: File, src: string, maxDimension = 19
     throw new Error('Canvas context not available.');
   }
 
-  context.imageSmoothingEnabled = true;
-  context.imageSmoothingQuality = 'high';
-  context.drawImage(image, 0, 0, width, height);
+  drawSharp(context, image, { sx: 0, sy: 0, sw: image.naturalWidth || image.width, sh: image.naturalHeight || image.height }, 0, 0, width, height);
 
   const exportMime = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
   const blob = await new Promise<Blob>((resolve, reject) => {
@@ -123,6 +123,7 @@ export default function ImageToPdf({ tool: _tool }: { tool: Tool }) {
   const [outputName, setOutputName] = useState('images-document.pdf');
   const [status, setStatus] = useState<UiStatus>(null);
   const [pdfBlob, setPdfBlob] = useState<Blob | null>(null);
+  const resultRef = useRevealResult(pdfBlob);
   const [previewItem, setPreviewItem] = useState<Item | null>(null);
   const [previewZoom, setPreviewZoom] = useState(1.0);
   const [previewRotation, setPreviewRotation] = useState(0);
@@ -320,11 +321,11 @@ export default function ImageToPdf({ tool: _tool }: { tool: Tool }) {
       <DropZone
         accept="image/jpeg,image/png,image/webp,image/avif,image/bmp,image/tiff"
         multiple
+        compactLabel={items.length > 0 ? 'Add more photos' : undefined}
         onFiles={onFiles}
         minSize={1024}
         maxSize={50 * 1024 * 1024}
-        label="Drop images to convert into one PDF"
-        sublabel="JPG, PNG, and WebP are recommended"
+        sublabel="JPG, PNG or WebP. You can pick several."
         icon={<FileImage className="h-5 w-5" />}
       />
 
@@ -332,7 +333,7 @@ export default function ImageToPdf({ tool: _tool }: { tool: Tool }) {
         <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">{items.length} image(s) queued</p>
+              <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">{items.length} {items.length === 1 ? 'photo' : 'photos'}</p>
               <p className="text-xs text-slate-500 dark:text-slate-400">Total size: {formatBytes(totalSize)}</p>
             </div>
             <ActionBtn variant="ghost" onClick={clearAllItems} disabled={isProcessing} icon={<Trash2 className="h-4 w-4" />}>Clear</ActionBtn>
@@ -354,7 +355,7 @@ export default function ImageToPdf({ tool: _tool }: { tool: Tool }) {
                     <img src={item.src} alt={item.file.name} className="h-full w-full object-cover" />
                   </div>
                 )}
-                <GripVertical className="h-4 w-4 text-slate-400 dark:text-slate-500 shrink-0" />
+                <GripVertical className="hidden h-4 w-4 shrink-0 text-slate-400 dark:text-slate-500 sm:block" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium text-slate-800 dark:text-slate-100">{item.file.name}</p>
                   <p className="text-xs text-slate-500 dark:text-slate-400">{formatBytes(item.file.size)}</p>
@@ -365,7 +366,8 @@ export default function ImageToPdf({ tool: _tool }: { tool: Tool }) {
                 <button
                   type="button"
                   onClick={() => openPreview(item)}
-                  className="tv-icon-btn hover:text-indigo-600"
+                  aria-label={`See ${item.file.name}`}
+                  className="tv-icon-btn hidden hover:text-indigo-600 sm:inline-flex dark:hover:text-indigo-400"
                   title="Preview Image"
                 >
                   <Eye className="h-4 w-4" />
@@ -378,7 +380,7 @@ export default function ImageToPdf({ tool: _tool }: { tool: Tool }) {
           </ul>
 
           <div className="mt-4">
-            <label className="tv-label">Output filename</label>
+            <label className="tv-label">File name</label>
             <input aria-label="Output filename" value={outputName} onChange={(event) => setOutputName(event.target.value)} disabled={isProcessing} className="tv-input" maxLength={120} />
           </div>
 
@@ -420,17 +422,17 @@ export default function ImageToPdf({ tool: _tool }: { tool: Tool }) {
               checked={optimizeImages}
               onChange={(e) => setOptimizeImages(e.target.checked)}
               disabled={isProcessing}
-              className="h-4 w-4 rounded border-slate-300 text-indigo-650 focus:ring-indigo-500 cursor-pointer"
+              className="h-4 w-4 rounded border-slate-300 text-indigo-650 focus:ring-indigo-500 cursor-pointer dark:border-slate-700 dark:text-indigo-400"
             />
-            <label htmlFor="optimizeImages" className="text-xs font-semibold text-slate-700 cursor-pointer select-none">
-              Optimize & compress large images (Recommended)
+            <label htmlFor="optimizeImages" className="text-xs font-semibold text-slate-700 cursor-pointer select-none dark:text-slate-300">
+              Make large photos smaller (recommended)
             </label>
           </div>
 
           {/* Progress Bar */}
           {isProcessing && (
-            <div className="mt-4 rounded-xl border border-indigo-150 bg-indigo-50/20 p-4 space-y-2">
-              <div className="flex items-center justify-between text-xs font-bold text-indigo-700">
+            <div className="mt-4 rounded-xl border border-indigo-150 bg-indigo-50/20 p-4 space-y-2 dark:bg-indigo-950/40 dark:border-indigo-900">
+              <div className="flex items-center justify-between text-xs font-bold text-indigo-700 dark:text-indigo-300">
                 <span className="flex items-center gap-1.5">
                   <div className="h-3.5 w-3.5 rounded-full border-2 border-indigo-600 border-t-transparent animate-spin" />
                   Generating PDF document...
@@ -448,9 +450,9 @@ export default function ImageToPdf({ tool: _tool }: { tool: Tool }) {
             </div>
           )}
 
-          <div className="mt-4 flex flex-wrap gap-3">
-            <ActionBtn onClick={convert} loading={loading || isProcessing} icon={<Download className="h-4 w-4" />}>
-              {pdfBlob ? 'Re-convert to PDF' : 'Convert to PDF'}
+          <div className="tv-main-action mt-4 flex gap-3 rounded-xl bg-white dark:bg-slate-900">
+            <ActionBtn className="flex-1 sm:flex-none" onClick={convert} loading={loading || isProcessing} icon={<Download className="h-4 w-4" />}>
+              {pdfBlob ? 'Make it again' : 'Convert to PDF'}
             </ActionBtn>
             <ActionBtn
               variant="ghost"
@@ -466,11 +468,11 @@ export default function ImageToPdf({ tool: _tool }: { tool: Tool }) {
           {error ? <div className="mt-4"><StatusBadge type="error">{error}</StatusBadge></div> : null}
 
           {pdfBlob && (
-            <div className="mt-6 rounded-2xl border border-emerald-100 bg-emerald-50/50 p-4 space-y-3">
+            <div ref={resultRef} className="scroll-mt-24 mt-6 rounded-2xl border border-emerald-100 bg-emerald-50/50 p-4 space-y-3 dark:bg-emerald-950/40 dark:border-emerald-900">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div>
-                  <h4 className="text-sm font-semibold text-emerald-900">✅ PDF Created Successfully</h4>
-                  <p className="text-xs text-slate-600 mt-0.5">Preview below or download. Add more images and convert again to replace.</p>
+                  <h4 className="text-sm font-semibold text-emerald-900 dark:text-emerald-300">Your PDF is ready</h4>
+                  <p className="text-xs text-slate-600 mt-0.5 dark:text-slate-400">Check it below, then download.</p>
                 </div>
                 <div className="flex flex-wrap gap-2 shrink-0">
                   <ActionBtn
@@ -485,11 +487,11 @@ export default function ImageToPdf({ tool: _tool }: { tool: Tool }) {
                     loading={loading}
                     icon={<RotateCcw className="h-4 w-4" />}
                   >
-                    Re-convert
+                    Make it again
                   </ActionBtn>
                 </div>
               </div>
-              <div className="h-[380px] w-full rounded-xl overflow-hidden border border-slate-200">
+              <div className="h-[380px] w-full rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800">
                 <PdfViewer file={pdfBlob} filename={outputName} />
               </div>
             </div>

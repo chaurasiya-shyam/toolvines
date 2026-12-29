@@ -154,14 +154,14 @@ const MAX_FILE_SIZE_MB = 50;
     <div className="space-y-6 relative">
       {/* Loading Overlay */}
       {loading && (
-        <div className="absolute inset-0 z-50 bg-white/60 backdrop-blur-xs flex flex-col items-center justify-center rounded-2xl gap-3 animate-in fade-in duration-150">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-indigo-200 border-t-indigo-600" />
-          <p className="text-xs font-bold text-slate-600">Processing Base64 thread...</p>
+        <div className="absolute inset-0 z-50 bg-white/60 backdrop-blur-xs flex flex-col items-center justify-center rounded-2xl gap-3 animate-in fade-in duration-150 dark:bg-slate-900">
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-indigo-200 border-t-indigo-600 dark:border-indigo-800" />
+          <p className="text-xs font-bold text-slate-600 dark:text-slate-400">Processing Base64 thread...</p>
         </div>
       )}
 
       {/* Mode switcher tabs */}
-      <div className="flex overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+      <div className="flex overflow-hidden rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-950/40">
         {(['encode', 'decode'] as const).map((tab) => (
           <button
             key={tab}
@@ -172,24 +172,24 @@ const MAX_FILE_SIZE_MB = 50;
             }}
             disabled={loading}
             className={`flex-1 py-2.5 text-xs font-semibold text-center transition-all ${
-              activeTab === tab ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-500 hover:text-slate-700'
+              activeTab === tab ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
             }`}
           >
-            {tab === 'encode' ? '🔒 File to Base64 (Encode)' : '🔓 Base64 to File (Decode)'}
+            {tab === 'encode' ? 'File to Base64 (Encode)' : 'Base64 to File (Decode)'}
           </button>
         ))}
       </div>
 
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Left Input Panel */}
-        <div className="lg:col-span-6 space-y-5 rounded-2xl border border-slate-200 bg-white p-5">
-          <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider border-b border-slate-100 pb-3">
+        <div className="lg:col-span-6 space-y-5 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+          <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider border-b border-slate-100 pb-3 dark:text-slate-200 dark:border-slate-800">
             {activeTab === 'encode' ? 'File Input' : 'Base64 Input'}
           </h3>
 
           {activeTab === 'encode' ? (
             <div className="space-y-4">
-              <div className="flex bg-slate-100 p-1 rounded-xl text-xs font-semibold gap-1 mb-2">
+              <div className="flex bg-slate-100 p-1 rounded-xl text-xs font-semibold gap-1 mb-2 dark:bg-slate-800">
                 <button
                   type="button"
                   onClick={() => {
@@ -199,11 +199,11 @@ const MAX_FILE_SIZE_MB = 50;
                   }}
                   className={`flex-1 py-1.5 rounded-lg text-center cursor-pointer transition-all ${
                     inputType === 'text'
-                      ? 'bg-white text-indigo-700 shadow-xs font-bold'
-                      : 'text-slate-500 hover:text-slate-900'
+                      ? 'bg-white text-indigo-700 shadow-xs font-bold dark:bg-slate-900 dark:text-indigo-300'
+                      : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
                   }`}
                 >
-                  ✍️ Text Input
+                  Text Input
                 </button>
                 <button
                   type="button"
@@ -214,11 +214,11 @@ const MAX_FILE_SIZE_MB = 50;
                   }}
                   className={`flex-1 py-1.5 rounded-lg text-center cursor-pointer transition-all ${
                     inputType === 'file'
-                      ? 'bg-white text-indigo-700 shadow-xs font-bold'
-                      : 'text-slate-500 hover:text-slate-900'
+                      ? 'bg-white text-indigo-700 shadow-xs font-bold dark:bg-slate-900 dark:text-indigo-300'
+                      : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
                   }`}
                 >
-                  📁 File Upload
+                  File Upload
                 </button>
               </div>
 
@@ -245,7 +245,7 @@ const MAX_FILE_SIZE_MB = 50;
                     onClick={handleSelectFileClick}
                     onDrop={handleDrop}
                     onDragOver={handleDragOver}
-                    className="border-2 border-dashed border-slate-200 hover:border-indigo-400 transition-all rounded-xl p-8 text-center cursor-pointer bg-slate-50/50 relative"
+                    className="border-2 border-dashed border-slate-200 hover:border-indigo-400 transition-all rounded-xl p-8 text-center cursor-pointer bg-slate-50/50 relative dark:border-slate-800 dark:bg-slate-950/40"
                   >
                     <input
                       ref={fileInputRef}
@@ -257,7 +257,7 @@ const MAX_FILE_SIZE_MB = 50;
                     />
                     <div className="flex flex-col items-center justify-center space-y-2">
                       <Upload className={`h-6 w-6 text-slate-400 ${loading ? 'animate-pulse' : ''}`} />
-                      <p className="text-xs font-semibold text-slate-600">
+                      <p className="text-xs font-semibold text-slate-600 dark:text-slate-400">
                         {selectedFile
                           ? `Selected: ${selectedFile.name} (${(selectedFile.size / 1024).toFixed(1)} KB)`
                           : 'Click to select or drag and drop any file'}
@@ -303,7 +303,7 @@ const MAX_FILE_SIZE_MB = 50;
 
         {/* Right Output Panel */}
         <div className="lg:col-span-6">
-          <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-xs h-full flex flex-col justify-between min-h-[350px]">
+          <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-indigo-50 p-6 shadow-xs h-full flex flex-col justify-between min-h-[350px] dark:border-indigo-900 dark:from-indigo-950/40 dark:to-indigo-950/40">
             {activeTab === 'encode' ? (
               <div className="space-y-4 flex-grow flex flex-col justify-between">
                 <div>
@@ -316,18 +316,18 @@ const MAX_FILE_SIZE_MB = 50;
                     readOnly
                     rows={11}
                     value={encodedOutput}
-                    className="tv-textarea mt-3 font-mono text-xs bg-white/70 border-indigo-150 focus:border-indigo-150 cursor-default whitespace-pre-wrap break-all"
+                    className="tv-textarea mt-3 font-mono text-xs bg-white/70 border-indigo-150 focus:border-indigo-150 cursor-default whitespace-pre-wrap break-all dark:bg-slate-900 dark:border-indigo-900"
                     placeholder="Base64 output will appear here after uploading a file..."
                   />
                 </div>
-                <div className="flex justify-end gap-3 border-t border-indigo-100/50 pt-4">
+                <div className="flex justify-end gap-3 border-t border-indigo-100/50 pt-4 dark:border-indigo-900">
                   {encodedOutput && (
                     <button
                       onClick={() => {
                         const blob = new Blob([encodedOutput], { type: 'text/plain;charset=utf-8' });
                         triggerDownload(blob, `${selectedFile?.name || 'file'}-base64.txt`);
                       }}
-                      className="py-2 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-xl text-xs font-semibold shadow-xs transition"
+                      className="py-2 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-xl text-xs font-semibold shadow-xs transition dark:bg-slate-800 dark:text-slate-300 dark:border-slate-800"
                     >
                       Download text file
                     </button>
@@ -338,8 +338,8 @@ const MAX_FILE_SIZE_MB = 50;
             ) : (
               <div className="flex flex-col items-center justify-center h-full text-center p-8 space-y-4 flex-grow">
                 <FileText className="h-12 w-12 text-indigo-400" />
-                <h4 className="text-sm font-bold text-slate-800">Ready to Decode</h4>
-                <p className="text-xs text-slate-500 leading-relaxed max-w-xs">
+                <h4 className="text-sm font-bold text-slate-800 dark:text-slate-200">Ready to Decode</h4>
+                <p className="text-xs text-slate-500 leading-relaxed max-w-xs dark:text-slate-400">
                   Paste a base64 encoded string or Data URL, specify the output file name, and click Decode to retrieve the original binary file.
                 </p>
               </div>

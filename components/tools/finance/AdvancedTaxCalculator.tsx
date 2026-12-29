@@ -168,17 +168,17 @@ export default function AdvancedTaxCalculator({ tool }: ToolRendererProps) {
   return (
     <div className="space-y-5">
       {/* Settings Row */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
         <div>
-          <h3 className="text-sm font-bold text-slate-800">Income Tax Calculator & Regime Planner</h3>
-          <p className="text-xs text-slate-500">Compare new and old regimes for residents under 60. Rules checked {TAX_RULES_REVIEWED_ON}.{' '}
-            <a href={TAX_RULES_SOURCE_URL} target="_blank" rel="noopener noreferrer" className="font-semibold text-indigo-700 underline">Income Tax Department</a>
+          <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200">Your income</h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400">Compare new and old regimes for residents under 60. Rules checked {TAX_RULES_REVIEWED_ON}.{' '}
+            <a href={TAX_RULES_SOURCE_URL} target="_blank" rel="noopener noreferrer" className="font-semibold text-indigo-700 underline dark:text-indigo-300">Income Tax Department</a>
           </p>
         </div>
-        <div className="flex rounded-lg bg-slate-100 p-1">
+        <div className="flex rounded-lg bg-slate-100 p-1 dark:bg-slate-800">
           {FISCAL_YEARS.map(fy => (
             <button key={fy} onClick={() => setFiscalYear(fy)}
-              className={`rounded-md px-3 py-1.5 text-xs font-bold transition-all ${fiscalYear === fy ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600'}`}>
+              className={`rounded-md px-3 py-1.5 text-xs font-bold transition-all ${fiscalYear === fy ? 'bg-white text-indigo-700 shadow-sm dark:bg-slate-900 dark:text-indigo-300' : 'text-slate-600 dark:text-slate-400'}`}>
               FY {fy}
             </button>
           ))}
@@ -186,20 +186,20 @@ export default function AdvancedTaxCalculator({ tool }: ToolRendererProps) {
       </div>
 
       {(fiscalYear === '2026-27' || fiscalYear === '2025-26') && (
-        <div className="rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-xs text-emerald-800 font-semibold">
-          🎉 <strong>Budget 2025 Update:</strong> Under the New Regime, income up to ₹12 Lakhs is <strong>effectively tax-free</strong> (Sec 87A rebate). New slab structure applies (0–4L: 0%, 4–8L: 5%, 8–12L: 10%, 12–16L: 15%, 16–20L: 20%, 20–24L: 25%, 24L+: 30%).
+        <div className="rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-xs text-emerald-800 font-semibold dark:bg-emerald-950/40 dark:border-emerald-900 dark:text-emerald-300">
+          <strong>Budget 2025 Update:</strong> Under the New Regime, income up to ₹12 Lakhs is <strong>effectively tax-free</strong> (Sec 87A rebate). New slab structure applies (0–4L: 0%, 4–8L: 5%, 8–12L: 10%, 12–16L: 15%, 16–20L: 20%, 20–24L: 25%, 24L+: 30%).
         </div>
       )}
 
       {/* Tabs */}
-      <div className="flex flex-wrap rounded-xl bg-slate-100 p-1">
+      <div className="flex flex-wrap rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
         {[
-          { key: 'estimator', label: '⚖️ Regime Estimator' },
-          { key: 'deductions-planner', label: '📝 Deductions Planner' },
-          { key: 'advance-tax', label: '🏦 Advance Tax & SA' },
+          { key: 'estimator', label: 'Regime Estimator' },
+          { key: 'deductions-planner', label: 'Deductions Planner' },
+          { key: 'advance-tax', label: 'Advance Tax & SA' },
         ].map(t => (
           <button key={t.key} onClick={() => setActiveTab(t.key as TaxTab)}
-            className={`flex-1 min-w-[120px] rounded-lg py-2.5 text-center text-xs font-bold transition-all ${activeTab === t.key ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`}>
+            className={`flex-1 min-w-[120px] rounded-lg py-2.5 text-center text-xs font-bold transition-all ${activeTab === t.key ? 'bg-white text-indigo-700 shadow-sm dark:bg-slate-900 dark:text-indigo-300' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'}`}>
             {t.label}
           </button>
         ))}
@@ -209,22 +209,22 @@ export default function AdvancedTaxCalculator({ tool }: ToolRendererProps) {
       {activeTab === 'estimator' && (
         <div className="grid gap-6 lg:grid-cols-12">
           {/* Inputs */}
-          <div className="lg:col-span-5 space-y-5 rounded-2xl border border-slate-200 bg-white p-5">
-            <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider">Income Sources</h4>
+          <div className="lg:col-span-5 space-y-5 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+            <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider dark:text-slate-200">Income Sources</h4>
 
             {/* Salary */}
             <div>
-              <div className="flex justify-between text-xs font-semibold text-slate-600 mb-1">
+              <div className="flex justify-between text-xs font-semibold text-slate-600 mb-1 dark:text-slate-400">
                 <span>Annual {isSalaried ? 'Salary' : 'Business'} Income</span>
-                <span className="text-indigo-600">{fmtK(grossIncome)}</span>
+                <span className="text-indigo-600 dark:text-indigo-400">{fmtK(grossIncome)}</span>
               </div>
               <input aria-label="Annual gross income" type="range" min="100000" max="10000000" step="50000" value={grossIncome} onChange={e => setGrossIncome(Number(e.target.value))} className="w-full accent-indigo-600" />
               <input aria-label="Annual gross income" type="number" value={grossIncome === 0 ? '' : grossIncome} onChange={e => setGrossIncome(Number(e.target.value))} className="tv-input mt-2" placeholder="e.g. 1500000 (15 Lakhs)" />
             </div>
 
-            <div className="flex items-center justify-between bg-slate-50 rounded-lg px-3 py-2">
-              <label className="text-xs font-semibold text-slate-700" htmlFor="salaried-toggle">Salaried Employee?</label>
-              <input id="salaried-toggle" type="checkbox" checked={isSalaried} onChange={e => setIsSalaried(e.target.checked)} className="rounded text-indigo-600 focus:ring-indigo-500 h-4 w-4" />
+            <div className="flex items-center justify-between bg-slate-50 rounded-lg px-3 py-2 dark:bg-slate-950/40">
+              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300" htmlFor="salaried-toggle">Salaried Employee?</label>
+              <input id="salaried-toggle" type="checkbox" checked={isSalaried} onChange={e => setIsSalaried(e.target.checked)} className="rounded text-indigo-600 focus:ring-indigo-500 h-4 w-4 dark:text-indigo-400" />
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
@@ -258,83 +258,83 @@ export default function AdvancedTaxCalculator({ tool }: ToolRendererProps) {
           <div className="lg:col-span-7 space-y-5">
             {/* Summary Cards */}
             <div className="grid gap-4 sm:grid-cols-2">
-              <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-5 shadow-sm">
+              <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-indigo-50 p-5 shadow-sm dark:border-indigo-900 dark:from-indigo-950/40 dark:to-indigo-950/40">
                 <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest">New Regime Net Tax</span>
                 <div className="mt-1">
-                  <span className="text-3xl font-bold text-indigo-700">{fmtIN(taxResults.finalTaxNew)}</span>
+                  <span className="text-3xl font-bold text-indigo-700 dark:text-indigo-300">{fmtIN(taxResults.finalTaxNew)}</span>
                 </div>
-                <div className="mt-3 grid grid-cols-2 gap-2 text-[10px] text-slate-500 border-t border-indigo-100/50 pt-3">
-                  <div><span className="block">Taxable Income</span><span className="font-bold text-slate-700">{fmtK(taxResults.taxableNew)}</span></div>
-                  <div><span className="block">Effective Rate</span><span className="font-bold text-indigo-700">{taxResults.effectiveRateNew.toFixed(1)}%</span></div>
-                  <div><span className="block">Cess (4%)</span><span className="font-bold text-slate-700">{fmtIN(taxResults.cessNew)}</span></div>
-                  {taxResults.rebateNew > 0 && <div><span className="block text-emerald-600">87A Rebate</span><span className="font-bold text-emerald-600">−{fmtIN(taxResults.rebateNew)}</span></div>}
-                  {taxResults.capitalGainsTax > 0 && <div className="col-span-2"><span className="block">Capital Gains Tax</span><span className="font-bold text-orange-600">{fmtIN(taxResults.capitalGainsTax)}</span></div>}
+                <div className="mt-3 grid grid-cols-2 gap-2 text-[10px] text-slate-500 border-t border-indigo-100/50 pt-3 dark:text-slate-400 dark:border-indigo-900">
+                  <div><span className="block">Taxable Income</span><span className="font-bold text-slate-700 dark:text-slate-300">{fmtK(taxResults.taxableNew)}</span></div>
+                  <div><span className="block">Effective Rate</span><span className="font-bold text-indigo-700 dark:text-indigo-300">{taxResults.effectiveRateNew.toFixed(1)}%</span></div>
+                  <div><span className="block">Cess (4%)</span><span className="font-bold text-slate-700 dark:text-slate-300">{fmtIN(taxResults.cessNew)}</span></div>
+                  {taxResults.rebateNew > 0 && <div><span className="block text-emerald-600 dark:text-emerald-400">87A Rebate</span><span className="font-bold text-emerald-600 dark:text-emerald-400">−{fmtIN(taxResults.rebateNew)}</span></div>}
+                  {taxResults.capitalGainsTax > 0 && <div className="col-span-2"><span className="block">Capital Gains Tax</span><span className="font-bold text-orange-600 dark:text-orange-400">{fmtIN(taxResults.capitalGainsTax)}</span></div>}
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-violet-100 bg-gradient-to-br from-violet-50 to-fuchsia-50 p-5 shadow-sm">
+              <div className="rounded-2xl border border-violet-100 bg-gradient-to-br from-indigo-50 to-fuchsia-50 p-5 shadow-sm dark:border-violet-900 dark:from-indigo-950/40 dark:to-fuchsia-950/40">
                 <span className="text-[10px] font-bold text-violet-500 uppercase tracking-widest">Old Regime Net Tax</span>
                 <div className="mt-1">
-                  <span className="text-3xl font-bold text-violet-700">{fmtIN(taxResults.finalTaxOld)}</span>
+                  <span className="text-3xl font-bold text-violet-700 dark:text-violet-300">{fmtIN(taxResults.finalTaxOld)}</span>
                 </div>
-                <div className="mt-3 grid grid-cols-2 gap-2 text-[10px] text-slate-500 border-t border-violet-100/50 pt-3">
-                  <div><span className="block">Taxable Income</span><span className="font-bold text-slate-700">{fmtK(taxResults.taxableOld)}</span></div>
-                  <div><span className="block">Effective Rate</span><span className="font-bold text-violet-700">{taxResults.effectiveRateOld.toFixed(1)}%</span></div>
-                  <div><span className="block">Cess (4%)</span><span className="font-bold text-slate-700">{fmtIN(taxResults.cessOld)}</span></div>
-                  <div><span className="block">Total Deductions</span><span className="font-bold text-emerald-600">{fmtK(taxResults.totalDeductionsOld)}</span></div>
+                <div className="mt-3 grid grid-cols-2 gap-2 text-[10px] text-slate-500 border-t border-violet-100/50 pt-3 dark:text-slate-400 dark:border-violet-900">
+                  <div><span className="block">Taxable Income</span><span className="font-bold text-slate-700 dark:text-slate-300">{fmtK(taxResults.taxableOld)}</span></div>
+                  <div><span className="block">Effective Rate</span><span className="font-bold text-violet-700 dark:text-violet-300">{taxResults.effectiveRateOld.toFixed(1)}%</span></div>
+                  <div><span className="block">Cess (4%)</span><span className="font-bold text-slate-700 dark:text-slate-300">{fmtIN(taxResults.cessOld)}</span></div>
+                  <div><span className="block">Total Deductions</span><span className="font-bold text-emerald-600 dark:text-emerald-400">{fmtK(taxResults.totalDeductionsOld)}</span></div>
                 </div>
               </div>
             </div>
 
             {/* Recommendation */}
-            <div className={`rounded-2xl border p-5 flex items-center justify-between ${taxResults.finalTaxNew <= taxResults.finalTaxOld ? 'border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50' : 'border-violet-100 bg-gradient-to-br from-violet-50 to-fuchsia-50'}`}>
+            <div className={`rounded-2xl border p-5 flex items-center justify-between ${taxResults.finalTaxNew <= taxResults.finalTaxOld ? 'border-indigo-100 bg-gradient-to-br from-indigo-50 to-indigo-50 dark:border-indigo-900 dark:from-indigo-950/40 dark:to-indigo-950/40' : 'border-violet-100 bg-gradient-to-br from-indigo-50 to-fuchsia-50 dark:border-violet-900 dark:from-indigo-950/40 dark:to-fuchsia-950/40'}`}>
               <div className="space-y-1">
-                <div className="text-sm font-bold text-slate-800">
+                <div className="text-sm font-bold text-slate-800 dark:text-slate-200">
                   {taxResults.finalTaxNew < taxResults.finalTaxOld
                     ? `✅ New Regime saves ${fmtIN(taxResults.finalTaxOld - taxResults.finalTaxNew)} annually!`
                     : taxResults.finalTaxOld < taxResults.finalTaxNew
                       ? `✅ Old Regime saves ${fmtIN(taxResults.finalTaxNew - taxResults.finalTaxOld)} annually!`
-                      : '⚖️ Both regimes result in equal tax.'}
+                      : 'Both regimes result in equal tax.'}
                 </div>
-                <p className="text-xs text-slate-500">Review deduction eligibility in the Deductions Planner tab for a refined estimate.</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">Review deduction eligibility in the Deductions Planner tab for a refined estimate.</p>
               </div>
               <CopyBtn value={copyResultsText} />
             </div>
 
             {/* Slab breakdown */}
             <div className="grid gap-4 sm:grid-cols-2">
-              <div className="rounded-2xl border border-slate-200 bg-white p-4">
-                <h5 className="text-[10px] font-bold text-slate-700 uppercase tracking-wider mb-2">New Regime Slab Breakdown</h5>
-                <div className="space-y-1.5 font-mono text-[10px] text-slate-500">
+              <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+                <h5 className="text-[10px] font-bold text-slate-700 uppercase tracking-wider mb-2 dark:text-slate-300">New Regime Slab Breakdown</h5>
+                <div className="space-y-1.5 font-mono text-[10px] text-slate-500 dark:text-slate-400">
                   {taxResults.slabsNew.map((s, idx) => (
                     <div key={idx} className="flex justify-between">
                       <span>{s.slab} ({s.rate}%)</span>
-                      <span className={`font-semibold ${s.taxAmt > 0 ? 'text-slate-700' : 'text-slate-400'}`}>{fmtIN(s.taxAmt)}</span>
+                      <span className={`font-semibold ${s.taxAmt > 0 ? 'text-slate-700 dark:text-slate-300' : 'text-slate-400'}`}>{fmtIN(s.taxAmt)}</span>
                     </div>
                   ))}
-                  {taxResults.rebateNew > 0 && <div className="flex justify-between text-emerald-600"><span>87A Rebate</span><span>−{fmtIN(taxResults.rebateNew)}</span></div>}
+                  {taxResults.rebateNew > 0 && <div className="flex justify-between text-emerald-600 dark:text-emerald-400"><span>87A Rebate</span><span>−{fmtIN(taxResults.rebateNew)}</span></div>}
                   {taxResults.capitalGainsTax > 0 && (
                     <>
-                      <div className="flex justify-between text-orange-600"><span>STCG (20%)</span><span>{fmtIN(taxResults.stcgTax)}</span></div>
-                      <div className="flex justify-between text-orange-600"><span>LTCG (12.5%)</span><span>{fmtIN(taxResults.ltcgTax)}</span></div>
+                      <div className="flex justify-between text-orange-600 dark:text-orange-400"><span>STCG (20%)</span><span>{fmtIN(taxResults.stcgTax)}</span></div>
+                      <div className="flex justify-between text-orange-600 dark:text-orange-400"><span>LTCG (12.5%)</span><span>{fmtIN(taxResults.ltcgTax)}</span></div>
                     </>
                   )}
                 </div>
               </div>
-              <div className="rounded-2xl border border-slate-200 bg-white p-4">
-                <h5 className="text-[10px] font-bold text-slate-700 uppercase tracking-wider mb-2">Old Regime Slab Breakdown</h5>
-                <div className="space-y-1.5 font-mono text-[10px] text-slate-500">
+              <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+                <h5 className="text-[10px] font-bold text-slate-700 uppercase tracking-wider mb-2 dark:text-slate-300">Old Regime Slab Breakdown</h5>
+                <div className="space-y-1.5 font-mono text-[10px] text-slate-500 dark:text-slate-400">
                   {taxResults.slabsOld.map((s, idx) => (
                     <div key={idx} className="flex justify-between">
                       <span>{s.slab} ({s.rate}%)</span>
-                      <span className={`font-semibold ${s.taxAmt > 0 ? 'text-slate-700' : 'text-slate-400'}`}>{fmtIN(s.taxAmt)}</span>
+                      <span className={`font-semibold ${s.taxAmt > 0 ? 'text-slate-700 dark:text-slate-300' : 'text-slate-400'}`}>{fmtIN(s.taxAmt)}</span>
                     </div>
                   ))}
-                  {taxResults.rebateOld > 0 && <div className="flex justify-between text-emerald-600"><span>87A Rebate</span><span>−{fmtIN(taxResults.rebateOld)}</span></div>}
+                  {taxResults.rebateOld > 0 && <div className="flex justify-between text-emerald-600 dark:text-emerald-400"><span>87A Rebate</span><span>−{fmtIN(taxResults.rebateOld)}</span></div>}
                   {taxResults.capitalGainsTax > 0 && (
                     <>
-                      <div className="flex justify-between text-orange-600"><span>STCG (20%)</span><span>{fmtIN(taxResults.stcgTax)}</span></div>
-                      <div className="flex justify-between text-orange-600"><span>LTCG (12.5%)</span><span>{fmtIN(taxResults.ltcgTax)}</span></div>
+                      <div className="flex justify-between text-orange-600 dark:text-orange-400"><span>STCG (20%)</span><span>{fmtIN(taxResults.stcgTax)}</span></div>
+                      <div className="flex justify-between text-orange-600 dark:text-orange-400"><span>LTCG (12.5%)</span><span>{fmtIN(taxResults.ltcgTax)}</span></div>
                     </>
                   )}
                 </div>
@@ -347,8 +347,8 @@ export default function AdvancedTaxCalculator({ tool }: ToolRendererProps) {
       {/* ── DEDUCTIONS PLANNER TAB ── */}
       {activeTab === 'deductions-planner' && (
         <div className="grid gap-6 lg:grid-cols-12">
-          <div className="lg:col-span-6 space-y-4 rounded-2xl border border-slate-200 bg-white p-5">
-            <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider">Deduction Portfolio (Old Regime)</h4>
+          <div className="lg:col-span-6 space-y-4 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+            <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider dark:text-slate-200">Your deductions (old regime)</h4>
 
             {[
               { label: 'Section 80C — PPF, ELSS, EPF, LIC', value: ded80C, onChange: setDed80C, max: 150000, note: 'Max ₹1.5L' },
@@ -362,9 +362,9 @@ export default function AdvancedTaxCalculator({ tool }: ToolRendererProps) {
               { label: 'Section 80G — Donations', value: ded80G, onChange: setDed80G, max: 200000, note: '50% or 100% deductible' },
             ].map(({ label, value, onChange, max, note }) => (
               <div key={label}>
-                <div className="flex justify-between text-xs font-semibold text-slate-600 mb-1">
+                <div className="flex justify-between text-xs font-semibold text-slate-600 mb-1 dark:text-slate-400">
                   <span className="leading-tight">{label}</span>
-                  <span className="text-indigo-600 whitespace-nowrap ml-2">{fmtIN(Math.min(value, max))}</span>
+                  <span className="text-indigo-600 whitespace-nowrap ml-2 dark:text-indigo-400">{fmtIN(Math.min(value, max))}</span>
                 </div>
                 <input aria-label={label} type="range" min="0" max={max} step={max >= 100000 ? 5000 : 1000} value={value} onChange={e => onChange(Number(e.target.value))} className="w-full accent-indigo-600" />
                 <input aria-label={label} type="number" value={value === 0 ? '' : value} onChange={e => onChange(Number(e.target.value))} className="tv-input mt-1" placeholder={`Enter amount (${note})`} />
@@ -374,51 +374,51 @@ export default function AdvancedTaxCalculator({ tool }: ToolRendererProps) {
           </div>
 
           <div className="lg:col-span-6 space-y-5">
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-3">
-              <h4 className="text-sm font-bold text-slate-800">Deductions Summary</h4>
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-3 dark:border-slate-800 dark:bg-slate-900">
+              <h4 className="text-sm font-bold text-slate-800 dark:text-slate-200">Deductions Summary</h4>
               <div className="overflow-x-auto">
                 <table className="w-full text-xs border-collapse">
                   <thead>
-                    <tr className="border-b border-slate-200 text-slate-400 font-bold uppercase text-[10px]">
+                    <tr className="border-b border-slate-200 text-slate-400 font-bold uppercase text-[10px] dark:border-slate-800">
                       <th className="pb-2 text-left">Deduction</th>
                       <th className="pb-2 text-right">New Regime</th>
                       <th className="pb-2 text-right">Old Regime</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-50 text-[11px] text-slate-600">
+                  <tbody className="divide-y divide-slate-50 text-[11px] text-slate-600 dark:text-slate-400">
                     {deductionRows.filter(r => r.oldVal > 0 || r.newVal > 0).map((row, i) => (
                       <tr key={i}>
                         <td className="py-2 font-sans">{row.label}</td>
                         <td className="py-2 text-right text-slate-400">{row.newVal > 0 ? fmtIN(row.newVal) : '—'}</td>
-                        <td className="py-2 text-right font-bold text-emerald-600">{row.oldVal > 0 ? fmtIN(row.oldVal) : '—'}</td>
+                        <td className="py-2 text-right font-bold text-emerald-600 dark:text-emerald-400">{row.oldVal > 0 ? fmtIN(row.oldVal) : '—'}</td>
                       </tr>
                     ))}
-                    <tr className="bg-slate-50 font-bold">
-                      <td className="py-2.5 font-sans text-slate-800">Total Deductions</td>
-                      <td className="py-2.5 text-right text-indigo-700">{fmtIN(taxResults.totalDeductionsNew)}</td>
-                      <td className="py-2.5 text-right text-emerald-700">{fmtIN(taxResults.totalDeductionsOld)}</td>
+                    <tr className="bg-slate-50 font-bold dark:bg-slate-950/40">
+                      <td className="py-2.5 font-sans text-slate-800 dark:text-slate-200">Total Deductions</td>
+                      <td className="py-2.5 text-right text-indigo-700 dark:text-indigo-300">{fmtIN(taxResults.totalDeductionsNew)}</td>
+                      <td className="py-2.5 text-right text-emerald-700 dark:text-emerald-300">{fmtIN(taxResults.totalDeductionsOld)}</td>
                     </tr>
                   </tbody>
                 </table>
               </div>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-3">
-              <h4 className="text-sm font-bold text-slate-800">Tax After Deductions</h4>
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-3 dark:border-slate-800 dark:bg-slate-900">
+              <h4 className="text-sm font-bold text-slate-800 dark:text-slate-200">Tax After Deductions</h4>
               <div className="grid grid-cols-2 gap-4">
-                <div className="text-center rounded-xl bg-indigo-50 border border-indigo-100 p-4">
+                <div className="text-center rounded-xl bg-indigo-50 border border-indigo-100 p-4 dark:bg-indigo-950/40 dark:border-indigo-900">
                   <div className="text-[10px] font-bold text-indigo-500 uppercase">New Regime</div>
-                  <div className="text-2xl font-bold text-indigo-700 mt-1">{fmtK(taxResults.finalTaxNew)}</div>
-                  <div className="text-[10px] text-slate-500 mt-1">{taxResults.effectiveRateNew.toFixed(1)}% effective</div>
+                  <div className="text-2xl font-bold text-indigo-700 mt-1 dark:text-indigo-300">{fmtK(taxResults.finalTaxNew)}</div>
+                  <div className="text-[10px] text-slate-500 mt-1 dark:text-slate-400">{taxResults.effectiveRateNew.toFixed(1)}% effective</div>
                 </div>
-                <div className="text-center rounded-xl bg-violet-50 border border-violet-100 p-4">
+                <div className="text-center rounded-xl bg-violet-50 border border-violet-100 p-4 dark:bg-violet-950/40 dark:border-violet-900">
                   <div className="text-[10px] font-bold text-violet-500 uppercase">Old Regime</div>
-                  <div className="text-2xl font-bold text-violet-700 mt-1">{fmtK(taxResults.finalTaxOld)}</div>
-                  <div className="text-[10px] text-slate-500 mt-1">{taxResults.effectiveRateOld.toFixed(1)}% effective</div>
+                  <div className="text-2xl font-bold text-violet-700 mt-1 dark:text-violet-300">{fmtK(taxResults.finalTaxOld)}</div>
+                  <div className="text-[10px] text-slate-500 mt-1 dark:text-slate-400">{taxResults.effectiveRateOld.toFixed(1)}% effective</div>
                 </div>
               </div>
-              <div className="rounded-xl bg-slate-50 p-3.5 border border-slate-100 text-[11px] text-slate-600 leading-relaxed">
-                💡 <strong>Regime Insight:</strong> The Old Regime is beneficial when total deductions exceed the New Regime standard deduction gap. For most salaried employees with significant 80C investments and home loan interest, the crossover point typically falls around ₹4–5L in total deductions.
+              <div className="rounded-xl bg-slate-50 p-3.5 border border-slate-100 text-[11px] text-slate-600 leading-relaxed dark:bg-slate-950/40 dark:border-slate-800 dark:text-slate-400">
+                <strong>Regime Insight:</strong> The Old Regime is beneficial when total deductions exceed the New Regime standard deduction gap. For most salaried employees with significant 80C investments and home loan interest, the crossover point typically falls around ₹4–5L in total deductions.
               </div>
             </div>
           </div>
@@ -428,8 +428,8 @@ export default function AdvancedTaxCalculator({ tool }: ToolRendererProps) {
       {/* ── ADVANCE TAX TAB ── */}
       {activeTab === 'advance-tax' && (
         <div className="grid gap-6 lg:grid-cols-12">
-          <div className="lg:col-span-5 space-y-5 rounded-2xl border border-slate-200 bg-white p-5">
-            <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider">TDS & Taxes Paid</h4>
+          <div className="lg:col-span-5 space-y-5 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+            <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider dark:text-slate-200">TDS & Taxes Paid</h4>
             <div>
               <label className="tv-label" htmlFor="tds-paid">TDS Deducted (by Employer / Banks / Clients)</label>
               <input id="tds-paid" type="number" value={tdsPaid === 0 ? '' : tdsPaid} onChange={e => setTdsPaid(Number(e.target.value))} className="tv-input mt-1" placeholder="Total TDS for the year" />
@@ -439,59 +439,59 @@ export default function AdvancedTaxCalculator({ tool }: ToolRendererProps) {
               <label className="tv-label" htmlFor="adv-tax-paid">Advance Tax Already Deposited</label>
               <input id="adv-tax-paid" type="number" value={advanceTaxPaid === 0 ? '' : advanceTaxPaid} onChange={e => setAdvanceTaxPaid(Number(e.target.value))} className="tv-input mt-1" placeholder="Total advance tax paid so far" />
             </div>
-            <div className="rounded-xl bg-slate-50 border border-slate-100 p-3 text-[11px] text-slate-600 leading-relaxed">
+            <div className="rounded-xl bg-slate-50 border border-slate-100 p-3 text-[11px] text-slate-600 leading-relaxed dark:bg-slate-950/40 dark:border-slate-800 dark:text-slate-400">
               ℹ️ Advance tax is required if net tax liability (Tax − TDS) exceeds <strong>₹10,000</strong>. Missing installments attract interest under <strong>Sec 234B (1% p.m.)</strong> and <strong>Sec 234C (1% p.m.)</strong>.
             </div>
           </div>
 
           <div className="lg:col-span-7 space-y-5">
-            <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-sm">
+            <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-indigo-50 p-6 shadow-sm dark:border-indigo-900 dark:from-indigo-950/40 dark:to-indigo-950/40">
               <h4 className="text-xs font-bold text-indigo-500 uppercase tracking-widest">Self-Assessment / Refund Status</h4>
-              <div className="mt-2 text-2xl font-bold text-indigo-700">
+              <div className="mt-2 text-2xl font-bold text-indigo-700 dark:text-indigo-300">
                 {taxResults.saTaxOwed > 0
                   ? `${fmtIN(taxResults.saTaxOwed)} Tax Owed`
                   : taxResults.refundOwed > 0
                     ? `${fmtIN(taxResults.refundOwed)} Refundable!`
                     : 'Nil Outstanding'}
               </div>
-              <div className="mt-4 grid grid-cols-3 gap-3 border-t border-indigo-100 pt-4 text-[11px] text-slate-500">
-                <div><span className="block font-sans">Total Tax (New)</span><span className="font-bold text-slate-800">{fmtIN(taxResults.finalTaxNew)}</span></div>
-                <div><span className="block font-sans">TDS Paid</span><span className="font-bold text-slate-800">{fmtIN(tdsPaid)}</span></div>
-                <div><span className="block font-sans">Adv Tax Paid</span><span className="font-bold text-slate-800">{fmtIN(advanceTaxPaid)}</span></div>
+              <div className="mt-4 grid grid-cols-3 gap-3 border-t border-indigo-100 pt-4 text-[11px] text-slate-500 dark:border-indigo-900 dark:text-slate-400">
+                <div><span className="block font-sans">Total Tax (New)</span><span className="font-bold text-slate-800 dark:text-slate-200">{fmtIN(taxResults.finalTaxNew)}</span></div>
+                <div><span className="block font-sans">TDS Paid</span><span className="font-bold text-slate-800 dark:text-slate-200">{fmtIN(tdsPaid)}</span></div>
+                <div><span className="block font-sans">Adv Tax Paid</span><span className="font-bold text-slate-800 dark:text-slate-200">{fmtIN(advanceTaxPaid)}</span></div>
               </div>
             </div>
 
             {taxResults.isAdvanceTaxApplicable && (
-              <div className="rounded-2xl border border-slate-200 bg-white p-5">
-                <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-3">Advance Tax Installment Schedule (FY {fiscalYear})</h4>
+              <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+                <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-3 dark:text-slate-300">Advance Tax Installment Schedule (FY {fiscalYear})</h4>
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs border-collapse">
                     <thead>
-                      <tr className="border-b border-slate-200 text-slate-400 font-bold uppercase text-[10px]">
+                      <tr className="border-b border-slate-200 text-slate-400 font-bold uppercase text-[10px] dark:border-slate-800">
                         <th className="pb-2">Due Date</th>
                         <th className="pb-2 text-right">% of Liability</th>
                         <th className="pb-2 text-right">Cumulative Amount</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-50 font-mono text-[11px] text-slate-600">
+                    <tbody className="divide-y divide-slate-50 font-mono text-[11px] text-slate-600 dark:text-slate-400">
                       {taxResults.installments.map((inst, idx) => (
-                        <tr key={idx} className="hover:bg-slate-50">
-                          <td className="py-2.5 font-sans text-slate-700">{inst.date}</td>
+                        <tr key={idx} className="hover:bg-slate-50 dark:hover:bg-slate-800">
+                          <td className="py-2.5 font-sans text-slate-700 dark:text-slate-300">{inst.date}</td>
                           <td className="py-2.5 text-right">{inst.pct * 100}%</td>
-                          <td className="py-2.5 text-right font-bold text-indigo-700">{fmtIN(inst.amt)}</td>
+                          <td className="py-2.5 text-right font-bold text-indigo-700 dark:text-indigo-300">{fmtIN(inst.amt)}</td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
                 </div>
                 <div className="text-[10px] text-slate-400 mt-3 leading-relaxed">
-                  💡 The amounts shown are cumulative (e.g., September installment should bring total deposited to 45% of net liability). Shortfalls attract 1% monthly interest under Sec 234C.
+                  The amounts shown are cumulative (e.g., September installment should bring total deposited to 45% of net liability). Shortfalls attract 1% monthly interest under Sec 234C.
                 </div>
               </div>
             )}
 
             {!taxResults.isAdvanceTaxApplicable && (
-              <div className="rounded-2xl border border-emerald-100 bg-emerald-50 p-5 text-center text-sm text-emerald-700">
+              <div className="rounded-2xl border border-emerald-100 bg-emerald-50 p-5 text-center text-sm text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-900">
                 ✅ Advance tax not required. Net tax liability after TDS is below ₹10,000.
               </div>
             )}
@@ -500,12 +500,12 @@ export default function AdvancedTaxCalculator({ tool }: ToolRendererProps) {
       )}
 
       {/* Collapsible FAQ */}
-      <details className="group border border-slate-200 rounded-2xl bg-white p-6 shadow-sm">
-        <summary className="flex items-center justify-between cursor-pointer font-bold text-slate-800 list-none">
-          <span>📖 Tax Concepts, HRA Calculation & FAQs</span>
-          <ChevronDown className="h-5 w-5 text-slate-500 transition-transform duration-300 group-open:rotate-180" />
+      <details className="group border border-slate-200 rounded-2xl bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <summary className="flex items-center justify-between cursor-pointer font-bold text-slate-800 list-none dark:text-slate-200">
+          <span>Tax Concepts, HRA Calculation & FAQs</span>
+          <ChevronDown className="h-5 w-5 text-slate-500 transition-transform duration-300 group-open:rotate-180 dark:text-slate-400" />
         </summary>
-        <div className="mt-6 border-t border-slate-100 pt-6 space-y-5 text-sm text-slate-600 leading-relaxed">
+        <div className="mt-6 border-t border-slate-100 pt-6 space-y-5 text-sm text-slate-600 leading-relaxed dark:border-slate-800 dark:text-slate-400">
           {[
             { q: 'How is HRA exemption calculated?', a: 'HRA exemption = Minimum of: (a) Actual HRA received, (b) Rent paid − 10% of basic salary, (c) 50% of basic salary (metro cities) or 40% (non-metro). Enter the exempt portion in the Deductions Planner.' },
             { q: 'What is the Section 87A rebate for FY 2025-26 and FY 2026-27?', a: 'Under the New Regime, if total taxable income does not exceed ₹12 Lakhs, the full income tax liability is rebated (effectively nil tax). The standard deduction of ₹75,000 means salaried employees earning up to ₹12.75L/yr pay zero tax.' },
@@ -514,8 +514,8 @@ export default function AdvancedTaxCalculator({ tool }: ToolRendererProps) {
             { q: 'What is advance tax and when is it required?', a: 'If estimated income tax (minus TDS) exceeds ₹10,000 in a year, you must pay advance tax in installments: 15% by June 15, 45% by Sep 15, 75% by Dec 15, 100% by Mar 15. Failure attracts 1% monthly interest.' },
           ].map((f, i) => (
             <div key={i}>
-              <h5 className="font-semibold text-slate-700 text-xs">{f.q}</h5>
-              <p className="text-xs text-slate-500 mt-1">{f.a}</p>
+              <h5 className="font-semibold text-slate-700 text-xs dark:text-slate-300">{f.q}</h5>
+              <p className="text-xs text-slate-500 mt-1 dark:text-slate-400">{f.a}</p>
             </div>
           ))}
         </div>

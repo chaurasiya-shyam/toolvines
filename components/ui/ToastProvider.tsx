@@ -53,7 +53,7 @@ function ToastPortal({ toasts, onDismiss }: { toasts: ToastItem[]; onDismiss: (i
     <div
       aria-live="polite"
       aria-atomic="false"
-      className="fixed bottom-4 right-4 z-[9999] flex flex-col gap-2 sm:bottom-6 sm:right-6 pointer-events-none"
+      className="fixed right-4 top-20 z-[9999] flex flex-col gap-2 sm:top-auto sm:bottom-6 sm:right-6 pointer-events-none"
     >
       {toasts.map((toast) => (
         <div key={toast.id} className="pointer-events-auto">
@@ -67,27 +67,27 @@ function ToastPortal({ toasts, onDismiss }: { toasts: ToastItem[]; onDismiss: (i
 const VARIANT_STYLES: Record<ToastVariant, { container: string; icon: string; iconPath: string }> = {
   success: {
     container:
-      'bg-emerald-50 border border-emerald-200 text-emerald-800 shadow-emerald-100',
+      'bg-emerald-50 border border-emerald-200 text-emerald-800 shadow-emerald-100 dark:bg-emerald-950/40 dark:border-emerald-900 dark:text-emerald-300',
     icon: 'text-emerald-500',
     iconPath:
       'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z',
   },
   error: {
-    container: 'bg-red-50 border border-red-200 text-red-800 shadow-red-100',
+    container: 'bg-red-50 border border-red-200 text-red-800 shadow-red-100 dark:bg-red-950/40 dark:border-red-900 dark:text-red-300',
     icon: 'text-red-500',
     iconPath:
       'M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z',
   },
   warning: {
     container:
-      'bg-amber-50 border border-amber-200 text-amber-800 shadow-amber-100',
+      'bg-amber-50 border border-amber-200 text-amber-800 shadow-amber-100 dark:bg-amber-950/40 dark:border-amber-900 dark:text-amber-200',
     icon: 'text-amber-500',
     iconPath:
       'M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z',
   },
   info: {
     container:
-      'bg-indigo-50 border border-indigo-200 text-indigo-800 shadow-indigo-100',
+      'bg-indigo-50 border border-indigo-200 text-indigo-800 shadow-indigo-100 dark:bg-indigo-950/40 dark:border-indigo-800 dark:text-indigo-300',
     icon: 'text-indigo-500',
     iconPath:
       'M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z',

@@ -1,15 +1,8 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import {
-  Link as LinkIcon,
-  Copy,
-  Download,
-  Zap,
-  Check,
-} from 'lucide-react';
+import { Link as LinkIcon, Copy } from 'lucide-react';
 import { sanitizeUserText, TEXT_LIMITS } from '@/lib/validation';
-import { triggerDownload } from '@/lib/tool-utils';
 import { copyText } from '@/lib/clipboard';
 
 export default function SlugGenerator() {
@@ -111,7 +104,7 @@ export default function SlugGenerator() {
               type="checkbox"
               checked={lowercase}
               onChange={(e) => setLowercase(e.target.checked)}
-              className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+              className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 dark:border-slate-700 dark:text-indigo-400"
             />
           </label>
 
@@ -124,14 +117,14 @@ export default function SlugGenerator() {
               type="checkbox"
               checked={removeNumbers}
               onChange={(e) => setRemoveNumbers(e.target.checked)}
-              className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+              className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 dark:border-slate-700 dark:text-indigo-400"
             />
           </label>
         </div>
       </div>
 
       {/* Live Slug Preview Panel */}
-      <div className="relative overflow-hidden rounded-3xl border border-indigo-200/80 dark:border-indigo-900/60 bg-gradient-to-r from-indigo-50/90 via-purple-50/60 to-cyan-50/60 dark:from-indigo-950/40 dark:via-purple-950/30 dark:to-cyan-950/40 p-6 shadow-md">
+      <div className="relative overflow-hidden rounded-3xl border border-indigo-200/80 dark:border-indigo-900/60 bg-gradient-to-r from-indigo-50/90 via-indigo-50/60 to-cyan-50/60 dark:from-indigo-950/40 dark:via-indigo-950/30 dark:to-cyan-950/40 p-6 shadow-md">
         <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-widest block mb-2">
           Generated SEO URL Slug
         </span>
@@ -164,7 +157,7 @@ export default function SlugGenerator() {
               onClick={() => setInput('How to Build a High Performance Web Utility in 2026!')}
               className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
             >
-              💡 Use Example
+              Use Example
             </button>
             <button type="button" onClick={() => setInput('')} disabled={!input} className="text-[11px] font-bold text-rose-600 dark:text-rose-400 hover:underline disabled:opacity-40 cursor-pointer">
               Clear Text

@@ -17,7 +17,6 @@ const ColorPaletteExtractor = dynamic(() => import('./ColorPaletteExtractor'));
 const QrCodeGenerator = dynamic(() => import('./QrCodeGenerator'));
 const QrCodeScanner = dynamic(() => import('./QrCodeScanner'));
 const BarcodeGenerator = dynamic(() => import('./BarcodeGenerator'));
-const ScreenshotMockupSuite = dynamic(() => import('@/components/tools/image/ScreenshotMockupSuite'));
 const ImageDiffViewer = dynamic(() => import('@/components/tools/image/ImageDiffViewer'));
 
 // Phase 2 new tools
@@ -67,7 +66,6 @@ export const imageToolRenderers: ToolRendererMap = {
   'image-collage-maker': ({ tool, workflowConfig, onResultChange }) => (
     <ImageCollageMaker tool={tool} workflowConfig={workflowConfig} onResultChange={onResultChange} />
   ),
-  'screenshot-mockup-suite': (props) => <ScreenshotMockupSuite {...props} />,
   'image-cropper': (props) => <ImageCropper {...props} />,
   'image-rotator': (props) => <ImageRotator {...props} />,
   'annotate-image': (props) => <AnnotateImage {...props} />,

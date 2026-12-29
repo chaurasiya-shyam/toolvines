@@ -39,13 +39,13 @@ export default function LoanEligibilityCalculator() {
   return (
     <div className="grid gap-6 lg:grid-cols-12">
       {/* Eligibility Inputs */}
-      <div className="lg:col-span-6 space-y-5 rounded-2xl border border-slate-200 bg-white p-5">
-        <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider">Income & Obligations</h3>
+      <div className="lg:col-span-6 space-y-5 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+        <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider dark:text-slate-200">Your income and loans</h3>
 
         <div>
-          <div className="flex justify-between text-xs font-semibold text-slate-600">
+          <div className="flex justify-between text-xs font-semibold text-slate-600 dark:text-slate-400">
             <span>Monthly Net Income</span>
-            <span className="text-indigo-600 font-bold">₹ {monthlyIncome.toLocaleString('en-IN')}</span>
+            <span className="text-indigo-600 font-bold dark:text-indigo-400">₹ {monthlyIncome.toLocaleString('en-IN')}</span>
           </div>
           <input aria-label="Monthly Net Income"
             type="range"
@@ -66,9 +66,9 @@ export default function LoanEligibilityCalculator() {
         </div>
 
         <div>
-          <div className="flex justify-between text-xs font-semibold text-slate-600">
+          <div className="flex justify-between text-xs font-semibold text-slate-600 dark:text-slate-400">
             <span>Existing Monthly EMIs</span>
-            <span className="text-indigo-600 font-bold">₹ {existingEmi.toLocaleString('en-IN')}</span>
+            <span className="text-indigo-600 font-bold dark:text-indigo-400">₹ {existingEmi.toLocaleString('en-IN')}</span>
           </div>
           <input aria-label="Existing Monthly EMIs"
             type="range"
@@ -113,9 +113,9 @@ export default function LoanEligibilityCalculator() {
         </div>
 
         <div>
-          <div className="flex justify-between text-xs font-semibold text-slate-600">
-            <span>FOIR Ratio Limits (Max Salary % for EMIs)</span>
-            <span className="text-indigo-600 font-bold">{foirLimit} %</span>
+          <div className="flex justify-between text-xs font-semibold text-slate-600 dark:text-slate-400">
+            <span>Share of salary the bank allows for EMIs</span>
+            <span className="text-indigo-600 font-bold dark:text-indigo-400">{foirLimit} %</span>
           </div>
           <select aria-label="FOIR Ratio Limits (Max Salary % for EMIs)"
             value={foirLimit}
@@ -131,21 +131,21 @@ export default function LoanEligibilityCalculator() {
 
       {/* Eligibility Outputs */}
       <div className="lg:col-span-6 space-y-6">
-        <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-sm">
-          <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest">Eligible Loan Principal Limit</span>
+        <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-indigo-50 p-6 shadow-sm dark:border-indigo-900 dark:from-indigo-950/40 dark:to-indigo-950/40">
+          <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest">Loan you can get</span>
           <div className="mt-1">
-            <span className="text-4xl font-bold text-indigo-700">₹ {eligibilityResults.loanLimit.toLocaleString('en-IN')}</span>
+            <span className="text-4xl font-bold text-indigo-700 dark:text-indigo-300">₹ {eligibilityResults.loanLimit.toLocaleString('en-IN')}</span>
           </div>
 
-          <div className="mt-6 border-t border-indigo-150 pt-5 space-y-4">
+          <div className="mt-6 border-t border-indigo-150 pt-5 space-y-4 dark:border-indigo-900">
             <div className="flex justify-between text-xs font-mono">
-              <span className="text-slate-500 font-sans">Max Allowed Monthly Loan EMI Payout:</span>
-              <span className="font-bold text-slate-800">
+              <span className="text-slate-500 font-sans dark:text-slate-400">Largest EMI you can pay:</span>
+              <span className="font-bold text-slate-800 dark:text-slate-200">
                 {eligibilityResults.maxEmi <= 0 ? '₹ 0 (Obligations exceed limit)' : `₹ ${eligibilityResults.maxEmi.toLocaleString('en-IN')}`}
               </span>
             </div>
-            <div className="rounded-xl bg-white p-3.5 border border-indigo-100/50 text-[11px] text-slate-500 leading-relaxed">
-              💡 <strong>How it is computed</strong>: Lenders usually restrict total monthly loan EMIs to {foirLimit}% of net income. Deducting your existing EMIs (₹ {existingEmi.toLocaleString('en-IN')}) leaves ₹ {Math.max(0, eligibilityResults.maxEmi).toLocaleString('en-IN')} available for the new loan.
+            <div className="rounded-xl bg-white p-3.5 border border-indigo-100/50 text-[11px] text-slate-500 leading-relaxed dark:bg-slate-900 dark:border-indigo-900 dark:text-slate-400">
+              <strong>How it is computed</strong>: Lenders usually restrict total monthly loan EMIs to {foirLimit}% of net income. Deducting your existing EMIs (₹ {existingEmi.toLocaleString('en-IN')}) leaves ₹ {Math.max(0, eligibilityResults.maxEmi).toLocaleString('en-IN')} available for the new loan.
             </div>
           </div>
 

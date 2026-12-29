@@ -1,5 +1,6 @@
 'use client';
 
+import { useRevealResult } from '@/lib/hooks/useRevealResult';
 import { Download, FileImage, Link2, Link2Off, RefreshCcw, Sparkles, Zap } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { Tool } from '@/lib/catalog';
@@ -72,6 +73,7 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
   const current = prepared?.settingsKey === settingsKey ? prepared : null;
   const output = current?.dataUrl ?? '';
   const outputBlob = current?.blob ?? null;
+  const resultRef = useRevealResult(outputBlob);
   const sizeNote = current?.note ?? '';
   const ratio = origW / Math.max(origH, 1);
 
@@ -193,7 +195,7 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
       const result = await prepareImage(file, {format: outputFormat,width:nW,height:nH,fit:'stretch',maxBytes,quality:maxBytes && !workflowConfig?.quality ? .95 : quality/100,signal:controller.signal});
       const dataUrl = await asDataUrl(result.blob);
       if (controller.signal.aborted) return;
-      setPrepared({ dataUrl, blob: result.blob, settingsKey, note: maxBytes ? `Verified: ${result.bytes.toLocaleString()} bytes within the ${maxBytes.toLocaleString()} byte limit.` : `Prepared ${result.width} × ${result.height}px.` });
+      setPrepared({ dataUrl, blob: result.blob, settingsKey, note: maxBytes ? `Under your limit of ${maxBytes / 1000} KB.` : `Prepared ${result.width} × ${result.height}px.` });
     } catch (e) {
       if (!controller.signal.aborted) setStatus(errorStatus(e instanceof Error ? e.message : 'Resize failed. Please try again.'));
     } finally { if (job.current === controller) { job.current = null; setLoading(false); } }
@@ -229,11 +231,10 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
           imageValidation="tool"
           maxSize={IMAGE_PREPARATION_LIMITS.inputBytes}
           onFiles={onFiles}
-          label="Drop an image to resize"
-          sublabel="JPG · PNG · WebP · Runs 100% in your browser"
+          sublabel="JPG, PNG or WebP"
           icon={<FileImage className="h-5 w-5" />}
         />
-        {loading && <p role="status" className="mt-2 text-sm">Reading image locally…</p>}
+        {loading && <p role="status" className="mt-2 text-sm">Opening your photo…</p>}
         {status && <div className="mt-3"><StatusBadge type={status.type}>{status.message}</StatusBadge></div>}
       </div>
     );
@@ -251,10 +252,10 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
           <div className="grid grid-cols-2 gap-3">
 
             {/* BEFORE */}
-            <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-              <div className="flex items-center justify-between px-3 py-2 border-b border-slate-100">
+            <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+              <div className="flex items-center justify-between px-3 py-2 border-b border-slate-100 dark:border-slate-800">
                 <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Original</span>
-                <span className="text-xs font-bold text-slate-700 tabular-nums">{formatBytes(inputSize)}</span>
+                <span className="text-xs font-bold text-slate-700 tabular-nums dark:text-slate-300">{formatBytes(inputSize)}</span>
               </div>
               <PreviewPanel
                 title="Original"
@@ -288,14 +289,14 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
 
             {/* AFTER */}
             <div className={`min-w-0 overflow-hidden rounded-2xl border shadow-sm transition-all ${
-              outputBlob ? 'border-indigo-200 bg-indigo-50/30' : 'border-slate-200 bg-white'
+              outputBlob ? 'border-indigo-200 bg-indigo-50/30 dark:border-indigo-800 dark:bg-indigo-950/40' : 'border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900'
             }`}>
-              <div className="flex items-center justify-between px-3 py-2 border-b border-slate-100">
+              <div className="flex items-center justify-between px-3 py-2 border-b border-slate-100 dark:border-slate-800">
                 <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Resized</span>
                 {outputSize > 0 ? (
                   <div className="flex items-center gap-1.5">
-                    <span className="text-xs font-bold text-indigo-700 tabular-nums">{formatBytes(outputSize)}</span>
-                    <span className="text-[10px] font-bold text-indigo-600 bg-indigo-100 px-1.5 py-0.5 rounded-full">
+                    <span className="text-xs font-bold text-indigo-700 tabular-nums dark:text-indigo-300">{formatBytes(outputSize)}</span>
+                    <span className="text-[10px] font-bold text-indigo-600 bg-indigo-100 px-1.5 py-0.5 rounded-full dark:text-indigo-400 dark:bg-indigo-950/40">
                       {formatPercentChange(outputSize, inputSize)}
                     </span>
                   </div>
@@ -315,15 +316,15 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
                 <div className="flex flex-col items-center justify-center py-10 text-center px-4">
                   {loading ? (
                     <>
-                      <div className="h-8 w-8 rounded-full border-[3px] border-indigo-200 border-t-indigo-600 animate-spin mb-3" />
-                      <p className="text-xs font-semibold text-indigo-600">Resizing…</p>
+                      <div className="h-8 w-8 rounded-full border-[3px] border-indigo-200 border-t-indigo-600 animate-spin mb-3 dark:border-indigo-800" />
+                      <p className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">Resizing…</p>
                     </>
                   ) : (
                     <>
-                      <div className="h-12 w-12 rounded-full bg-slate-100 flex items-center justify-center mb-3">
+                      <div className="h-12 w-12 rounded-full bg-slate-100 flex items-center justify-center mb-3 dark:bg-slate-800">
                         <Zap className="h-5 w-5 text-slate-300" />
                       </div>
-                      <p className="text-xs font-semibold text-slate-400">Press <span className="text-indigo-600">Resize</span> to preview</p>
+                      <p className="text-xs font-semibold text-slate-400">Press <span className="text-indigo-600 dark:text-indigo-400">Resize</span> to preview</p>
                     </>
                   )}
                 </div>
@@ -333,21 +334,21 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
 
           {/* Result bar */}
           {outputBlob && (
-            <div className="rounded-2xl border border-indigo-200 bg-gradient-to-r from-indigo-50 to-violet-50 p-4 shadow-sm">
+            <div ref={resultRef} className="scroll-mt-24 rounded-2xl border border-indigo-200 bg-gradient-to-r from-indigo-50 to-indigo-50 p-4 shadow-sm dark:border-indigo-800 dark:from-indigo-950/40 dark:to-indigo-950/40">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div className="flex items-center gap-6 flex-wrap">
                   <div className="text-center">
                     <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide mb-0.5">Original</p>
-                    <p className="text-lg font-bold text-slate-700 tabular-nums leading-none">{origW} × {origH}px</p>
+                    <p className="text-lg font-bold text-slate-700 tabular-nums leading-none dark:text-slate-300">{origW} × {origH}px</p>
                   </div>
                   <div className="text-slate-300 font-light text-xl">→</div>
                   <div className="text-center">
                     <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide mb-0.5">Resized</p>
-                    <p className="text-lg font-bold text-indigo-600 tabular-nums leading-none">{width} × {height}px</p>
+                    <p className="text-lg font-bold text-indigo-600 tabular-nums leading-none dark:text-indigo-400">{width} × {height}px</p>
                   </div>
                   <div className="text-center">
                     <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide mb-0.5">File size</p>
-                    <p className="text-lg font-bold text-indigo-600 leading-none">{formatBytes(outputSize)}</p>
+                    <p className="text-lg font-bold text-indigo-600 leading-none dark:text-indigo-400">{formatBytes(outputSize)}</p>
                   </div>
                 </div>
                 <button
@@ -360,17 +361,17 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
                 </button>
               </div>
               {sizeNote && (
-                <p className="mt-2.5 flex items-center gap-1.5 text-[11px] text-indigo-700">
+                <p className="mt-2.5 flex items-center gap-1.5 text-[11px] text-indigo-700 dark:text-indigo-300">
                   <Sparkles className="h-3 w-3 shrink-0" />
                   {sizeNote}
                 </p>
               )}
               {outputSize > inputSize && (
-                <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800 flex items-start gap-2">
+                <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800 flex items-start gap-2 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
                   <span className="text-sm shrink-0">⚠️</span>
                   <div>
-                    <strong className="font-bold">Size Warning:</strong> The resized image file size ({formatBytes(outputSize)}) is larger than the original image ({formatBytes(inputSize)}).
-                    <p className="mt-1 opacity-90">To reduce the file size, try lowering the dimensions, scale percentage, or quality slider. Note that converting to lossless PNG often inflates file size.</p>
+                    <strong className="font-bold">Bigger file:</strong> The resized image file size ({formatBytes(outputSize)}) is larger than the original image ({formatBytes(inputSize)}).
+                    <p className="mt-1 opacity-90">For a smaller file, choose JPG, a smaller size or a lower quality.</p>
                   </div>
                 </div>
               )}
@@ -385,9 +386,9 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
             ════════════════════════════════════════════════════════ */}
         <div className="order-1 lg:order-2 lg:sticky lg:top-6 lg:self-start space-y-3">
 
-          {/* ── Output Format ── */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-            <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400 block mb-2.5">Output Format</label>
+          {/* ── Save as ── */}
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400 block mb-2.5">Save as</label>
             <div className="flex gap-2">
               {(['jpeg', 'png', 'webp'] as const).map((f) => (
                 <button
@@ -397,7 +398,7 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
                   className={`flex-1 rounded-xl py-2.5 text-xs font-bold uppercase transition-all ${
                     outputFormat === f
                       ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-200'
-                      : 'border border-slate-200 text-slate-500 hover:border-indigo-200 hover:text-indigo-600 bg-slate-50'
+                      : 'border border-slate-200 text-slate-500 hover:border-indigo-200 hover:text-indigo-600 bg-slate-50 dark:border-slate-800 dark:text-slate-400 dark:bg-slate-950/40 dark:hover:text-indigo-400'
                   }`}
                 >
                   {f === 'jpeg' ? 'JPG' : f.toUpperCase()}
@@ -407,7 +408,7 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
           </div>
 
           {/* ── Dimensions ── */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-3">
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-3 dark:border-slate-800 dark:bg-slate-900">
             <div className="flex items-center justify-between">
               <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Dimensions</label>
               <button
@@ -416,8 +417,8 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
                 title={locked ? 'Aspect ratio locked' : 'Aspect ratio unlocked'}
                 className={`flex items-center gap-1.5 rounded-lg px-2 py-1 text-[10px] font-bold transition-all ${
                   locked
-                    ? 'bg-indigo-50 text-indigo-600 border border-indigo-200'
-                    : 'bg-slate-100 text-slate-500 border border-slate-200 hover:border-indigo-200'
+                    ? 'bg-indigo-50 text-indigo-600 border border-indigo-200 dark:bg-indigo-950/40 dark:text-indigo-400 dark:border-indigo-800'
+                    : 'bg-slate-100 text-slate-500 border border-slate-200 hover:border-indigo-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-800'
                 }`}
               >
                 {locked ? <Link2 className="h-3 w-3" /> : <Link2Off className="h-3 w-3" />}
@@ -427,7 +428,7 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
 
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="text-[10px] font-semibold text-slate-500 block mb-1">Width (px)</label>
+                <label className="text-[10px] font-semibold text-slate-500 block mb-1 dark:text-slate-400">Width (px)</label>
                 <input
                   type="text"
                   inputMode="numeric"
@@ -448,12 +449,12 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
                     const r = commitWidth(widthInput);
                     if (r.error) setStatus(errorStatus(r.error)); else setStatus(null);
                   }}
-                  className="tv-input font-bold text-slate-800 text-center"
+                  className="tv-input font-bold text-slate-800 text-center dark:text-slate-200"
                   placeholder={String(origW)}
                 />
               </div>
               <div>
-                <label className="text-[10px] font-semibold text-slate-500 block mb-1">Height (px)</label>
+                <label className="text-[10px] font-semibold text-slate-500 block mb-1 dark:text-slate-400">Height (px)</label>
                 <input
                   type="text"
                   inputMode="numeric"
@@ -474,12 +475,12 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
                     const r = commitHeight(heightInput);
                     if (r.error) setStatus(errorStatus(r.error)); else setStatus(null);
                   }}
-                  className="tv-input font-bold text-slate-800 text-center"
+                  className="tv-input font-bold text-slate-800 text-center dark:text-slate-200"
                   placeholder={String(origH)}
                 />
               </div>
             </div>
-            <p className="text-[10px] text-slate-400 leading-snug">Leave a field blank to keep the original dimension.</p>
+            <p className="text-[10px] text-slate-400 leading-snug">Leave one empty to keep the shape.</p>
 
             <details className="rounded-xl border border-slate-200 p-3 dark:border-slate-700">
               <summary className="cursor-pointer text-xs font-semibold text-slate-700 dark:text-slate-200">Set the size in cm, mm or inches</summary>
@@ -513,7 +514,7 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
 
             {/* Scale % presets */}
             <div>
-              <label className="text-[10px] font-semibold text-slate-500 block mb-1.5">Scale preset</label>
+              <label className="text-[10px] font-semibold text-slate-500 block mb-1.5 dark:text-slate-400">Or make it smaller or bigger</label>
               <div className="flex gap-1.5">
                 {SCALE_PRESETS.map((p) => (
                   <button
@@ -523,7 +524,7 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
                     className={`flex-1 rounded-xl py-2 text-xs font-bold transition-all ${
                       scale === p.value
                         ? 'bg-indigo-600 text-white shadow-sm'
-                        : 'border border-slate-200 bg-slate-50 text-slate-600 hover:border-indigo-200 hover:text-indigo-600'
+                        : 'border border-slate-200 bg-slate-50 text-slate-600 hover:border-indigo-200 hover:text-indigo-600 dark:border-slate-800 dark:bg-slate-950/40 dark:text-slate-400 dark:hover:text-indigo-400'
                     }`}
                   >
                     {p.label}
@@ -532,13 +533,13 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
               </div>
             </div>
 
-            {/* Custom scale slider */}
+            {/* Any size slider */}
             <div>
               <div className="flex justify-between items-center mb-1.5">
-                <span className="text-[10px] font-semibold text-slate-500">Custom scale</span>
-                <span className="text-xs font-bold text-indigo-600 tabular-nums bg-indigo-50 px-2 py-0.5 rounded-lg">{scale}%</span>
+                <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">Any size</span>
+                <span className="text-xs font-bold text-indigo-600 tabular-nums bg-indigo-50 px-2 py-0.5 rounded-lg dark:text-indigo-400 dark:bg-indigo-950/40">{scale}%</span>
               </div>
-              <input aria-label="Custom scale"
+              <input aria-label="Any size"
                 type="range" min={5} max={200} value={scale}
                 onChange={(e) => onScaleChange(Number(e.target.value))}
                 className="w-full accent-indigo-600 cursor-pointer"
@@ -550,13 +551,13 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
           </div>
 
           {/* ── Quality / Target Size ── */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-3">
-            <div className="flex rounded-xl bg-slate-100 p-0.5 gap-0.5">
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-3 dark:border-slate-800 dark:bg-slate-900">
+            <div className="flex rounded-xl bg-slate-100 p-0.5 gap-0.5 dark:bg-slate-800">
               <button
                 type="button"
                 onClick={() => { setUseTargetSize(true); if (status?.type === 'error') setStatus(null); }}
                 className={`flex-1 py-2 text-xs font-bold rounded-[10px] transition-all ${
-                  useTargetSize ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-500 hover:text-slate-700'
+                  useTargetSize ? 'bg-white text-indigo-700 shadow-sm dark:bg-slate-900 dark:text-indigo-300' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
                 }`}
               >
                 Target Size
@@ -565,7 +566,7 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
                 type="button"
                 onClick={() => { setUseTargetSize(false); if (status?.type === 'error') setStatus(null); }}
                 className={`flex-1 py-2 text-xs font-bold rounded-[10px] transition-all ${
-                  !useTargetSize ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-500 hover:text-slate-700'
+                  !useTargetSize ? 'bg-white text-indigo-700 shadow-sm dark:bg-slate-900 dark:text-indigo-300' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
                 }`}
               >
                 Quality
@@ -575,8 +576,8 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
             {!useTargetSize ? (
               <div className="space-y-2">
                 <div className="flex justify-between items-center">
-                  <span className="text-xs font-semibold text-slate-600">Quality</span>
-                  <span className="text-sm font-bold text-indigo-600 tabular-nums bg-indigo-50 px-2 py-0.5 rounded-lg">{quality}%</span>
+                  <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">Quality</span>
+                  <span className="text-sm font-bold text-indigo-600 tabular-nums bg-indigo-50 px-2 py-0.5 rounded-lg dark:text-indigo-400 dark:bg-indigo-950/40">{quality}%</span>
                 </div>
                 <input aria-label="Quality"
                   type="range" min={10} max={100} value={quality}
@@ -598,7 +599,7 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
                       className={`relative rounded-xl border py-2.5 text-xs font-bold transition-all ${
                         targetKb === p.value
                           ? 'border-indigo-600 bg-indigo-600 text-white shadow-sm shadow-indigo-200'
-                          : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-indigo-300 hover:text-indigo-700'
+                          : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-indigo-300 hover:text-indigo-700 dark:border-slate-800 dark:bg-slate-950/40 dark:text-slate-300 dark:hover:text-indigo-300'
                       }`}
                     >
                       {p.label}
@@ -613,9 +614,9 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
                     type="text" inputMode="decimal" aria-label="Maximum file size in KB" value={targetKb}
                     onChange={(e) => { setTargetKb(e.target.value); if (status?.type === 'error') setStatus(null); }}
                     placeholder="Custom KB…"
-                    className="tv-input flex-1 text-sm font-bold text-indigo-700"
+                    className="tv-input flex-1 text-sm font-bold text-indigo-700 dark:text-indigo-300"
                   />
-                  <span className="shrink-0 rounded-xl border border-slate-200 bg-slate-100 px-3 py-2.5 text-xs font-bold text-slate-500 select-none">KB</span>
+                  <span className="shrink-0 rounded-xl border border-slate-200 bg-slate-100 px-3 py-2.5 text-xs font-bold text-slate-500 select-none dark:border-slate-800 dark:bg-slate-800 dark:text-slate-400">KB</span>
                 </div>
               </div>
             )}
@@ -626,7 +627,7 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
             type="button"
             onClick={resizeImage}
             disabled={loading}
-            className="w-full flex items-center justify-center gap-2.5 rounded-2xl bg-indigo-600 px-6 py-4 text-sm font-bold text-white shadow-lg shadow-indigo-200 hover:bg-indigo-700 hover:shadow-xl active:scale-[0.97] transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+            className="tv-main-action w-full flex items-center justify-center gap-2.5 rounded-2xl bg-indigo-600 px-6 py-4 text-sm font-bold text-white shadow-lg shadow-indigo-200 hover:bg-indigo-700 hover:shadow-xl active:scale-[0.97] transition-all disabled:opacity-60 disabled:cursor-not-allowed"
           >
             {loading ? (
               <>
@@ -647,7 +648,7 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
               <button
                 type="button"
                 onClick={() => triggerDownload(outputBlob, sanitizeDownloadFilename(`${tool.id}-${width}x${height}.${outputFormat === 'jpeg' ? 'jpg' : outputFormat}`, `resized.jpg`))}
-                className="flex-1 flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:border-indigo-300 hover:text-indigo-700 transition-all shadow-sm"
+                className="flex-1 flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:border-indigo-300 hover:text-indigo-700 transition-all shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:text-indigo-300"
               >
                 <Download className="h-3.5 w-3.5" />
                 Download
@@ -656,7 +657,7 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
             <button
               type="button"
               onClick={reset}
-              className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-500 hover:text-rose-600 hover:border-rose-200 transition-all shadow-sm"
+              className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-500 hover:text-rose-600 hover:border-rose-200 transition-all shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400 dark:hover:text-rose-400"
             >
               <RefreshCcw className="h-3.5 w-3.5" />
               Reset
@@ -665,7 +666,7 @@ export default function ImageResizer({ tool, workflowConfig, onResultChange }: P
 
           {/* AI preset badge */}
           {(workflowConfig?.maxKb || workflowConfig?.quality || workflowConfig?.format) && (
-            <p className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700">
+            <p className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300">
               <Sparkles className="h-3.5 w-3.5 shrink-0" />
               Set for you: {workflowConfig?.maxKb ? `max ${workflowConfig.maxKb}KB` : ''}
               {workflowConfig?.quality ? ` · ${workflowConfig.quality}% quality` : ''}

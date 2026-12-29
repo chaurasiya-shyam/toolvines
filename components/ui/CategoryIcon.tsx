@@ -1,22 +1,4 @@
-import {
-  FileText,
-  Image as ImageIcon,
-  Sparkles,
-  Calculator,
-  Terminal,
-  FileEdit,
-  Palette,
-  Crop,
-  Video,
-  Wrench,
-  TrendingUp,
-  Ruler,
-  Megaphone,
-  Share2,
-  Telescope,
-  Globe,
-  BookOpen,
-} from 'lucide-react';
+import { FileText, Image as ImageIcon, Sparkles, Calculator, Terminal, FileEdit, Wrench, TrendingUp, Ruler, Megaphone, Share2, Telescope, Globe, BookOpen } from 'lucide-react';
 
 interface CategoryIconProps {
   categoryId: string;

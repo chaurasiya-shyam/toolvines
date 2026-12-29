@@ -171,12 +171,6 @@ const staticAliases: ToolIntentAlias[] = [
     description: 'Rewrite paragraphs and sentences online. Choose between professional, formal, casual, or concise tones instantly.',
   },
   {
-    slug: 'sop-generator',
-    canonicalToolId: 'ai-sop-generator',
-    title: 'AI SOP Generator - Standard Operating Procedure Creator',
-    description: 'Create standard operating procedures (SOP) templates with AI. Outline business processes, roles, steps, and compliance rules.',
-  },
-  {
     slug: 'meta-description-generator',
     canonicalToolId: 'meta-description-generator',
     title: 'AI Meta Description Generator - SEO Meta Tag Writer',
@@ -755,30 +749,23 @@ function generateRequiredSeoAliases(): ToolIntentAlias[] {
     {
       slug: 'iss-tracker',
       canonicalToolId: 'satellite-tracker',
-      title: 'Real-Time ISS Tracker & Orbit Position',
-      description: 'Track the International Space Station (ISS) live, check coordinates, current speed, altitude, and upcoming passes over your location.',
-      query: { mode: 'iss' },
-    },
-    {
-      slug: 'starlink-tracker',
-      canonicalToolId: 'satellite-tracker',
-      title: 'Live Starlink Satellite Tracker & Orbit Path',
-      description: 'Track Starlink satellite trains, launch groups, and orbital shells in real-time with full SGP4 local propagation.',
-      query: { mode: 'starlink' },
+      title: 'Where Is the Space Station Now?',
+      description: 'See where the International Space Station is right now, how high and fast it is flying, and when it passes over your city.',
+      query: {},
     },
     {
       slug: 'satellite-pass-predictor',
       canonicalToolId: 'satellite-tracker',
-      title: 'Satellite Pass Predictor & Overhead Visibility Calculator',
-      description: 'Calculate rise time, max elevation angle, duration, and visual visibility of active earth satellites based on your current coordinates.',
-      query: { tab: 'pass-prediction' },
+      title: 'When Will the Space Station Pass Over Me?',
+      description: 'Pick your city to see the next times the Space Station passes over, which way to look, and whether you can see it.',
+      query: {},
     },
     {
       slug: 'orbit-visualizer',
       canonicalToolId: 'satellite-tracker',
-      title: '3D Orbit Visualizer & Satellite Path Calculator',
-      description: 'Visualize past, present, and future orbital ground tracks on interactive 2D maps and a 3D Earth Globe.',
-      query: { tab: 'orbit-visualizer' },
+      title: 'Space Station Orbit Map',
+      description: 'See the path of the Space Station, Hubble and Tiangong over the next hour and a half on a flat map or a globe.',
+      query: {},
     },
   ];
 }
@@ -791,8 +778,8 @@ function generateCountryAliases(): ToolIntentAlias[] {
     list.push({
       slug: `${c}-country-statistics`,
       canonicalToolId: 'country-stats',
-      title: `${titleCase} Statistics, GDP, Population & Life Expectancy`,
-      description: `View ${titleCase} live population census, GDP growth rate, literacy rate, internet users, and carbon emissions. Comprehensive historical and current statistics.`,
+      title: `${titleCase}: Population, GDP and Key Facts`,
+      description: `See the population, economy, income per person, price rise, life span and internet use of ${titleCase}, and compare it with any other country.`,
       query: { country: titleCase }
     });
   }

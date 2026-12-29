@@ -17,28 +17,31 @@ cd android
 
 Debug APK is for internal testing; release bundle is unsigned, requires owner-managed Play App Signing and organization developer account verification. No credentials are checked in. Do not publish without user approval and device/review gates.
 
-## What works in this candidate
-- Photo compress/resize/crop/convert JPEG, PNG, WebP. Verified actual format, pixels and maximum decimal KB; impossible limits fail instead of silently shrinking or returning above cap. EXIF removed by fresh raster encoding.
-- Photo/gallery or explicit Android system camera capture to PDF; one or many selected images and repeated captures (up to 20 total), letter-style pages. Native camera intermediate stored in private cache and deleted after read (8 MB limit); crop/rotate images before packing. Native automatic edge-detection/deskew deferred.
-- PDF first-page preview, page navigation and bounded zoom, merge, extract/reorder/rotate pages, page to JPG, lossless compression (fails safely if requested limit cannot be achieved; not raster compression).
-- Hindi/English OCR with bundled Tesseract 7 and two locked models; read only local files; review and save plain text. Not a verified identity or signature check.
-- Application preparation with role, user-entered file-size and pixel rules, actual image header/decode/format or PDF validity and explicit user confirmation. No government claim, portal automation, credential fields or auto-submit.
-- Age, pre-tax+GST, annual-rate EMI and local land area/factor calculators. Amount and unit always user-entered; no official land value/loan entitlement claims.
-- Local task command recognition with shared recipes, English/Devanagari input, simple PDF/calc actions. Unknown or ambiguous commands return to tool selection.
-- Native Save Copy through system ACTION_CREATE_DOCUMENT picker; Share via narrowly scoped cache FileProvider; Android explicit VIEW/SEND content URI imports require separate Open confirmation. File picker uses system WebView control. File import has 8 MB bridge limit; standard picker accepts bounded 20 MB files. App doesn't request broad storage permission.
-- Hindi/English interface, persistent language, recent/favorite **tool IDs** only. No account, cloud document vault, ads/analytics SDK or API key in mobile candidate.
+## What the app does
+Fifteen tools, in English and Hindi, all working without internet:
 
-## Architecture
-`src/main.jsx`: bilingual presentation, preferences, preview/result state and explicit file choices.
-`src/core/pdf.js`: PDF.js 6.5.438 reader + matching worker and PDF-lib 1.17.1 manipulation.
-`src/core/ocr.js`: lazy local Tesseract processing and fixed local worker/model paths.
-`src/core/intent.js`: bounded typed-command adapter. `../../lib/local-work` holds shared parsing/calculator contracts; strict image engine reused in `lib/image-processing/browser.ts` (same as reviewed image-preparation integration).
-`src/platform`: Capacitor web/native export/import adapters; Android Java plugins provide scoped OS intents and file save.
-`android`: native shell, strict permissions, no mixed content/cleartext, no backup, no arbitrary remote bridge/URL, no private keys.
-`scripts/assets.mjs`: generated local dependency assets with license notices; excluded from Git, packaged by build.
-`tests`: synthetic Playwright mobile viewport coverage. Dedicated GitHub Actions workflow builds and tests package separately and produces APK/AAB.
+- **Read:** open PDF and Word files, zoom, find a word, turn pages, open locked PDFs with their password.
+- **PDF to Word** and **Word to PDF.** Scanned pages can be read as text first (Hindi and English).
+- **PDF:** make smaller, join, arrange/turn/remove pages, save a page as a photo, photos to PDF.
+- **Photo:** crop, resize, convert, and stay under a KB limit. The result is checked and never goes over the limit.
+- **Copy text** from a photo or PDF. Check it before use: recognition makes mistakes.
+- **Form check:** compares a photo or PDF with the size rules the user types in. It does not know any portal's rules.
+- **Calculators:** age, EMI, GST, land area.
+
+Files come from the file picker, the camera, or Android's Share and Open screens. Results leave only through Save or Share. Limits: 50 MB a file, 300 PDF pages.
+
+Not included: automatic scan edge detection, filling PDF forms, accounts, cloud storage, ads, iOS.
+
+## Code
+- `src/main.jsx` home screen, language, moving between tools. `src/strings.js` holds all English and Hindi text.
+- `src/tools.jsx`, `src/photo.jsx`, `src/viewers.jsx` the tools; `src/ui.jsx` shared parts.
+- `src/core/pdf.js` reading with PDF.js; `pdf-mutations.worker.js` changing with pdf-lib; `documents.js` Word; `ocr.js` text recognition.
+- Shared with the website: `lib/document`, `lib/pdf/compress-browser.ts`, `lib/image-processing/browser.ts`, `lib/local-work`.
+- `src/platform` saving, sharing, opening and camera; `android` the native shell and its three small plugins.
+- `scripts/assets.mjs` copies models, fonts and WASM from the locked packages at build time.
+- `tests` Playwright on a phone-sized screen.
 
 ## Release gates
-See [SECURITY_AND_RELEASE.md](SECURITY_AND_RELEASE.md). Store launch is not verified by a passing browser build alone. Review licenses and model provenance, actual Android 7+/current physical devices, low-memory behavior, Hindi proofreading, OS share/save/open and camera fallback, accessible screen-reader behavior, cold first launch in airplane mode, Android signing setup and merged-manifest output. Native automatic scan/camera enhancement, PDF annotation/form editing, cloud sync, e-signature certification, billing, ads and iOS remain separate gated phases.
+See [SECURITY_AND_RELEASE.md](SECURITY_AND_RELEASE.md). Store launch is not verified by a passing browser build alone. Review licenses and model provenance, actual Android 7+/current physical devices, low-memory behavior, Hindi proofreading, OS share/save/open and camera fallback, accessible screen-reader behavior, cold first launch in airplane mode, Android signing setup and merged-manifest output. Native automatic scan/camera enhancement, PDF form editing, cloud sync, e-signature certification, billing, ads and iOS remain separate gated phases.
 
 Existing source code versioned independently of this app; no main/dev push or production deployment from this draft candidate.

@@ -209,7 +209,7 @@ export const strategicCrossLinks: Record<string, string[]> = {
 
   // Image tools cluster
   'image-resizer':    ['image-compressor', 'image-cropper', 'image-to-pdf', 'universal-image-converter'],
-  'annotate-image':   ['image-cropper', 'image-compressor', 'screenshot-mockup-suite', 'image-watermark-tool'],
+  'annotate-image':   ['image-cropper', 'image-compressor', 'image-watermark-tool'],
   'image-compressor': ['image-resizer', 'pdf-compressor', 'image-to-pdf', 'image-watermark-tool'],
 
   // PDF cluster
@@ -221,10 +221,9 @@ export const strategicCrossLinks: Record<string, string[]> = {
   'password-generator': ['password-strength-checker', 'hash-generator', 'uuid-generator'],
 
   // Space & Astronomy cluster
-  'satellite-tracker':            ['how-gps-works', 'sky-at-your-birth', 'solar-system-explorer', 'birthday-universe-explorer'],
-  'birthday-universe-explorer':   ['sky-at-your-birth', 'solar-system-explorer', 'satellite-tracker'],
-  'sky-at-your-birth':            ['birthday-universe-explorer', 'solar-system-explorer', 'satellite-tracker'],
-  'solar-system-explorer':        ['birthday-universe-explorer', 'sky-at-your-birth', 'satellite-tracker'],
+  'satellite-tracker':            ['how-gps-works', 'solar-system-explorer', 'birthday-universe-explorer'],
+  'birthday-universe-explorer':   ['solar-system-explorer', 'satellite-tracker'],
+  'solar-system-explorer':        ['birthday-universe-explorer', 'satellite-tracker'],
 
   // How It Works / Educational cluster
   'how-internet-works':           ['how-https-works', 'how-cloud-computing-works'],
@@ -233,13 +232,11 @@ export const strategicCrossLinks: Record<string, string[]> = {
   'how-upi-works':                ['how-banks-create-money', 'emi-calculator', 'gst-calculator'],
   'how-cloud-computing-works':    ['how-internet-works', 'api-request-builder', 'how-https-works'],
   'how-banks-create-money':       ['how-upi-works', 'sip-calculator', 'compound-interest-calculator'],
-  'human-body-explorer':          ['earth-history-timeline', 'life-timeline-simulator', 'world-population-simulator'],
-  'earth-history-timeline':       ['human-body-explorer', 'earth-day-night-simulator', 'world-population-simulator'],
 
   // Earth / Geography cluster
-  'earth-day-night-simulator':    ['antipode-finder', 'earth-history-timeline', 'world-population-simulator'],
+  'earth-day-night-simulator':    ['antipode-finder', 'world-population-simulator'],
   'antipode-finder':              ['earth-day-night-simulator', 'how-gps-works'],
-  'world-population-simulator':   ['earth-history-timeline', 'life-timeline-simulator', 'earth-day-night-simulator', 'country-stats'],
+  'world-population-simulator':   ['earth-day-night-simulator', 'country-stats'],
   'country-stats':                ['world-population-simulator', 'inflation-calculator', 'earth-day-night-simulator'],
 };
 
@@ -260,7 +257,8 @@ export function getRelevantToolsForPost(post: BlogPost, limit = 4): Tool[] {
   const text = `${post.title} ${post.excerpt} ${post.category} ${post.content}`.toLowerCase();
   
   const scored = tools.map((tool) => {
-    let score = 0;
+    // Tools the post links to come first.
+    let score = post.content.includes(`/tools/${tool.id}"`) ? 1000 : 0;
     
     // Check keyword list
     for (const keyword of tool.keywords) {

@@ -64,7 +64,7 @@ describe('Image to PDF queue', () => {
     await waitFor(() => expect(queuedNames()).toEqual(['a.png']));
     await upload(container, [image('b.png'), image('c.png')]);
     await waitFor(() => expect(queuedNames()).toEqual(['a.png', 'b.png', 'c.png']));
-    expect(screen.getByText('3 image(s) queued')).toBeTruthy();
+    expect(screen.getByText('3 photos')).toBeTruthy();
     expect(revoked).toEqual([]);
   });
 });

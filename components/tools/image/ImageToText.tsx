@@ -1,7 +1,8 @@
 'use client';
 
+import { useRevealResult } from '@/lib/hooks/useRevealResult';
 import { useState, useCallback, useRef } from 'react';
-import { FileText, Copy, Download, CheckCircle, AlertCircle, Loader2, Languages } from 'lucide-react';
+import { FileText, Copy, Download, CheckCircle, AlertCircle, Loader2 } from 'lucide-react';
 import { DropZone } from '@/components/tools/shared/DropZone';
 import { ActionBtn } from '@/components/tools/shared/ActionBtn';
 import { useToast } from '@/lib/hooks/useToast';
@@ -30,6 +31,7 @@ export default function ImageToText({ tool }: ToolRendererProps) {
   const [imageSrc, setImageSrc] = useState<string>('');
   const [lang, setLang] = useState('eng');
   const [extractedText, setExtractedText] = useState('');
+  const resultRef = useRevealResult(extractedText);
   const [progress, setProgress] = useState(0);
   const [isProcessing, setIsProcessing] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -140,17 +142,13 @@ export default function ImageToText({ tool }: ToolRendererProps) {
   return (
     <div className="space-y-6">
       {/* Upload */}
-      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
-        <h2 className="text-base font-bold text-slate-800 dark:text-white mb-4 flex items-center gap-2">
-          <FileText className="h-5 w-5 text-indigo-500" />
-          Upload Image
-        </h2>
+      <div>
         <DropZone
           accept={['image/jpeg', 'image/png', 'image/webp', 'image/bmp', 'image/gif']}
           multiple={false}
           onFiles={handleFiles}
-          label="Drop your image here or click to browse"
-          sublabel="JPG, PNG, WebP, BMP supported · Processed locally in your browser"
+          sublabel="JPG, PNG, WebP or BMP"
+          compactLabel={imageFile ? 'Change photo' : undefined}
           maxSize={50 * 1024 * 1024}
         />
         {imageSrc && (
@@ -164,8 +162,7 @@ export default function ImageToText({ tool }: ToolRendererProps) {
       {/* Settings */}
       <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
         <h2 className="text-base font-bold text-slate-800 dark:text-white mb-4 flex items-center gap-2">
-          <Languages className="h-5 w-5 text-violet-500" />
-          Language
+          Language in the photo
         </h2>
         <select aria-label="Language"
           id="ocr-lang"
@@ -177,9 +174,6 @@ export default function ImageToText({ tool }: ToolRendererProps) {
             <option key={l.code} value={l.code}>{l.label}</option>
           ))}
         </select>
-        <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-          Select the language of the text in your image for best accuracy.
-        </p>
 
         <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800">
           <label className="flex items-center gap-2.5 cursor-pointer select-none">
@@ -187,25 +181,26 @@ export default function ImageToText({ tool }: ToolRendererProps) {
               type="checkbox"
               checked={enhanceScan}
               onChange={(e) => setEnhanceScan(e.target.checked)}
-              className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+              className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 dark:border-slate-700 dark:text-indigo-400"
             />
             <span className="text-xs font-bold text-slate-700 dark:text-slate-200">
-              Auto-Contrast &amp; Binarization Filter (Boosts accuracy on photo scans &amp; low-light images)
+              Clean up a dark or unclear photo first
             </span>
           </label>
         </div>
       </div>
 
       {/* Process */}
-      <div className="flex gap-3">
+      <div className="tv-main-action rounded-xl">
         <ActionBtn
+          className="w-full sm:w-auto"
           onClick={runOcr}
           disabled={!imageFile || isProcessing}
           loading={isProcessing}
           size="lg"
           icon={<FileText className="h-5 w-5" />}
         >
-          {isProcessing ? 'Extracting Text…' : 'Extract Text'}
+          {isProcessing ? 'Reading…' : 'Get the text'}
         </ActionBtn>
       </div>
 
@@ -215,24 +210,24 @@ export default function ImageToText({ tool }: ToolRendererProps) {
           <div className="flex items-center gap-3 mb-3">
             <Loader2 className="h-5 w-5 text-indigo-500 animate-spin" />
             <span className="text-sm font-semibold text-indigo-700 dark:text-indigo-300">
-              Running OCR… {progress}%
+              Reading the text… {progress}%
             </span>
           </div>
           <div className="h-2 bg-indigo-100 dark:bg-indigo-900/50 rounded-full overflow-hidden">
             <div
-              className="h-full bg-gradient-to-r from-indigo-500 to-violet-500 rounded-full transition-all duration-300"
+              className="h-full bg-gradient-to-r from-indigo-500 to-indigo-500 rounded-full transition-all duration-300"
               style={{ width: `${progress}%` }}
             />
           </div>
           <p className="mt-2 text-xs text-indigo-600 dark:text-indigo-400">
-            Your image is being processed locally in your browser. This may take 5–30 seconds.
+            This happens on your device and can take 5 to 30 seconds.
           </p>
         </div>
       )}
 
       {/* Results */}
       {extractedText && !isProcessing && (
-        <div className="rounded-2xl border border-emerald-200 dark:border-emerald-900/50 bg-white dark:bg-slate-900 p-5">
+        <div ref={resultRef} className="scroll-mt-24 rounded-2xl border border-emerald-200 dark:border-emerald-900/50 bg-white dark:bg-slate-900 p-5">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
               <CheckCircle className="h-5 w-5 text-emerald-500" />

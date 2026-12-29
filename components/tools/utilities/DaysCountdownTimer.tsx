@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { readToolQuery, useToolPreset } from '@/lib/tool-preset';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { StatusBadge } from '@/components/tools/shared/StatusBadge';
@@ -113,7 +113,7 @@ export default function DaysCountdownTimer() {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-slate-200 bg-white p-5">
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
             <label className="tv-label" htmlFor="target-date">Target Date</label>
@@ -148,7 +148,7 @@ export default function DaysCountdownTimer() {
                 setTargetDate(q.date);
                 setLabel(q.label);
               }}
-              className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-600 transition-all hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700"
+              className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-600 transition-all hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700 dark:border-slate-800 dark:bg-slate-950/40 dark:text-slate-400 dark:hover:bg-indigo-950/40 dark:hover:text-indigo-300"
             >
               {q.label}
             </button>
@@ -157,11 +157,11 @@ export default function DaysCountdownTimer() {
       </div>
 
       {isPast && (
-        <StatusBadge type="info">🎉 That date has already passed! Choose a future date.</StatusBadge>
+        <StatusBadge type="info">That date has already passed! Choose a future date.</StatusBadge>
       )}
 
       {remaining && !isPast && (
-        <div className="rounded-2xl border border-violet-100 bg-gradient-to-br from-violet-50 via-indigo-50 to-purple-50 p-6">
+        <div className="rounded-2xl border border-violet-100 bg-gradient-to-br from-indigo-50 via-indigo-50 to-indigo-50 p-6 dark:border-violet-900 dark:from-indigo-950/40 dark:via-indigo-950/40 dark:to-indigo-950/40">
           <p className="mb-6 text-center text-sm font-bold uppercase tracking-widest text-violet-500">
             {label || 'Countdown'}
           </p>
@@ -187,7 +187,7 @@ export default function DaysCountdownTimer() {
                 <defs>
                   <linearGradient id="ring-grad" x1="0%" y1="0%" x2="100%" y2="0%">
                     <stop offset="0%" stopColor="#7c3aed" />
-                    <stop offset="100%" stopColor="#6366f1" />
+                    <stop offset="100%" stopColor="#1b8a68" />
                   </linearGradient>
                 </defs>
                 <text x="40" y="36" textAnchor="middle" fontSize="16" fontWeight="900" fill="#4c1d95">
@@ -207,8 +207,8 @@ export default function DaysCountdownTimer() {
               { v: remaining.minutes, l: 'MINUTES' },
               { v: remaining.seconds, l: 'SECONDS' },
             ].map((item) => (
-              <div key={item.l} className="rounded-xl border border-violet-100 bg-white p-3">
-                <p className="text-3xl font-bold text-violet-700">{String(item.v).padStart(2, '0')}</p>
+              <div key={item.l} className="rounded-xl border border-violet-100 bg-white p-3 dark:bg-slate-900 dark:border-violet-900">
+                <p className="text-3xl font-bold text-violet-700 dark:text-violet-300">{String(item.v).padStart(2, '0')}</p>
                 <p className="text-[10px] font-semibold text-violet-400">{item.l}</p>
               </div>
             ))}

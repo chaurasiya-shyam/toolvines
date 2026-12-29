@@ -144,25 +144,25 @@ export default function PropertyConstructionCalculators() {
   return (
     <div className="space-y-4">
       {/* Mode toggle */}
-      <div className="flex overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+      <div className="flex overflow-hidden rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-950/40">
         {(['fsi', 'carpet', 'valuation'] as const).map((tab) => (
           <button
             key={tab}
             type="button"
             onClick={() => setActiveTab(tab)}
             className={`flex-1 py-2.5 text-xs font-semibold text-center transition-all ${
-              activeTab === tab ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-500 hover:text-slate-700'
+              activeTab === tab ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
             }`}
           >
-            {tab === 'fsi' && '🏢 FAR & FSI'}
-            {tab === 'carpet' && '📐 Carpet & Built-up'}
-            {tab === 'valuation' && '💰 Valuation & Growth'}
+            {tab === 'fsi' && 'FAR & FSI'}
+            {tab === 'carpet' && 'Carpet & Built-up'}
+            {tab === 'valuation' && 'Valuation & Growth'}
           </button>
         ))}
       </div>
 
       {activeTab === 'fsi' && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4 dark:border-slate-800 dark:bg-slate-900">
           <div className="grid gap-3 sm:grid-cols-3">
             <div>
               <label className="tv-label" htmlFor="plot-size">Plot Area (Sq Ft)</label>
@@ -182,16 +182,16 @@ export default function PropertyConstructionCalculators() {
             <StatusBadge type="error">{fsiResult.error}</StatusBadge>
           ) : (
             <div className="grid gap-3 sm:grid-cols-3">
-              <div className="rounded-xl border border-indigo-100 bg-indigo-50/50 p-4 text-center">
-                <p className="text-3xl font-bold text-indigo-700">{fsiResult.fsi}</p>
+              <div className="rounded-xl border border-indigo-100 bg-indigo-50/50 p-4 text-center dark:border-indigo-900 dark:bg-indigo-950/40">
+                <p className="text-3xl font-bold text-indigo-700 dark:text-indigo-300">{fsiResult.fsi}</p>
                 <p className="text-[10px] font-bold text-indigo-400 mt-1 uppercase">FAR / FSI Ratio</p>
               </div>
-              <div className={`rounded-xl border p-4 text-center ${fsiResult.isExcessive ? 'bg-rose-50 border-rose-100' : 'bg-emerald-50/50 border-emerald-100'}`}>
-                <p className={`text-3xl font-bold ${fsiResult.isExcessive ? 'text-rose-700' : 'text-emerald-700'}`}>{fsiResult.coverage}%</p>
+              <div className={`rounded-xl border p-4 text-center ${fsiResult.isExcessive ? 'bg-rose-50 border-rose-100 dark:bg-rose-950/40 dark:border-rose-900' : 'bg-emerald-50/50 border-emerald-100 dark:bg-emerald-950/40 dark:border-emerald-900'}`}>
+                <p className={`text-3xl font-bold ${fsiResult.isExcessive ? 'text-rose-700 dark:text-rose-300' : 'text-emerald-700 dark:text-emerald-300'}`}>{fsiResult.coverage}%</p>
                 <p className={`text-[10px] font-bold mt-1 uppercase ${fsiResult.isExcessive ? 'text-rose-400' : 'text-emerald-400'}`}>Plot Coverage</p>
               </div>
-              <div className="rounded-xl border border-slate-100 bg-slate-50/50 p-4 text-center col-span-1 sm:col-span-1">
-                <p className="text-sm text-slate-500 font-medium">FSI measures total built space divided by plot area. Coverage measures ground footprint.</p>
+              <div className="rounded-xl border border-slate-100 bg-slate-50/50 p-4 text-center col-span-1 sm:col-span-1 dark:border-slate-800 dark:bg-slate-950/40">
+                <p className="text-sm text-slate-500 font-medium dark:text-slate-400">FSI measures total built space divided by plot area. Coverage measures ground footprint.</p>
               </div>
             </div>
           )}
@@ -199,7 +199,7 @@ export default function PropertyConstructionCalculators() {
       )}
 
       {activeTab === 'carpet' && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4 dark:border-slate-800 dark:bg-slate-900">
           <div className="grid gap-3 sm:grid-cols-3">
             <div>
               <label className="tv-label" htmlFor="carpet-sqft">Carpet Area (Sq Ft)</label>
@@ -219,13 +219,13 @@ export default function PropertyConstructionCalculators() {
             <StatusBadge type="error">{areaConversions.error}</StatusBadge>
           ) : (
             <div className="grid gap-3 sm:grid-cols-2">
-              <div className="rounded-xl border border-indigo-100 bg-indigo-50/50 p-4">
+              <div className="rounded-xl border border-indigo-100 bg-indigo-50/50 p-4 dark:border-indigo-900 dark:bg-indigo-950/40">
                 <p className="text-xs font-semibold text-indigo-500">Built-Up Area (Walls Included)</p>
-                <p className="text-4xl font-bold text-indigo-700 mt-2">{areaConversions.builtup} <span className="text-sm font-bold">sq ft</span></p>
+                <p className="text-4xl font-bold text-indigo-700 mt-2 dark:text-indigo-300">{areaConversions.builtup} <span className="text-sm font-bold">sq ft</span></p>
               </div>
-              <div className="rounded-xl border border-emerald-100 bg-emerald-50/50 p-4">
+              <div className="rounded-xl border border-emerald-100 bg-emerald-50/50 p-4 dark:bg-emerald-950/40 dark:border-emerald-900">
                 <p className="text-xs font-semibold text-emerald-500">Super Built-Up Area (Common Included)</p>
-                <p className="text-4xl font-bold text-emerald-700 mt-2">{areaConversions.superBuiltup} <span className="text-sm font-bold">sq ft</span></p>
+                <p className="text-4xl font-bold text-emerald-700 mt-2 dark:text-emerald-300">{areaConversions.superBuiltup} <span className="text-sm font-bold">sq ft</span></p>
               </div>
             </div>
           )}

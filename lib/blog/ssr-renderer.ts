@@ -2,6 +2,7 @@ import type { Tool } from '@/lib/catalog/types';
 import { isValidAdSenseClientId } from '@/lib/ads/config';
 import { buildBlogConsentHtml } from '@/lib/consent';
 import { renderBookCardHtml, resolveShortcodesInHtml } from '@/lib/blog/cards';
+import { displayDate, wasUpdated } from '@/lib/blog/dates';
 import type { BlogPostRecord, BlogPostSummary, NeelStackBook } from '@/lib/blog/types';
 
 declare const __TV_BLOG_ASSETS__: { stylesheets?: string[] } | undefined;
@@ -21,6 +22,15 @@ function jsonForScript(data: unknown): string {
     .replace(/</g, '\\u003c')
     .replace(/\u2028/g, '\\u2028')
     .replace(/\u2029/g, '\\u2029');
+}
+
+/** A team byline is an organization, not a person (Google's author markup guidance). */
+function authorLd(author: string, guest = false): Record<string, unknown> {
+  return {
+    '@type': /team$/i.test(author) ? 'Organization' : 'Person',
+    name: author,
+    ...(guest ? {} : { url: 'https://toolvines.com/team' }),
+  };
 }
 
 function getInjectedStylesheets(): string[] {
@@ -85,9 +95,7 @@ function renderDocumentShell(options: {
   ${options.isIndexable ? '<meta name="robots" content="index, follow" />' : '<meta name="robots" content="noindex, nofollow" />'}
   <link rel="canonical" href="${escapeHtml(options.canonicalUrl)}" />
   <link rel="icon" href="/icon.svg" type="image/svg+xml" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" />
+  <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
   ${stylesheets.map((href) => `<link rel="stylesheet" href="${escapeHtml(href)}" />`).join('\n  ')}
   ${options.isIndexable && hasAdsClient ? `<meta name="google-adsense-account" content="${escapeHtml(adsClient)}" />` : ''}
   <meta property="og:title" content="${escapeHtml(options.title)}" />
@@ -111,7 +119,11 @@ function renderDocumentShell(options: {
     } catch (e) {}
   </script>
   <style>
-    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    @font-face { font-family: 'TV Inter'; src: url('/fonts/inter-latin.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+    @font-face { font-family: 'TV Jakarta'; src: url('/fonts/plus-jakarta-sans-latin.woff2') format('woff2'); font-weight: 200 800; font-display: swap; }
+    :root { --font-inter: 'TV Inter'; --font-jakarta: 'TV Jakarta'; }
+    body { font-family: 'TV Inter', system-ui, sans-serif; }
+    h1, h2, h3 { font-family: 'TV Jakarta', 'TV Inter', system-ui, sans-serif; }
     h1, .tv-prose { overflow-wrap: anywhere; }
     .tv-prose p { margin-bottom: 1rem; }
     .tv-prose ul, .tv-prose ol { margin-bottom: 1rem; }
@@ -122,17 +134,17 @@ function renderDocumentShell(options: {
   <div id="tv-read-progress" class="fixed top-0 left-0 h-0.5 bg-indigo-600 z-50 transition-all duration-100" style="width:0%"></div>
   <header class="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/85 dark:bg-slate-950/85 backdrop-blur-xl">
     <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-      <a href="/" class="flex items-center gap-2.5 font-black text-lg tracking-tight text-slate-900 dark:text-white">
-        <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white text-sm font-black shadow-xs">TV</span>
+      <a href="/" class="flex items-center gap-2.5 font-heading text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+        <img src="/icon.svg" alt="" width="34" height="34" class="h-8.5 w-8.5 dark:hidden" />
+        <img src="/icon-light.svg" alt="" width="34" height="34" class="hidden h-8.5 w-8.5 dark:block" />
         <span>ToolVines</span>
       </a>
-      <nav aria-label="Primary navigation" class="flex items-center gap-4 sm:gap-6 text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300">
-        <a href="/tools" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">Tools</a>
-        <a href="/categories" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">Categories</a>
-        <a href="/blog" class="text-indigo-600 dark:text-indigo-400">Blog</a>
-        <a href="/about" class="hidden sm:inline hover:text-indigo-600 dark:hover:text-indigo-400 transition">About</a>
-        <button type="button" id="tv-theme-toggle" aria-label="Toggle color theme" class="rounded-lg border border-slate-200 dark:border-slate-800 px-2.5 py-1.5 text-xs font-bold hover:bg-slate-100 dark:hover:bg-slate-900 cursor-pointer">
-          Theme
+      <nav aria-label="Primary navigation" class="flex items-center gap-4 sm:gap-6 text-sm font-semibold text-slate-600 dark:text-slate-300">
+        <a href="/tools" class="hover:text-indigo-700 dark:hover:text-indigo-400">All tools</a>
+        <a href="/categories" class="hidden sm:inline hover:text-indigo-700 dark:hover:text-indigo-400">Categories</a>
+        <a href="/blog" class="text-indigo-700 dark:text-indigo-400">Blog</a>
+        <button type="button" id="tv-theme-toggle" aria-label="Switch between light and dark" class="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-900 cursor-pointer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" /></svg>
         </button>
       </nav>
     </div>
@@ -143,10 +155,10 @@ function renderDocumentShell(options: {
   </div>
 
   <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 py-10 px-4 sm:px-6 lg:px-8">
-    <div class="mx-auto max-w-6xl flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
-      <p>&copy; ${new Date().getFullYear()} ToolVines &middot; A <strong class="text-slate-700 dark:text-slate-300">NeelStack Solutions</strong> product.</p>
+    <div class="mx-auto max-w-6xl flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-600 dark:text-slate-400">
+      <p>&copy; ${new Date().getFullYear()} ToolVines, made by <a href="https://neelstack.com" class="font-semibold text-indigo-700 dark:text-indigo-400">NeelStack</a>.</p>
       <div class="flex flex-wrap items-center gap-4 font-semibold">
-        <a href="/tools" class="hover:text-indigo-600">All Tools</a>
+        <a href="/tools" class="hover:text-indigo-600">All tools</a>
         <a href="/blog" class="hover:text-indigo-600">Blog</a>
         <a href="/privacy" class="hover:text-indigo-600">Privacy</a>
         <a href="/cookie-policy#cookie-preferences" class="hover:text-indigo-600">Cookie choices</a>
@@ -206,8 +218,7 @@ export function renderBlogIndexHtml(params: {
       ? `<section class="space-y-4">
            <div class="flex items-center justify-between">
              <div>
-               <p class="text-[11px] font-black uppercase tracking-[0.2em] text-indigo-600 dark:text-indigo-400">NeelStack Press</p>
-               <h2 class="text-xl font-black text-slate-900 dark:text-white">Books by NeelStack</h2>
+               <h2 class="text-xl font-bold text-slate-900 dark:text-white">Books by NeelStack</h2>
              </div>
            </div>
            <div class="grid gap-4 md:grid-cols-2">
@@ -219,60 +230,53 @@ export function renderBlogIndexHtml(params: {
   const bodyHtml = `
     <main class="min-h-screen bg-linear-to-b from-slate-50 via-white to-indigo-50/20 dark:from-slate-950 dark:via-slate-900 dark:to-indigo-950/10 py-14 sm:py-16">
       <div class="mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8 space-y-10">
-        <header class="text-center max-w-2xl mx-auto space-y-3">
-          <p class="text-xs font-bold uppercase tracking-[0.2em] text-indigo-600 dark:text-indigo-400">Technology, Guides &amp; NeelStack Books</p>
-          <h1 class="text-4xl font-black text-slate-900 dark:text-slate-100 tracking-tight sm:text-5xl">ToolVines Blog</h1>
-          <p class="text-base text-slate-500 dark:text-slate-400 leading-relaxed">
-            Deep dives into software architecture, cloud AI, productivity workflows, and books published by NeelStack.
-          </p>
-          <p><a href="/write-for-us" class="inline-flex items-center rounded-xl border border-indigo-200 dark:border-indigo-800 px-4 py-2 text-xs font-bold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/40">Write for the ToolVines blog</a></p>
+        <header class="max-w-2xl space-y-3">
+          <h1 class="text-3xl font-bold text-slate-900 dark:text-slate-100 tracking-tight sm:text-4xl">Blog</h1>
+          <p class="text-base text-slate-600 dark:text-slate-400 leading-relaxed">Short, practical guides for PDFs, photos, privacy and code.</p>
         </header>
 
         ${booksSection}
 
-        <!-- Interactive Search & Category Filters -->
+        <!-- Search and topics -->
         <section class="space-y-4">
           <div class="flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
             <div id="tv-blog-filters" class="flex flex-wrap gap-2">
-              <button type="button" data-category="all" class="tv-cat-btn rounded-full px-3.5 py-1.5 text-xs font-bold bg-indigo-600 text-white cursor-pointer">All (${params.posts.length})</button>
+              <button type="button" data-category="all" class="tv-cat-btn rounded-full px-4 py-2 text-sm font-semibold bg-indigo-600 text-white cursor-pointer">All (${params.posts.length})</button>
               ${categories
                 .map(
                   (cat) =>
-                    `<button type="button" data-category="${escapeHtml(cat.toLowerCase())}" class="tv-cat-btn rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-300 hover:border-indigo-400 cursor-pointer">${escapeHtml(cat)}</button>`,
+                    `<button type="button" data-category="${escapeHtml(cat.toLowerCase())}" class="tv-cat-btn rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-2 text-sm font-semibold text-slate-700 dark:text-slate-300 hover:border-indigo-400 cursor-pointer">${escapeHtml(cat)}</button>`,
                 )
                 .join('')}
             </div>
-            <input id="tv-blog-search" type="search" aria-label="Search blog articles" placeholder="Search articles or topics..." class="w-full sm:w-64 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <input id="tv-blog-search" type="search" aria-label="Search blog articles" placeholder="Search articles" class="w-full sm:w-64 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-base sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
 
           <div id="tv-blog-grid" class="grid gap-6 md:grid-cols-2">
             ${params.posts
               .map(
                 (post) => `
-              <article data-cat="${escapeHtml(post.category.toLowerCase())}" data-search="${escapeHtml(`${post.title} ${post.excerpt} ${post.category} ${post.tags.join(' ')}`.toLowerCase())}" class="tv-post-card rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-2xs hover:border-indigo-300 dark:hover:border-indigo-700 transition-all duration-200 flex flex-col justify-between gap-4">
+              <article data-cat="${escapeHtml(post.category.toLowerCase())}" data-search="${escapeHtml(`${post.title} ${post.excerpt} ${post.category} ${post.tags.join(' ')}`.toLowerCase())}" class="tv-post-card rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-2xs hover:border-indigo-300 dark:hover:border-indigo-700 transition-all duration-200 flex flex-col justify-between gap-4">
                 <div class="space-y-3">
                   ${post.coverImageUrl && /^(?:https?:\/\/|\/)/i.test(post.coverImageUrl) ? `<a href="/blog/${escapeHtml(post.slug)}"><img src="${escapeHtml(post.coverImageUrl)}" alt="${escapeHtml(post.title)}" loading="lazy" class="w-full h-44 rounded-2xl object-cover border border-slate-100 dark:border-slate-800 mb-3" /></a>` : ''}
-                  <div class="flex flex-wrap items-center gap-2 text-[11px]">
-                    <span class="font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900 px-2.5 py-0.5 rounded-full uppercase tracking-wider">${escapeHtml(post.category)}</span>
+                  <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-600 dark:text-slate-400">
+                    <span class="font-semibold text-indigo-700 dark:text-indigo-400">${escapeHtml(post.category)}</span>
                     ${post.featured ? '<span class="font-bold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 px-2 py-0.5 rounded-full">Featured</span>' : ''}
-                    <span class="text-slate-400 font-semibold">${escapeHtml(post.date)}</span>
-                    <span class="text-slate-500 dark:text-slate-400 font-semibold">${escapeHtml(post.readTime)}</span>
+                    <span>${escapeHtml(post.date)}</span>
+                    <span>${escapeHtml(post.readTime)}</span>
                   </div>
-                  <h2 class="text-lg font-black text-slate-900 dark:text-slate-100 tracking-tight leading-snug">
+                  <h2 class="text-xl font-bold text-slate-900 dark:text-slate-100 tracking-tight leading-snug">
                     <a href="/blog/${escapeHtml(post.slug)}" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">${escapeHtml(post.title)}</a>
                   </h2>
-                  <p class="text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-400 line-clamp-3">${escapeHtml(post.excerpt)}</p>
-                </div>
-                <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
-                  <span class="font-semibold text-slate-500 dark:text-slate-400">By ${escapeHtml(post.author)}</span>
-                  <a href="/blog/${escapeHtml(post.slug)}" class="inline-flex items-center gap-1 font-bold text-indigo-600 dark:text-indigo-400 hover:underline">Read article &rarr;</a>
+                  <p class="text-base leading-relaxed text-slate-600 dark:text-slate-400">${escapeHtml(post.excerpt)}</p>
                 </div>
               </article>`,
               )
               .join('\n')}
           </div>
-          <p id="tv-blog-empty" class="hidden text-center text-sm text-slate-500 py-10">No articles match your filter yet.</p>
+          <p id="tv-blog-empty" class="hidden text-center text-sm text-slate-500 py-10">Nothing found. Try another word.</p>
         </section>
+        <p class="text-sm text-slate-600 dark:text-slate-400">Have something useful to share? <a href="/write-for-us" class="font-semibold text-indigo-700 dark:text-indigo-400 underline underline-offset-2">Write for this blog</a>.</p>
       </div>
     </main>
     <script>
@@ -300,8 +304,8 @@ export function renderBlogIndexHtml(params: {
             btns.forEach(function (b) {
               var on = b === btn;
               b.className = on
-                ? 'tv-cat-btn rounded-full px-3.5 py-1.5 text-xs font-bold bg-indigo-600 text-white cursor-pointer'
-                : 'tv-cat-btn rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-300 hover:border-indigo-400 cursor-pointer';
+                ? 'tv-cat-btn rounded-full px-4 py-2 text-sm font-semibold bg-indigo-600 text-white cursor-pointer'
+                : 'tv-cat-btn rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-2 text-sm font-semibold text-slate-700 dark:text-slate-300 hover:border-indigo-400 cursor-pointer';
             });
             applyFilter();
           });
@@ -316,9 +320,9 @@ export function renderBlogIndexHtml(params: {
     </script>`;
 
   return renderDocumentShell({
-    title: 'ToolVines Blog — Tech Guides, Architecture & NeelStack Books',
+    title: 'ToolVines Blog: PDF, Photo and Privacy Guides',
     description:
-      'Technology deep dives, cloud AI tutorials, free browser tool workflows, and featured books from NeelStack.',
+      'Short, practical guides for PDFs, photos, privacy and code, with free tools to do each job.',
     canonicalUrl: 'https://toolvines.com/blog',
     jsonLd: {
       '@context': 'https://schema.org',
@@ -332,7 +336,8 @@ export function renderBlogIndexHtml(params: {
         description: p.excerpt,
         url: `https://toolvines.com/blog/${p.slug}`,
         datePublished: p.publishedIso,
-        author: { '@type': 'Person', name: p.author },
+        dateModified: p.updatedAt || p.publishedIso,
+        author: authorLd(p.author),
       })),
     },
     isIndexable: params.isIndexable,
@@ -359,13 +364,13 @@ export function renderBlogPostHtml(params: {
   const headings = post.headings ?? [];
   const tocHtml =
     headings.length >= 3
-      ? `<nav aria-label="Table of contents" class="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white/80 dark:bg-slate-900/60 p-4 space-y-2">
-           <p class="text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">On This Page</p>
-           <ul class="space-y-1.5 text-xs">
+      ? `<nav aria-label="Table of contents" class="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white/80 dark:bg-slate-900/60 p-5 space-y-2">
+           <p class="text-sm font-bold text-slate-900 dark:text-slate-100">On this page</p>
+           <ul class="space-y-2 text-sm">
              ${headings
                .map(
                  (h) =>
-                   `<li class="${h.level === 3 ? 'pl-3' : ''}"><a href="#${escapeHtml(h.id)}" class="font-semibold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400">${escapeHtml(h.text)}</a></li>`,
+                   `<li class="${h.level === 3 ? 'pl-3' : ''}"><a href="#${escapeHtml(h.id)}" class="text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400">${escapeHtml(h.text)}</a></li>`,
                )
                .join('')}
            </ul>
@@ -376,8 +381,8 @@ export function renderBlogPostHtml(params: {
     promoBooks.length > 0
       ? `<section class="space-y-4">
            <div class="flex items-center justify-between">
-             <h2 class="text-xs font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-               Featured NeelStack Books
+             <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100">
+               Books by NeelStack
              </h2>
            </div>
            <div class="space-y-4">
@@ -388,18 +393,15 @@ export function renderBlogPostHtml(params: {
 
   const toolsBlock =
     relatedTools.length > 0
-      ? `<section class="rounded-3xl border border-indigo-100 dark:border-indigo-900/60 bg-white dark:bg-slate-900 p-6 space-y-4 shadow-xs">
-           <h2 class="text-xs font-black uppercase text-slate-800 dark:text-slate-200 tracking-wider">
-             Recommended Interactive Tools
-           </h2>
-           <div class="grid gap-4 sm:grid-cols-2">
+      ? `<section class="space-y-4">
+           <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100">Tools for this</h2>
+           <div class="grid gap-3 sm:grid-cols-2">
              ${relatedTools
                .map(
                  (t) =>
-                   `<a href="/tools/${escapeHtml(t.id)}" class="group block rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/40 p-4 hover:border-indigo-400 transition">
-                      <span class="text-2xl mb-1.5 block">${escapeHtml(t.icon)}</span>
-                      <h3 class="font-bold text-xs text-slate-900 dark:text-slate-100 group-hover:text-indigo-600">${escapeHtml(t.name)}</h3>
-                      <p class="mt-1 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400 line-clamp-2">${escapeHtml(t.description)}</p>
+                   `<a href="/tools/${escapeHtml(t.id)}" class="group block rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 hover:border-indigo-400 transition">
+                      <h3 class="text-base font-bold text-slate-900 dark:text-slate-100 group-hover:text-indigo-700 dark:group-hover:text-indigo-400">${escapeHtml(t.name)}</h3>
+                      <p class="mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-400 line-clamp-2">${escapeHtml(t.description)}</p>
                     </a>`,
                )
                .join('')}
@@ -413,36 +415,30 @@ export function renderBlogPostHtml(params: {
   const bodyHtml = `
     <main class="min-h-screen bg-linear-to-b from-slate-50 via-white to-indigo-50/20 dark:from-slate-950 dark:via-slate-900 dark:to-indigo-950/10 py-10 sm:py-14">
       <div class="mx-auto w-full max-w-3xl px-4 sm:px-6 lg:px-8 space-y-8">
-        <div class="flex flex-col gap-3">
-          <a href="/blog" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-400 w-fit">
-            &larr; Back to Blog
-          </a>
-          <nav class="text-[11px] font-bold text-slate-400 flex items-center gap-1.5">
-            <a href="/" class="hover:text-indigo-600">Home</a><span>/</span>
-            <a href="/blog" class="hover:text-indigo-600">Blog</a><span>/</span>
-            <span class="text-slate-500 truncate max-w-xs">${escapeHtml(post.title)}</span>
-          </nav>
-        </div>
+        <a href="/blog" class="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-indigo-700 dark:text-slate-400 dark:hover:text-indigo-400 w-fit">
+          &larr; Blog
+        </a>
 
         <header class="space-y-4 border-b border-slate-200 dark:border-slate-800 pb-6">
           <div class="flex flex-wrap items-center gap-2">
-            <span class="inline-block font-bold text-indigo-600 bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-100 dark:border-indigo-900 px-2.5 py-0.5 rounded-full text-xs uppercase tracking-wider">
+            <span class="text-sm font-semibold text-indigo-700 dark:text-indigo-400">
               ${escapeHtml(post.category)}
             </span>
             ${post.tags
               .slice(0, 4)
               .map(
                 (tag) =>
-                  `<span class="rounded-full bg-slate-100 dark:bg-slate-800 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 dark:text-slate-300">#${escapeHtml(tag)}</span>`,
+                  `<span class="rounded-full bg-slate-100 dark:bg-slate-800 px-2.5 py-0.5 text-sm text-slate-600 dark:text-slate-300">#${escapeHtml(tag)}</span>`,
               )
               .join('')}
           </div>
-          <h1 class="text-3xl font-black text-slate-900 dark:text-slate-100 tracking-tight sm:text-4xl leading-tight">
+          <h1 class="text-3xl font-bold text-slate-900 dark:text-slate-100 tracking-tight sm:text-4xl leading-tight">
             ${escapeHtml(post.title)}
           </h1>
-          <div class="flex flex-wrap items-center gap-4 text-xs font-bold text-slate-500 dark:text-slate-400">
-            <span>${escapeHtml(post.date)}</span>
-            <span>&middot; By ${escapeHtml(post.author)}</span>
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-600 dark:text-slate-400">
+            <span>By ${escapeHtml(post.author)}</span>
+            <span>&middot; ${escapeHtml(post.date)}</span>
+            ${wasUpdated(post) ? `<span>&middot; Updated ${escapeHtml(displayDate(post.updatedAt))}</span>` : ''}
             <span>&middot; ${escapeHtml(post.readTime)}</span>
           </div>
           ${post.coverImageUrl && /^(?:https?:\/\/|\/)/i.test(post.coverImageUrl) ? `<img src="${escapeHtml(post.coverImageUrl)}" alt="${escapeHtml(post.title)}" class="w-full rounded-2xl border border-slate-200 dark:border-slate-800 max-h-80 object-cover mt-4" />` : ''}
@@ -450,7 +446,7 @@ export function renderBlogPostHtml(params: {
 
         ${tocHtml}
 
-        <article class="tv-prose text-slate-700 dark:text-slate-300 leading-relaxed text-sm sm:text-base bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xs">
+        <article class="tv-prose text-slate-700 dark:text-slate-300 leading-relaxed text-base sm:text-[17px] sm:leading-8 bg-white dark:bg-slate-900 p-5 sm:p-8 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs">
           ${articleHtml}
         </article>
 
@@ -458,25 +454,14 @@ export function renderBlogPostHtml(params: {
         ${toolsBlock}
         <!--TV_AD_BLOG_SLOT-->
 
-        <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 flex items-start gap-4">
-          <div class="h-11 w-11 shrink-0 rounded-full bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-100 dark:border-indigo-900 flex items-center justify-center font-black text-indigo-600 dark:text-indigo-400 text-sm">
-            ${escapeHtml(
-              post.author
-                .split(' ')
-                .map((n) => n[0] || '')
-                .join('')
-                .slice(0, 2)
-                .toUpperCase(),
-            )}
-          </div>
-          <div class="space-y-1">
-            <p class="text-xs font-black text-slate-900 dark:text-white">${escapeHtml(post.author)}</p>
-            <p class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400">${escapeHtml(post.authorRole || (post.guest ? 'Guest author' : 'NeelStack Engineering & Editorial'))}</p>
-            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-              ${escapeHtml(post.authorBio || (post.guest ? 'Guest post. The views are the author’s own.' : 'Publishing practical guides on developer tooling, cloud AI engineering, and NeelStack technical books.'))}
-            </p>
-          </div>
-        </section>
+        ${
+          post.authorBio || post.guest
+            ? `<section class="border-t border-slate-200 dark:border-slate-800 pt-6 space-y-1">
+          <p class="text-base font-bold text-slate-900 dark:text-white">${escapeHtml(post.author)}${post.authorRole ? `, <span class="font-normal">${escapeHtml(post.authorRole)}</span>` : ''}</p>
+          <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">${escapeHtml(post.authorBio || 'Guest post. The views are the author’s own.')}</p>
+        </section>`
+            : ''
+        }
       </div>
     </main>`;
 
@@ -498,11 +483,7 @@ export function renderBlogPostHtml(params: {
       image: post.coverImageUrl
         ? new URL(post.coverImageUrl, 'https://toolvines.com').href
         : 'https://toolvines.com/og-image.png',
-      author: {
-        '@type': 'Person',
-        name: post.author,
-        ...(post.guest ? {} : { url: 'https://toolvines.com/team' }),
-      },
+      author: authorLd(post.author, post.guest),
       publisher: { '@type': 'Organization', name: 'ToolVines', url: 'https://toolvines.com' },
       mainEntityOfPage: { '@type': 'WebPage', '@id': `https://toolvines.com/blog/${post.slug}` },
     },
@@ -517,13 +498,13 @@ export function renderBlogNotFoundHtml(slug: string): string {
   const bodyHtml = `
     <main class="min-h-[65vh] flex items-center justify-center px-4 py-16">
       <div class="max-w-md text-center space-y-4">
-        <p class="text-xs font-black uppercase tracking-widest text-indigo-600">404 &middot; Article Not Found</p>
-        <h1 class="text-3xl font-black text-slate-900 dark:text-white">This article could not be found</h1>
+        <p class="text-sm font-semibold text-indigo-700 dark:text-indigo-400">404</p>
+        <h1 class="text-3xl font-bold text-slate-900 dark:text-white">We could not find this article</h1>
         <p class="text-sm text-slate-600 dark:text-slate-400">
-          No published post exists at <code class="font-mono">/blog/${escapeHtml(slug)}</code>.
+          It may have been moved or removed: <code class="font-mono">/blog/${escapeHtml(slug)}</code>
         </p>
-        <a href="/blog" class="inline-flex items-center rounded-xl bg-indigo-600 hover:bg-indigo-700 px-5 py-2.5 text-xs font-bold text-white transition">
-          Browse All Blog Articles &rarr;
+        <a href="/blog" class="inline-flex items-center rounded-xl bg-indigo-600 hover:bg-indigo-700 px-5 py-3 text-sm font-semibold text-white transition">
+          See all articles
         </a>
       </div>
     </main>`;

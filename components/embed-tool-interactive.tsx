@@ -1,6 +1,6 @@
 'use client';
 
-import React, { Suspense, useState } from 'react';
+import { Suspense, useState } from 'react';
 import type { Tool } from '@/lib/catalog';
 import type { ToolAssistantSuggestion } from '@/lib/tool-types';
 import { mergeWorkflowConfigs } from '@/lib/workflow-query';

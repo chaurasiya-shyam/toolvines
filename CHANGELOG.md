@@ -1,5 +1,23 @@
 # Changelog
 
+## 2.1.0 - 2026-12-30
+
+279 tools in 14 categories. 250 work entirely on the visitor's device.
+
+### Added
+- PDF viewer and Word viewer: search, zoom, print, locked files.
+- PDF to Word keeps headings, tables, pictures, bold, colours and page breaks, and reads scanned pages. Word to PDF keeps the page layout and Hindi text.
+- PDF compressor with quality levels and a size limit.
+- Android app rebuilt: 15 tools in English and Hindi that work without internet (`apps/mobile`).
+
+### Changed
+- New name mark, colours and page layout. The tool is at the top of every tool page.
+- Collage maker, social media crop, world clock, space, earth and explainer tools rebuilt.
+- Blog rewritten: 12 practical guides.
+
+### Removed
+- Weak and duplicate tools. Each old address redirects; the list is `lib/catalog/retired-tools.json`.
+
 ## 2.0.0 - 2026-12-23
 
 312 tools in 15 categories. 263 work entirely on the visitor's device.

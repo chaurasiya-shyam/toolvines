@@ -1,8 +1,6 @@
 import type { Metadata } from 'next';
 import { getSiteUrl } from '@/lib/site-url';
 
-const SITE_URL = getSiteUrl();
-
 export const metadata: Metadata = {
   title: 'Terms of Service',
   description:

@@ -1,13 +1,12 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Download, FileJson, FileSpreadsheet, MapPin, Trash2, Camera } from 'lucide-react';
+import { FileJson, FileSpreadsheet, MapPin, Trash2, Camera } from 'lucide-react';
 import { DropZone } from '@/components/tools/shared/DropZone';
-import { ActionBtn } from '@/components/tools/shared/ActionBtn';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { useToast } from '@/lib/hooks/useToast';
 import { exportOutputFile } from '@/lib/tool-utils';
-import { trackUpload, trackDownload, trackSuccess, trackError } from '@/lib/analytics/tool-events';
+import { trackUpload, trackDownload } from '@/lib/analytics/tool-events';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
 
 interface ExifData {
@@ -283,7 +282,7 @@ export default function ExifViewer({ tool, workflowConfig }: ToolRendererProps) 
     setImageFile(null);
     setImageSrc('');
     setExifData(null);
-    info('Workspace cleared.');
+    info('Cleared.');
   };
 
   // Export metadata as JSON
@@ -329,18 +328,16 @@ export default function ExifViewer({ tool, workflowConfig }: ToolRendererProps) 
     <div className="space-y-6">
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Input Panel */}
-        <div className="lg:col-span-5 space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-            <h3 className="text-sm font-bold uppercase tracking-wider text-slate-700">
-              EXIF Viewer
-            </h3>
+        <div className={imageSrc ? 'min-w-0 space-y-5 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 lg:col-span-5 dark:border-slate-800 dark:bg-slate-900' : 'min-w-0 lg:col-span-12'}>
+          <div className={imageSrc ? 'flex items-center justify-between' : 'hidden'}>
+            <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">Options</h3>
             {imageSrc && (
               <button
                 type="button"
                 onClick={handleClearImage}
-                className="text-xs font-bold text-rose-600 hover:underline flex items-center gap-1"
+                className="text-xs font-bold text-rose-600 hover:underline flex items-center gap-1 dark:text-rose-400"
               >
-                <Trash2 className="h-3.5 w-3.5" /> Clear Image
+                <Trash2 className="h-3.5 w-3.5" /> Start over
               </button>
             )}
           </div>
@@ -349,32 +346,31 @@ export default function ExifViewer({ tool, workflowConfig }: ToolRendererProps) 
             <DropZone
               accept="image/jpeg,image/jpg,image/tiff"
               onFilesSelected={handleFilesSelected}
-              label="Upload Photo (JPG / JPEG / TIFF)"
-              sublabel="EXIF metadata tags are embedded in camera photo files"
+              sublabel="Use the original photo from the camera or phone"
             />
           ) : (
             <div className="space-y-4">
-              <div className="border border-slate-100 p-2.5 rounded-xl bg-slate-50 flex items-center justify-center min-h-[180px]">
+              <div className="border border-slate-100 p-2.5 rounded-xl bg-slate-50 flex items-center justify-center min-h-[180px] dark:border-slate-800 dark:bg-slate-950/40">
                 <img src={imageSrc} className="max-h-[160px] max-w-full object-contain rounded" alt="" />
               </div>
 
               {exifData && Object.keys(exifData).length > 0 && (
-                <div className="border-t border-slate-100 pt-4 space-y-3">
+                <div className="border-t border-slate-100 pt-4 space-y-3 dark:border-slate-800">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
-                    Export Metadata Summary
+                    Save these details
                   </span>
                   <div className="grid grid-cols-2 gap-2">
                     <button
                       type="button"
                       onClick={handleExportJson}
-                      className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50 transition"
+                      className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50 transition dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400 dark:hover:bg-slate-800"
                     >
                       <FileJson className="h-4 w-4" /> Save JSON
                     </button>
                     <button
                       type="button"
                       onClick={handleExportCsv}
-                      className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50 transition"
+                      className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50 transition dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400 dark:hover:bg-slate-800"
                     >
                       <FileSpreadsheet className="h-4 w-4" /> Save CSV
                     </button>
@@ -386,12 +382,12 @@ export default function ExifViewer({ tool, workflowConfig }: ToolRendererProps) 
         </div>
 
         {/* Results Panel */}
-        <div className="lg:col-span-7 flex flex-col gap-4">
-          <div className="flex-1 flex flex-col rounded-2xl border border-slate-200 bg-slate-50/50 p-6 min-h-[350px]">
+        <div className={imageSrc ? 'order-first min-w-0 lg:order-none lg:col-span-7 flex flex-col gap-4' : 'hidden'}>
+          <div className="flex-1 flex flex-col rounded-2xl border border-slate-200 bg-slate-50/50 p-6 min-h-[350px] dark:border-slate-800 dark:bg-slate-950/40">
             {loading ? (
               <div className="m-auto text-center space-y-2">
                 <div className="h-6 w-6 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin mx-auto" />
-                <p className="text-xs text-slate-500 font-medium">Extracting metadata tags...</p>
+                <p className="text-xs text-slate-500 font-medium dark:text-slate-400">Reading the photo…</p>
               </div>
             ) : !exifData ? (
               <div className="m-auto text-center text-slate-400 max-w-xs">
@@ -401,20 +397,20 @@ export default function ExifViewer({ tool, workflowConfig }: ToolRendererProps) 
             ) : Object.keys(exifData).length === 0 ? (
               <div className="m-auto text-center text-slate-400 max-w-xs">
                 <span className="text-3xl block mb-2">ℹ️</span>
-                <p className="text-xs font-semibold">No EXIF tags detected. This usually happens if metadata was stripped or the photo was taken with a device that does not add EXIF metadata.</p>
+                <p className="text-xs font-semibold">This photo has no camera details. Apps like WhatsApp remove them, so try the original photo.</p>
               </div>
             ) : (
               <div className="space-y-4 w-full">
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-slate-100 pb-3">
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                    Extracted Tag Records
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-slate-100 pb-3 dark:border-slate-800">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    Photo details
                   </h4>
-                  <input aria-label="Extracted Tag Records"
+                  <input aria-label="Photo details"
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search tags (e.g. ISO, Model)..."
-                    className="text-xs border border-slate-200 px-3 py-1.5 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-indigo-300 w-full sm:w-48 mt-1 sm:mt-0"
+                    className="text-xs border border-slate-200 px-3 py-1.5 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-indigo-300 w-full sm:w-48 mt-1 sm:mt-0 dark:border-slate-800 dark:bg-slate-900"
                   />
                 </div>
 
@@ -438,10 +434,10 @@ export default function ExifViewer({ tool, workflowConfig }: ToolRendererProps) 
                     const q = searchQuery.toLowerCase();
                     return label.toLowerCase().includes(q) || (val && String(val).toLowerCase().includes(q));
                   }).map(([label, val]) => (
-                    <div key={label} className="bg-white border border-slate-200/60 p-3 rounded-xl flex items-center justify-between">
+                    <div key={label} className="bg-white border border-slate-200/60 p-3 rounded-xl flex items-center justify-between dark:bg-slate-900 dark:border-slate-800">
                       <div>
                         <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">{label}</span>
-                        <span className="text-xs font-bold text-slate-800 mt-0.5 block">{val || 'Not Recorded'}</span>
+                        <span className="text-xs font-bold text-slate-800 mt-0.5 block dark:text-slate-200">{val || 'Not Recorded'}</span>
                       </div>
                       {val && <CopyBtn value={val} />}
                     </div>
@@ -450,13 +446,13 @@ export default function ExifViewer({ tool, workflowConfig }: ToolRendererProps) 
 
                 {/* GPS map coordinate link */}
                 {exifData.gpsString && exifData.latitude && exifData.longitude && (
-                  <div className="bg-indigo-50/60 border border-indigo-100 p-4 rounded-xl space-y-3">
+                  <div className="bg-indigo-50/60 border border-indigo-100 p-4 rounded-xl space-y-3 dark:bg-indigo-950/40 dark:border-indigo-900">
                     <div className="flex items-start justify-between">
                       <div className="flex items-start gap-2.5">
-                        <MapPin className="h-5 w-5 text-indigo-600 mt-0.5 shrink-0" />
+                        <MapPin className="h-5 w-5 text-indigo-600 mt-0.5 shrink-0 dark:text-indigo-400" />
                         <div>
-                          <p className="text-xs font-bold text-indigo-950">Geotag Coordinates Detected</p>
-                          <p className="text-[10px] font-mono text-indigo-800 mt-0.5">{exifData.gpsString}</p>
+                          <p className="text-xs font-bold text-indigo-950 dark:text-indigo-300">This photo shows where it was taken</p>
+                          <p className="text-[10px] font-mono text-indigo-800 mt-0.5 dark:text-indigo-300">{exifData.gpsString}</p>
                         </div>
                       </div>
                       <CopyBtn value={exifData.gpsString} />

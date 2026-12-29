@@ -144,7 +144,7 @@ export function ShareCard({ toolId, title, queryParams, ogParams }: ShareCardPro
         <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider">
           Share Your Results
         </h3>
-        <p className="text-xs text-slate-500 mt-1">
+        <p className="text-xs text-slate-500 mt-1 dark:text-slate-400">
           Share this calculation with friends or colleagues. The link will pre-load your values.
         </p>
       </div>
@@ -195,7 +195,7 @@ export function ShareCard({ toolId, title, queryParams, ogParams }: ShareCardPro
             </span>
             <button
               onClick={handleDownloadCard}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-50 px-2.5 py-1.5 text-[10px] font-bold text-indigo-650 hover:bg-indigo-100 hover:text-indigo-700 transition dark:bg-indigo-950/40 dark:text-indigo-400 dark:hover:bg-indigo-950/60"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-50 px-2.5 py-1.5 text-[10px] font-bold text-indigo-650 hover:bg-indigo-100 hover:text-indigo-700 transition dark:bg-indigo-950/40 dark:text-indigo-400 dark:hover:bg-indigo-950/60 dark:hover:text-indigo-300"
             >
               <Download className="h-3 w-3" />
               <span>Download Image</span>

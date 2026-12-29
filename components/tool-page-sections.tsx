@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ChevronDown, LockKeyhole, ShieldCheck, Sparkles, Star } from 'lucide-react';
+import { LockKeyhole, ShieldCheck } from 'lucide-react';
 import type { FaqItem, Tool, ToolHowToStep } from '@/lib/catalog';
 import { RecommendationTracker } from '@/components/tool/RecommendationTracker';
 import { getDataHandling, type DataHandlingKind } from '@/lib/catalog/data-handling';
@@ -7,7 +7,6 @@ import { toLightTool, type LightTool } from '@/lib/catalog/light-tool';
 import { BookmarkButton } from '@/components/tool/BookmarkButton';
 import { getCategoryLink, getAbsoluteUrl } from '@/lib/site-url';
 import { ToolCard } from '@/components/tool-card';
-import { CategoryIcon } from '@/components/ui/CategoryIcon';
 
 function getCategoryTokenKey(catId: string): string {
   const map: Record<string, string> = {
@@ -29,18 +28,21 @@ function getCategoryTokenKey(catId: string): string {
   return map[catId] ?? 'default';
 }
 
-const NEUTRAL = 'border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300';
-const BRAND = 'border-indigo-200 bg-indigo-50 text-indigo-800 dark:border-indigo-900 dark:bg-indigo-950/50 dark:text-indigo-200';
-const FREE = { label: 'Free, no sign-up', className: NEUTRAL };
-
 /** Must match lib/catalog/data-handling.ts: only local tools may promise that nothing leaves the device. */
-const HERO_CHIPS: Record<DataHandlingKind, { label: string; className: string }[]> = {
-  local: [{ label: 'Files stay on your device', className: BRAND }, FREE, { label: 'Runs in your browser', className: NEUTRAL }],
-  network: [{ label: 'Uses online data', className: NEUTRAL }, FREE, { label: 'Results in your browser', className: NEUTRAL }],
-  'optional-ai': [{ label: 'Private unless you use AI', className: BRAND }, FREE, { label: 'Optional cloud AI', className: NEUTRAL }],
-  ai: [{ label: 'Sent to our AI server over an encrypted connection', className: NEUTRAL }, FREE],
+const TRUST_LINE: Record<DataHandlingKind, string> = {
+  local: 'Your files stay on your device',
+  network: 'Uses online data',
+  'optional-ai': 'Private unless you use AI',
+  ai: 'Your text is sent to our AI server',
 };
 
+function trustLine(tool: Tool, kind: DataHandlingKind): string {
+  const takesFiles = (tool.categoryId === 'image-tools' || tool.categoryId === 'pdf-tools') && !/generator|picker/.test(tool.id);
+  if (kind !== 'local' || takesFiles) return TRUST_LINE[kind];
+  return tool.categoryId === 'explainers' ? 'Nothing to upload' : 'What you enter stays on your device';
+}
+
+/** Kept short on purpose: the tool itself has to be visible without scrolling, on a phone too. */
 export function ToolHeroSection({
   tool,
   titleOverride,
@@ -50,40 +52,30 @@ export function ToolHeroSection({
   titleOverride?: string;
   descriptionOverride?: string;
 }) {
-  const displayTitle = titleOverride ?? tool.name;
-  const displayDescription = descriptionOverride ?? tool.description;
-  const catKey = getCategoryTokenKey(tool.categoryId);
+  const { kind, short } = getDataHandling(tool);
+  const TrustIcon = kind === 'local' || short ? LockKeyhole : ShieldCheck;
 
   return (
-    <section className="mt-4 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900 sm:p-7">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex min-w-[260px] flex-1 items-start gap-4">
-          <CategoryIcon categoryId={tool.categoryId} size="lg" className="hidden sm:inline-flex" />
-          <div className="min-w-0">
-            <p className="text-xs font-semibold text-slate-500 dark:text-slate-400" data-category-token={catKey}>{tool.category}</p>
-            <h1 className="mt-1 flex items-center gap-2 text-2xl font-bold tracking-[-0.02em] text-slate-900 dark:text-white sm:text-[32px] sm:leading-tight">
-              {displayTitle}
-              {tool.beta && (
-                <span className="inline-flex items-center rounded-md border border-amber-500/20 bg-amber-500/10 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:text-amber-400">
-                  Beta
-                </span>
-              )}
-            </h1>
-            <p className="mt-2 max-w-3xl text-[15px] leading-6 text-slate-600 dark:text-slate-400">{displayDescription}</p>
-            <div className="mt-4 flex flex-wrap items-center gap-2">
-              {HERO_CHIPS[getDataHandling(tool).kind].map(({ label, className }) => (
-                <span key={label} className={`inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium ${className}`}>
-                  {label}
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
-        <div className="shrink-0">
-          <BookmarkButton toolId={tool.id} />
-        </div>
+    <header data-tool-chrome data-category-token={getCategoryTokenKey(tool.categoryId)}>
+      <div className="flex items-start justify-between gap-3">
+        <h1 className="min-w-0 text-[22px] font-bold leading-7 tracking-[-0.02em] text-slate-900 dark:text-white sm:text-[28px] sm:leading-9">
+          {titleOverride ?? tool.name}
+          {tool.beta && (
+            <span className="ml-2 inline-flex items-center rounded-md border border-amber-500/20 bg-amber-500/10 px-2 py-0.5 align-middle text-xs font-semibold tracking-normal text-amber-800 dark:text-amber-400">
+              Beta
+            </span>
+          )}
+        </h1>
+        <BookmarkButton toolId={tool.id} />
       </div>
-    </section>
+      <p className="mt-1 line-clamp-2 max-w-4xl text-sm leading-5 text-slate-600 dark:text-slate-400 sm:text-[15px] sm:leading-6">
+        {descriptionOverride ?? tool.description}
+      </p>
+      <p className="mt-1.5 flex items-center gap-1.5 text-[13px] font-medium text-slate-600 dark:text-slate-400">
+        <TrustIcon aria-hidden className="h-3.5 w-3.5 shrink-0 text-indigo-700 dark:text-indigo-400" />
+        <span className="min-w-0">{short ?? trustLine(tool, kind)} · Free, no sign-up</span>
+      </p>
+    </header>
   );
 }
 

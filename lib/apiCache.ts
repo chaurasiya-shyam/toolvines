@@ -6,30 +6,18 @@
  */
 
 export const TV_CACHE_KEYS = {
-  REST_COUNTRIES: 'tv_rest_countries',
-  REST_COUNTRIES_TIME: 'tv_rest_countries_time',
   WORLDBANK_PREFIX: 'tv_worldbank_', // + countryCode + '_' + indicatorCode
   CURRENCY_RATES: 'tv_currency_rates_cache',
   CURRENCY_RATES_TIME: 'tv_currency_rates_timestamp',
   SATELLITE_TLES: 'tv_satellite_tles',
-  SATELLITE_TLES_TIME: 'tv_satellite_tles_time',
-  ROCKET_LAUNCHES: 'tv_rocket_launches_cache',
-  ROCKET_LAUNCHES_TIME: 'tv_rocket_launches_time',
   HOLIDAYS_PREFIX: 'tv_holidays_', // + countryCode + '_' + year
-  GEOIP_COUNTRY: 'tv_geoip_country',
-  NASA_APOD_PREFIX: 'tv_nasa_apod_', // + date
 } as const;
 
 /** TTLs in milliseconds */
 export const TV_CACHE_TTL = {
   CURRENCY: 12 * 60 * 60 * 1000,      // 12 hours (twice daily)
-  SATELLITE_TLE: 12 * 60 * 60 * 1000, // 12 hours
-  ROCKET_LAUNCHES: 6 * 60 * 60 * 1000, // 6 hours
-  REST_COUNTRIES: 24 * 60 * 60 * 1000, // 24 hours
   WORLDBANK: 24 * 60 * 60 * 1000,      // 24 hours
   HOLIDAYS: 30 * 24 * 60 * 60 * 1000,  // 30 days
-  GEOIP: 7 * 24 * 60 * 60 * 1000,     // 7 days
-  NASA_APOD: 7 * 24 * 60 * 60 * 1000, // 7 days (historical, never changes)
 } as const;
 
 export interface CacheEntry<T> {

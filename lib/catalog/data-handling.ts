@@ -10,13 +10,14 @@ export interface DataHandling {
   kind: DataHandlingKind;
   title: string;
   detail: string;
+  /** One line for the top of the page, when the general line for this kind would mislead. */
+  short?: string;
 }
 
 const AI_PROVIDER = 'our server and Amazon Bedrock, the AI service we use';
 
 const OPTIONAL_AI: Record<string, string> = {
   'pdf-ocr-tool': `Your PDF is read in your browser. If you click Format with AI, the extracted text is sent to ${AI_PROVIDER}. Scanned pages also need a one-time download of the text recognition engine.`,
-  'pdf-to-word': `Your PDF is converted in your browser. If you use AI formatting, the extracted text is sent to ${AI_PROVIDER}.`,
   'case-converter': `Case changes happen in your browser. If you choose Hindi, your text is sent to ${AI_PROVIDER} for translation.`,
   'youtube-tag-generator': `When AI is available, your topic is sent to ${AI_PROVIDER}. Otherwise tags are built in your browser.`,
   'youtube-title-generator': `When AI is available, your topic is sent to ${AI_PROVIDER}. Otherwise titles are built in your browser.`,
@@ -28,16 +29,17 @@ const NETWORK: Record<string, string> = {
   'business-days-calculator': 'Public holidays for the country you pick are downloaded from a holiday service. Your dates are calculated in your browser.',
   'inflation-calculator': 'Inflation history for the country you pick is downloaded from the World Bank. Your amounts stay in your browser.',
   'cagr-calculator': 'Inflation history is downloaded from the World Bank. Your amounts stay in your browser.',
-  'life-timeline-simulator': 'Country statistics are downloaded from public data services. Your details stay in your browser.',
   'api-request-builder': 'When you send a request, your browser sends it straight to the address you enter.',
   'curl-generator': 'If you send a test request, your browser sends it straight to the address you enter.',
   'youtube-thumbnail-downloader': 'Thumbnails are downloaded from YouTube for the video you enter.',
   'image-to-text': 'Your image is read in your browser and is not uploaded. The text recognition engine is downloaded the first time.',
-  'image-collage-maker': 'Your images stay in your browser. Fonts are downloaded from Google Fonts.',
+  'satellite-tracker': 'Orbit data is downloaded through our server from CelesTrak. The place you pick stays in your browser.',
+  'country-stats': 'Figures are downloaded through our server from the World Bank, so the server sees which countries you compare.',
   'pdf-signer': 'Your PDF and signature stay in your browser. Signature fonts are downloaded from Google Fonts.',
 };
 
-const NETWORK_CATEGORIES = new Set(['space-astronomy-tools', 'earth-simulation-tools']);
+/** These download fonts or a reading engine, but the visitor's own file is never uploaded. */
+const FILE_NOT_UPLOADED = new Set(['image-to-text', 'pdf-signer']);
 
 export function getDataHandling(tool: Pick<Tool, 'id' | 'categoryId'>): DataHandling {
   if (tool.categoryId === 'ai-tools') {
@@ -51,11 +53,12 @@ export function getDataHandling(tool: Pick<Tool, 'id' | 'categoryId'>): DataHand
     return { kind: 'optional-ai', title: 'Some features use AI on a server', detail: OPTIONAL_AI[tool.id] };
   }
   const network = NETWORK[tool.id];
-  if (network || NETWORK_CATEGORIES.has(tool.categoryId)) {
+  if (network) {
     return {
       kind: 'network',
+      ...(FILE_NOT_UPLOADED.has(tool.id) && { short: 'Your file is not uploaded' }),
       title: 'This tool uses the internet',
-      detail: network ?? 'It may download public data, such as maps, country statistics or orbit data, from outside services.',
+      detail: network,
     };
   }
   return {

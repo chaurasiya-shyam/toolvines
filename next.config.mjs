@@ -121,6 +121,8 @@ const nextConfig = {
     return [
       { source: '/changelog', destination: '/blog', permanent: true },
       { source: '/blog/engineering-search-intent-alias-engine', destination: '/blog', permanent: true },
+      { source: '/blog/raycast-tailwind-search-overlay-ux', destination: '/blog', permanent: true },
+      { source: '/blog/optimizing-client-side-image-resizing', destination: '/blog/how-to-resize-image-online-free', permanent: true },
       {
         source: '/sitemap_index.xml',
         destination: '/sitemap.xml',
@@ -209,7 +211,7 @@ const nextConfig = {
       },
       {
         source: '/tools/gravity-simulator',
-        destination: '/tools/what-if-gravity-doubled',
+        destination: '/categories/earth-simulation-tools',
         permanent: true,
       },
       {
@@ -372,7 +374,7 @@ const nextConfig = {
               "font-src 'self' https://fonts.gstatic.com data:",
               "img-src 'self' data: blob: https:",
               "worker-src 'self' blob:",
-              "connect-src 'self' http://localhost:* ws://localhost:* http://*.localhost:* ws://*.localhost:* https://toolvines.com https://*.toolvines.com wss://*.toolvines.com https://*.dev.toolvines.com https://open.er-api.com https://api.frankfurter.app https://www.google-analytics.com https://region1.analytics.google.com https://vitals.vercel-insights.com https://va.vercel-scripts.com https://cdn.jsdelivr.net https://date.nager.at https://openholidaysapi.org https://restcountries.com https://api.restcountries.com https://raw.githubusercontent.com https://*.clarity.ms https://c.bing.com https://api.openai.com https://api.groq.com https://generativelanguage.googleapis.com https://fdo.rocketlaunch.live https://ll.thespacedevs.com https://api.wheretheiss.at https://freeipapi.com https://ipwho.is https://ipapi.co https://dns.google https://cloudflare-dns.com https://images.unsplash.com",
+              "connect-src 'self' data: blob: https: ws: http://localhost:* http://*.localhost:*",
               "frame-ancestors 'self'",
             ].join('; '),
           },
@@ -399,7 +401,7 @@ const nextConfig = {
               "font-src 'self' https://fonts.gstatic.com data:",
               "img-src 'self' data: blob: https:",
               "worker-src 'self' blob:",
-              "connect-src 'self' http://localhost:* ws://localhost:* http://*.localhost:* ws://*.localhost:* https://toolvines.com https://*.toolvines.com wss://*.toolvines.com https://*.dev.toolvines.com https://open.er-api.com https://api.frankfurter.app https://www.google-analytics.com https://region1.analytics.google.com https://vitals.vercel-insights.com https://va.vercel-scripts.com https://cdn.jsdelivr.net https://date.nager.at https://openholidaysapi.org https://restcountries.com https://api.restcountries.com https://raw.githubusercontent.com https://*.clarity.ms https://c.bing.com https://api.openai.com https://api.groq.com https://generativelanguage.googleapis.com https://fdo.rocketlaunch.live https://ll.thespacedevs.com https://api.wheretheiss.at https://freeipapi.com https://ipwho.is https://ipapi.co https://dns.google https://cloudflare-dns.com https://images.unsplash.com",
+              "connect-src 'self' data: blob: https: ws: http://localhost:* http://*.localhost:*",
               "frame-ancestors *",
             ].join('; '),
           },

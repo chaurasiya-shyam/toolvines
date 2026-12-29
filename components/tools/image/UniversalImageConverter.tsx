@@ -1,14 +1,13 @@
 'use client';
 
+import { useRevealResult } from '@/lib/hooks/useRevealResult';
 import { Download, ImageIcon, RefreshCcw, Shuffle, Sparkles } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useToolState } from '@/hooks/useToolState';
 import { fitToSize } from '@/lib/image/target-size';
 import type { Tool } from '@/lib/catalog';
-import { ActionBtn } from '@/components/tools/shared/ActionBtn';
 import { DropZone } from '@/components/tools/shared/DropZone';
 import { PreviewPanel } from '@/components/tools/shared/PreviewPanel';
-import { ResultsSummaryCard } from '@/components/tools/shared/ResultsSummaryCard';
 import { StatRow } from '@/components/tools/shared/StatRow';
 import { StatusBadge } from '@/components/tools/shared/StatusBadge';
 import { formatBytes, triggerDownload } from '@/lib/tool-utils';
@@ -320,6 +319,7 @@ export default function UniversalImageConverter({ tool, workflowConfig, onResult
     : item)), [rawItems, settingsKey]);
   const doneItems = useMemo(() => items.filter((item) => item.status === 'done' && item.outputBlob), [items]);
   const activeItem = useMemo(() => items.find((item) => item.id === activeId) ?? null, [items, activeId]);
+  const resultRef = useRevealResult(activeItem?.outputBlob);
 
   const totalInputBytes = useMemo(() => items.reduce((sum, item) => sum + item.file.size, 0), [items]);
   const totalOutputBytes = useMemo(() => doneItems.reduce((sum, item) => sum + item.outputSize, 0), [doneItems]);
@@ -567,8 +567,7 @@ export default function UniversalImageConverter({ tool, workflowConfig, onResult
           accept={ACCEPTED_INPUT}
           multiple
           onFiles={onFiles}
-          label="Drop JPG, PNG, WebP, AVIF, BMP, or TIFF images"
-          sublabel="Batch conversion runs in your browser with instant previews"
+          sublabel="JPG, PNG, WebP, AVIF, BMP or TIFF. You can pick several."
           icon={<ImageIcon className="h-5 w-5" />}
         />
       ) : (
@@ -585,10 +584,10 @@ export default function UniversalImageConverter({ tool, workflowConfig, onResult
                   <div key={item.id} className="relative shrink-0">
                   <button type="button" onClick={() => setActiveId(item.id)}
                     className={`flex shrink-0 flex-col items-center gap-1.5 rounded-2xl border-2 p-2.5 w-[72px] transition-all ${
-                      isActive ? 'border-indigo-400 bg-indigo-50 shadow-md shadow-indigo-100' : 'border-transparent bg-white hover:border-slate-200'
+                      isActive ? 'border-indigo-400 bg-indigo-50 shadow-md shadow-indigo-100 dark:bg-indigo-950/40' : 'border-transparent bg-white hover:border-slate-200 dark:bg-slate-900'
                     }`}
                   >
-                    <div className="relative h-10 w-10 overflow-hidden rounded-xl border border-slate-100 bg-slate-50 shrink-0">
+                    <div className="relative h-10 w-10 overflow-hidden rounded-xl border border-slate-100 bg-slate-50 shrink-0 dark:border-slate-800 dark:bg-slate-950/40">
                       <img src={item.src} alt="" className="h-full w-full object-cover" />
                       {item.status === 'processing' && (
                         <div className="absolute inset-0 bg-indigo-600/60 flex items-center justify-center">
@@ -601,12 +600,12 @@ export default function UniversalImageConverter({ tool, workflowConfig, onResult
                         </div>
                       )}
                     </div>
-                    <p className="w-full truncate text-[9px] font-semibold text-slate-600 leading-none">{item.file.name.replace(/\.[^.]+$/, '')}</p>
+                    <p className="w-full truncate text-[9px] font-semibold text-slate-600 leading-none dark:text-slate-400">{item.file.name.replace(/\.[^.]+$/, '')}</p>
                     <span className={`text-[9px] font-bold px-1 py-0.5 rounded-full leading-none ${
-                      item.status === 'done' ? 'bg-emerald-100 text-emerald-700'
-                      : item.status === 'error' ? 'bg-red-100 text-red-600'
-                      : item.status === 'processing' ? 'bg-indigo-100 text-indigo-600'
-                      : 'bg-slate-100 text-slate-400'
+                      item.status === 'done' ? 'bg-emerald-100 text-emerald-700 dark:text-emerald-300 dark:bg-emerald-950/40'
+                      : item.status === 'error' ? 'bg-red-100 text-red-600 dark:text-red-400 dark:bg-red-950/40'
+                      : item.status === 'processing' ? 'bg-indigo-100 text-indigo-600 dark:text-indigo-400 dark:bg-indigo-950/40'
+                      : 'bg-slate-100 text-slate-400 dark:bg-slate-800'
                     }`}>
                       {item.status === 'done'
                         ? item.inputLabel.toUpperCase() + '→' + (item.outputFormat ?? '?').toUpperCase()
@@ -620,14 +619,14 @@ export default function UniversalImageConverter({ tool, workflowConfig, onResult
                     disabled={running}
                     aria-label={`Remove ${item.file.name}`}
                     title="Remove file"
-                    className="absolute right-0.5 top-0.5 flex h-5 w-5 items-center justify-center rounded-full border border-slate-200 bg-white text-[11px] font-bold leading-none text-slate-500 shadow-sm hover:border-red-200 hover:text-red-600 disabled:opacity-40"
+                    className="absolute right-0.5 top-0.5 flex h-5 w-5 items-center justify-center rounded-full border border-slate-200 bg-white text-[11px] font-bold leading-none text-slate-500 shadow-sm hover:border-red-200 hover:text-red-600 disabled:opacity-40 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400 dark:hover:text-red-400"
                   >
                     ×
                   </button>
                   </div>
                 );
               })}
-              <label className="flex shrink-0 flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed border-slate-200 cursor-pointer w-[72px] text-slate-400 hover:border-indigo-300 hover:text-indigo-400 transition-all bg-white">
+              <label className="flex shrink-0 flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed border-slate-200 cursor-pointer w-[72px] text-slate-400 hover:border-indigo-300 hover:text-indigo-400 transition-all bg-white dark:border-slate-800 dark:bg-slate-900">
                 <span className="text-lg leading-none font-light">+</span>
                 <span className="text-[9px] font-semibold">Add more</span>
                 <input type="file" accept={ACCEPTED_INPUT} multiple className="sr-only" aria-label="Add more images" disabled={running}
@@ -639,10 +638,10 @@ export default function UniversalImageConverter({ tool, workflowConfig, onResult
               <>
                 <div className="grid grid-cols-2 gap-3">
                   {/* BEFORE */}
-                  <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-                    <div className="flex items-center justify-between px-3 py-2 border-b border-slate-100">
+                  <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="flex items-center justify-between px-3 py-2 border-b border-slate-100 dark:border-slate-800">
                       <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Original</span>
-                      <span className="text-[10px] font-bold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">{activeItem.inputLabel}</span>
+                      <span className="text-[10px] font-bold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded dark:text-slate-400 dark:bg-slate-800">{activeItem.inputLabel}</span>
                     </div>
                     <PreviewPanel
                       title="Original"
@@ -685,12 +684,12 @@ export default function UniversalImageConverter({ tool, workflowConfig, onResult
 
                   {/* AFTER */}
                   <div className={`min-w-0 overflow-hidden rounded-2xl border shadow-sm transition-all ${
-                    activeItem.status === 'done' ? 'border-emerald-200 bg-emerald-50/30' : 'border-slate-200 bg-white'
+                    activeItem.status === 'done' ? 'border-emerald-200 bg-emerald-50/30 dark:border-emerald-900 dark:bg-emerald-950/40' : 'border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900'
                   }`}>
-                    <div className="flex items-center justify-between px-3 py-2 border-b border-slate-100">
+                    <div className="flex items-center justify-between px-3 py-2 border-b border-slate-100 dark:border-slate-800">
                       <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Converted</span>
                       {activeItem.outputFormat
-                        ? <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded">{outputFormatLabel(activeItem.outputFormat)}</span>
+                        ? <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded dark:text-emerald-300 dark:bg-emerald-950/40">{outputFormatLabel(activeItem.outputFormat)}</span>
                         : <span className="text-[10px] text-slate-400 italic">not yet</span>}
                     </div>
                     {activeItem.outputDataUrl ? (
@@ -705,15 +704,15 @@ export default function UniversalImageConverter({ tool, workflowConfig, onResult
                       <div className="flex flex-col items-center justify-center py-10 text-center px-4">
                         {activeItem.status === 'processing' ? (
                           <>
-                            <div className="h-8 w-8 rounded-full border-[3px] border-indigo-200 border-t-indigo-600 animate-spin mb-3" />
-                            <p className="text-xs font-semibold text-indigo-600">Converting…</p>
+                            <div className="h-8 w-8 rounded-full border-[3px] border-indigo-200 border-t-indigo-600 animate-spin mb-3 dark:border-indigo-800" />
+                            <p className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">Converting…</p>
                           </>
                         ) : (
                           <>
-                            <div className="h-12 w-12 rounded-full bg-slate-100 flex items-center justify-center mb-3">
+                            <div className="h-12 w-12 rounded-full bg-slate-100 flex items-center justify-center mb-3 dark:bg-slate-800">
                               <Shuffle className="h-5 w-5 text-slate-300" />
                             </div>
-                            <p className="text-xs font-semibold text-slate-400">Press <span className="text-indigo-600">Convert</span> to preview</p>
+                            <p className="text-xs font-semibold text-slate-400">Press <span className="text-indigo-600 dark:text-indigo-400">Convert</span> to preview</p>
                           </>
                         )}
                       </div>
@@ -723,21 +722,21 @@ export default function UniversalImageConverter({ tool, workflowConfig, onResult
 
                 {/* Result bar */}
                 {activeItem.status === 'done' && activeItem.outputBlob && (
-                  <div className="rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-50 to-teal-50 p-4 shadow-sm">
+                  <div ref={resultRef} className="scroll-mt-24 rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-50 to-teal-50 p-4 shadow-sm dark:border-emerald-900 dark:from-emerald-950/40 dark:to-teal-950/40">
                     <div className="flex flex-wrap items-center justify-between gap-4">
                       <div className="flex items-center gap-6 flex-wrap">
                         <div className="text-center">
                           <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide mb-0.5">Input</p>
-                          <p className="text-base font-bold text-slate-700">{activeItem.inputLabel}</p>
+                          <p className="text-base font-bold text-slate-700 dark:text-slate-300">{activeItem.inputLabel}</p>
                         </div>
                         <div className="text-slate-300 font-light text-xl">→</div>
                         <div className="text-center">
                           <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide mb-0.5">Output</p>
-                          <p className="text-base font-bold text-emerald-600">{activeItem.outputFormat ? outputFormatLabel(activeItem.outputFormat) : '—'}</p>
+                          <p className="text-base font-bold text-emerald-600 dark:text-emerald-400">{activeItem.outputFormat ? outputFormatLabel(activeItem.outputFormat) : '—'}</p>
                         </div>
                         <div className="text-center">
                           <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide mb-0.5">Size</p>
-                          <p className="text-base font-bold text-slate-700 tabular-nums">{formatBytes(activeItem.outputSize)}</p>
+                          <p className="text-base font-bold text-slate-700 tabular-nums dark:text-slate-300">{formatBytes(activeItem.outputSize)}</p>
                         </div>
                       </div>
                       <button type="button" onClick={() => downloadOne(activeItem)}
@@ -747,7 +746,7 @@ export default function UniversalImageConverter({ tool, workflowConfig, onResult
                       </button>
                     </div>
                     {activeItem.message && (
-                      <p className="mt-2.5 flex items-center gap-1.5 text-[11px] text-emerald-700">
+                      <p className="mt-2.5 flex items-center gap-1.5 text-[11px] text-emerald-700 dark:text-emerald-300">
                         <Sparkles className="h-3 w-3 shrink-0" />{activeItem.message}
                       </p>
                     )}
@@ -758,12 +757,12 @@ export default function UniversalImageConverter({ tool, workflowConfig, onResult
             )}
 
             {items.length > 1 && doneItems.length > 0 && (
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3">
-                <div className="text-sm text-slate-600">
-                  <span className="font-bold text-emerald-600">{doneItems.length}</span><span className="text-slate-400"> / {items.length} converted</span>
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900">
+                <div className="text-sm text-slate-600 dark:text-slate-400">
+                  <span className="font-bold text-emerald-600 dark:text-emerald-400">{doneItems.length}</span><span className="text-slate-400"> / {items.length} converted</span>
                 </div>
                 <button type="button" onClick={downloadAll} disabled={!doneItems.length}
-                  className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:border-indigo-300 hover:text-indigo-700 transition-all disabled:opacity-40"
+                  className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:border-indigo-300 hover:text-indigo-700 transition-all disabled:opacity-40 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:text-indigo-300"
                 >
                   <Download className="h-3.5 w-3.5" />{doneItems.length > 1 ? `Download ZIP (${doneItems.length})` : 'Download Output'}
                 </button>
@@ -777,15 +776,15 @@ export default function UniversalImageConverter({ tool, workflowConfig, onResult
           <div className="order-1 lg:order-2 lg:sticky lg:top-6 lg:self-start space-y-3">
 
             {/* Output format */}
-            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-2.5">
-              <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400 block">Output Format</label>
+            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-2.5 dark:border-slate-800 dark:bg-slate-900">
+              <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400 block">Convert to</label>
               <div className="grid grid-cols-3 gap-1.5">
                 {(['jpg', 'png', 'webp', 'avif', 'bmp', 'tiff'] as const).map((fmt) => (
                   <button key={fmt} type="button" onClick={() => setTargetFormat(fmt)}
                     className={`rounded-xl border py-2 text-xs font-bold uppercase transition-all ${
                       targetFormat === fmt
-                        ? 'border-indigo-400 bg-indigo-50 text-indigo-700 font-bold shadow-sm'
-                        : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 hover:bg-white'
+                        ? 'border-indigo-400 bg-indigo-50 text-indigo-700 font-bold shadow-sm dark:bg-indigo-950/40 dark:text-indigo-300'
+                        : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 hover:bg-white dark:border-slate-800 dark:bg-slate-950/40 dark:text-slate-400 dark:hover:bg-slate-800'
                     }`}
                   >
                     {fmt}
@@ -796,27 +795,27 @@ export default function UniversalImageConverter({ tool, workflowConfig, onResult
 
             {/* Optimization Options for lossy formats */}
             {usesLossyQuality && (
-              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-4">
+              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-4 dark:border-slate-800 dark:bg-slate-900">
                 <div>
-                  <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400 block mb-2">Optimization Mode</label>
-                  <div className="flex rounded-xl bg-slate-100 p-0.5 gap-0.5">
+                  <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400 block mb-2">File size</label>
+                  <div className="flex rounded-xl bg-slate-100 p-0.5 gap-0.5 dark:bg-slate-800">
                     <button
                       type="button"
                       onClick={() => setUseTargetSize(false)}
                       className={`flex-1 py-1.5 text-xs font-bold rounded-[10px] transition-all ${
-                        !useTargetSize ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-500 hover:text-slate-700'
+                        !useTargetSize ? 'bg-white text-indigo-700 shadow-sm dark:bg-slate-900 dark:text-indigo-300' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
                       }`}
                     >
-                      Quality Slider
+                      By quality
                     </button>
                     <button
                       type="button"
                       onClick={() => setUseTargetSize(true)}
                       className={`flex-1 py-1.5 text-xs font-bold rounded-[10px] transition-all ${
-                        useTargetSize ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-500 hover:text-slate-700'
+                        useTargetSize ? 'bg-white text-indigo-700 shadow-sm dark:bg-slate-900 dark:text-indigo-300' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
                       }`}
                     >
-                      Target Size (KB)
+                      Under a size
                     </button>
                   </div>
                 </div>
@@ -837,7 +836,7 @@ export default function UniversalImageConverter({ tool, workflowConfig, onResult
                           className={`relative rounded-xl border py-2.5 text-xs font-bold transition-all ${
                             targetKb === p.value
                               ? 'border-indigo-600 bg-indigo-600 text-white shadow-sm'
-                              : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-indigo-300 hover:bg-white'
+                              : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-indigo-300 hover:bg-white dark:border-slate-800 dark:bg-slate-950/40 dark:text-slate-300 dark:hover:bg-slate-800'
                           }`}
                         >
                           {p.label}
@@ -854,16 +853,16 @@ export default function UniversalImageConverter({ tool, workflowConfig, onResult
                         value={targetKb}
                         onChange={(e) => setTargetKb(e.target.value)}
                         placeholder="Custom KB…"
-                        className="tv-input flex-1 font-bold text-slate-700 text-xs px-3 py-2 border rounded-xl"
+                        className="tv-input flex-1 font-bold text-slate-700 text-xs px-3 py-2 border rounded-xl dark:text-slate-300"
                       />
-                      <span className="shrink-0 rounded-xl border border-slate-200 bg-slate-100 px-3 py-2.5 text-xs font-bold text-slate-500 select-none">KB</span>
+                      <span className="shrink-0 rounded-xl border border-slate-200 bg-slate-100 px-3 py-2.5 text-xs font-bold text-slate-500 select-none dark:border-slate-800 dark:bg-slate-800 dark:text-slate-400">KB</span>
                     </div>
                   </div>
                 ) : (
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
                       <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Quality</label>
-                      <span className="text-sm font-bold text-indigo-600 tabular-nums bg-indigo-50 px-2 py-0.5 rounded-lg">{quality}%</span>
+                      <span className="text-sm font-bold text-indigo-600 tabular-nums bg-indigo-50 px-2 py-0.5 rounded-lg dark:text-indigo-400 dark:bg-indigo-950/40">{quality}%</span>
                     </div>
                     <input aria-label="Quality" type="range" min={5} max={100} value={quality} onChange={(e) => setQuality(Number(e.target.value))} className="w-full accent-indigo-600 cursor-pointer" />
                     <div className="flex justify-between text-[10px] text-slate-400 font-medium"><span>Smaller</span><span>Best quality</span></div>
@@ -874,23 +873,23 @@ export default function UniversalImageConverter({ tool, workflowConfig, onResult
 
             {/* PNG Lossless Note */}
             {targetFormat === 'png' && (
-              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 shadow-sm text-left">
-                <p className="text-[11px] text-slate-500 leading-normal">
-                  ℹ️ PNG is a lossless format. Size reduction can only be achieved via dimension scaling or converting to WebP/JPG.
+              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 shadow-sm text-left dark:border-slate-800 dark:bg-slate-950/40">
+                <p className="text-[11px] text-slate-500 leading-normal dark:text-slate-400">
+                  PNG keeps every detail, so files are bigger. Choose JPG or WebP for a small file.
                 </p>
               </div>
             )}
 
             {/* Warning notes */}
-            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 shadow-sm">
-              <p className="text-[11px] text-slate-500 leading-normal">
-                Browser support for AVIF, BMP, and TIFF export can vary. When unsupported, the converter auto-falls back to PNG and shows a note per file.
+            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 shadow-sm dark:border-slate-800 dark:bg-slate-950/40">
+              <p className="text-[11px] text-slate-500 leading-normal dark:text-slate-400">
+                Some browsers cannot save AVIF, BMP or TIFF. If yours cannot, you get a PNG and a note.
               </p>
             </div>
 
             {/* Primary action */}
             <button type="button" onClick={convertAll} disabled={running}
-              className="w-full flex items-center justify-center gap-2.5 rounded-2xl bg-indigo-600 px-6 py-4 text-sm font-bold text-white shadow-lg shadow-indigo-200 hover:bg-indigo-700 hover:shadow-xl active:scale-[0.97] transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+              className="tv-main-action w-full flex items-center justify-center gap-2.5 rounded-2xl bg-indigo-600 px-6 py-4 text-sm font-bold text-white shadow-lg shadow-indigo-200 hover:bg-indigo-700 hover:shadow-xl active:scale-[0.97] transition-all disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {running ? (
                 <><div className="h-4 w-4 rounded-full border-2 border-white border-t-transparent animate-spin" />Converting…</>
@@ -902,12 +901,12 @@ export default function UniversalImageConverter({ tool, workflowConfig, onResult
             {/* Secondary actions */}
             <div className="flex gap-2">
               <button type="button" onClick={downloadAll} disabled={!doneItems.length}
-                className="flex-1 flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:border-indigo-300 hover:text-indigo-700 transition-all disabled:opacity-40 shadow-sm"
+                className="flex-1 flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:border-indigo-300 hover:text-indigo-700 transition-all disabled:opacity-40 shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:text-indigo-300"
               >
                 <Download className="h-3.5 w-3.5" />{doneItems.length > 1 ? 'Download ZIP' : 'Download'}
               </button>
               <button type="button" onClick={resetAll}
-                className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-500 hover:text-rose-600 hover:border-rose-200 transition-all shadow-sm"
+                className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-500 hover:text-rose-600 hover:border-rose-200 transition-all shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400 dark:hover:text-rose-400"
               >
                 <RefreshCcw className="h-3.5 w-3.5" />Reset
               </button>

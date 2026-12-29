@@ -1,42 +1,21 @@
 import { PDFDocument, degrees } from "pdf-lib";
 const LIMIT = {
-  bytes: 20 * 1024 * 1024,
-  pages: 60,
-  totalBytes: 40 * 1024 * 1024,
-  pixels: 3_000_000,
+  bytes: 50 * 1024 * 1024,
+  pages: 300,
+  totalBytes: 100 * 1024 * 1024,
 };
-function pageList(text, total) {
-  if (!/^[\d,\s-]+$/.test(text) || text.length > 600)
-    throw Error("invalidPages");
-  const out = [];
-  for (const range of text.split(",")) {
-    const m = range.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/);
-    if (!m) throw Error("invalidPages");
-    const a = +m[1],
-      b = +(m[2] ?? m[1]);
-    if (a < 1 || b < a || b > total || !Number.isSafeInteger(b))
-      throw Error("invalidPages");
-    for (let p = a; p <= b; p++) {
-      out.push(p - 1);
-      if (out.length > LIMIT.pages) throw Error("tooManyPages");
-    }
-  }
-  if (!out.length) throw Error("invalidPages");
-  return out;
-}
 async function bytes(file) {
   if (!file || file.size < 5 || file.size > LIMIT.bytes)
     throw Error("invalidFile");
-  const b = new Uint8Array(await file.arrayBuffer());
-  if (new TextDecoder().decode(b.slice(0, 5)) !== "%PDF-")
-    throw Error("invalidFile");
-  return b;
+  return new Uint8Array(await file.arrayBuffer());
 }
 async function load(file) {
-  const doc = await PDFDocument.load(await bytes(file), {
-    ignoreEncryption: false,
-    throwOnInvalidObject: true,
-  });
+  let doc;
+  try {
+    doc = await PDFDocument.load(await bytes(file));
+  } catch (e) {
+    throw Error(/encrypt/i.test(e?.message) ? "lockedTool" : "invalidFile");
+  }
   if (doc.getPageCount() > LIMIT.pages) throw Error("tooManyPages");
   return doc;
 }
@@ -51,7 +30,7 @@ async function result(doc) {
 async function merge(files) {
   if (
     files.length < 2 ||
-    files.length > 10 ||
+    files.length > 30 ||
     files.reduce((s, f) => s + f.size, 0) > LIMIT.totalBytes
   )
     throw Error("invalidFile");
@@ -65,43 +44,52 @@ async function merge(files) {
   }
   return result(out);
 }
-async function edit(file, range, rotation = 0) {
-  if (![0, 90, 180, 270].includes(rotation)) throw Error("invalidInput");
+async function edit(file, pages) {
   const doc = await load(file);
+  const total = doc.getPageCount();
+  if (
+    !pages.length ||
+    pages.length > LIMIT.pages ||
+    pages.some(
+      ({ page, turn }) =>
+        !Number.isSafeInteger(page) ||
+        page < 1 ||
+        page > total ||
+        ![0, 90, 180, 270].includes(turn),
+    )
+  )
+    throw Error("invalidPages");
   const out = await PDFDocument.create();
-  const indexes = pageList(
-    range || "1-" + doc.getPageCount(),
-    doc.getPageCount(),
+  const copies = await out.copyPages(
+    doc,
+    pages.map(({ page }) => page - 1),
   );
-  for (const p of await out.copyPages(doc, indexes)) {
-    if (rotation)
-      p.setRotation(degrees((p.getRotation().angle + rotation) % 360));
-    out.addPage(p);
+  for (const [i, copy] of copies.entries()) {
+    if (pages[i].turn)
+      copy.setRotation(
+        degrees((copy.getRotation().angle + pages[i].turn) % 360),
+      );
+    out.addPage(copy);
   }
   return result(out);
 }
 async function photoPdf(images) {
   const out = await PDFDocument.create();
   for (const image of images) {
-    const embedded = await out.embedJpg(image);
-    const p = out.addPage([595, 842]);
-    const dims = embedded.scaleToFit(595, 842);
-    p.drawImage(embedded, {
-      x: (595 - dims.width) / 2,
-      y: (842 - dims.height) / 2,
-      ...dims,
+    const photo = await out.embedJpg(image);
+    // A4, turned to match the photo.
+    const [width, height] =
+      photo.width > photo.height ? [842, 595] : [595, 842];
+    const size = photo.scaleToFit(width, height);
+    out.addPage([width, height]).drawImage(photo, {
+      x: (width - size.width) / 2,
+      y: (height - size.height) / 2,
+      ...size,
     });
   }
   return result(out);
 }
-async function compressPdf(file, maxBytes) {
-  const doc = await load(file);
-  const blob = await result(doc);
-  if (blob.size >= file.size || blob.size > maxBytes)
-    throw Error("cannotCompress");
-  return blob;
-}
-const operations = { merge, edit, photoPdf, compressPdf };
+const operations = { merge, edit, photoPdf };
 self.onmessage = async ({ data }) => {
   try {
     if (!Object.hasOwn(operations, data.operation)) throw Error("invalidInput");
@@ -113,7 +101,7 @@ self.onmessage = async ({ data }) => {
         "invalidPages",
         "tooManyPages",
         "invalidFile",
-        "cannotCompress",
+        "lockedTool",
         "invalidInput",
       ].includes(e.message)
         ? e.message

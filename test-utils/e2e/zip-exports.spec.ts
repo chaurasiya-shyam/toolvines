@@ -8,7 +8,7 @@ test.describe('ZIP Archive Exports E2E Tests', () => {
     await page.goto('/tools/pdf-to-images');
 
     // Wait for the dropzone to be interactive and hydrated
-    const dropzone = page.locator('div[role="button"]:has-text("Drop")').first();
+    const dropzone = page.locator('button:has-text("Choose")').first();
     await expect(dropzone).toBeVisible();
     await expect(page.locator('body')).toHaveAttribute('data-hydrated', 'true', { timeout: 20000 });
 

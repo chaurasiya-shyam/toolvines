@@ -10,9 +10,9 @@
 
 ToolVines is engineered as a **Hybrid Static-First + Edge-Routed Serverless Platform** on AWS:
 
-1. **Client-Side First (343 Registered Tools, 15 Categories):** Heavy compute tools (PDF merge/split/encrypt, image compression/resizing, OCR, QR codes, 3D viewers, maps, calculators, developer formatters) execute directly inside the visitor's browser via HTML5 Canvas, WebAssembly, and Web Workers. No user files are uploaded to servers for client-side tools.
-2. **Pre-Rendered Static Edge Hosting:** `next build --webpack` (`NEXT_OUTPUT_EXPORT=true`) compiles **1,547 static pages** (`out/`) deployed to a private Amazon S3 bucket served globally over Amazon CloudFront (`HTTP/2 & HTTP/3`).
-3. **Edge-Driven Subdomains & Canonical Redirects:** A CloudFront KeyValueStore (**399 routing keys**) and lightweight CloudFront Functions (`JS 2.0`) execute subdomain rewrites, canonical 301/308 redirects, and security headers at the CDN edge with zero compute cost.
+1. **Client-Side First (279 tools, 14 categories):** Heavy compute tools (PDF merge/split/encrypt, image compression/resizing, OCR, QR codes, maps, calculators, developer formatters) execute directly inside the visitor's browser via HTML5 Canvas, WebAssembly, and Web Workers. No user files are uploaded to servers for client-side tools.
+2. **Pre-Rendered Static Edge Hosting:** `next build --webpack` (`NEXT_OUTPUT_EXPORT=true`) compiles the static pages (`out/`) deployed to a private Amazon S3 bucket served globally over Amazon CloudFront (`HTTP/2 & HTTP/3`).
+3. **Edge-Driven Subdomains & Canonical Redirects:** A CloudFront KeyValueStore  and lightweight CloudFront Functions (`JS 2.0`) execute subdomain rewrites, canonical 301/308 redirects, and security headers at the CDN edge with zero compute cost.
 4. **Unified Serverless API (`tv-api` Lambda):** A single **Hono** application running on **AWS Lambda (Node.js 22 ARM64, Response Streaming)** handles AI requests, external data proxies, feedback/error alerts, tool ratings/comments, first-party analytics, owner `/admin` APIs, and dynamic SSR blog rendering.
 5. **Single-Table Serverless State (`tv-ai-state` DynamoDB):** One on-demand DynamoDB table (`PAY_PER_REQUEST`, TTL-enabled) powers AI response caching, multi-layer rate/cost caps, tool engagement stats, aggregated daily traffic metrics, dynamic blogs, and the NeelStack Books catalog—with **zero full-table `Scan` operations**.
 
@@ -26,7 +26,7 @@ flowchart TD
     DNS --> CF["Amazon CloudFront Distribution (HTTP/2 & HTTP/3, PRICE_CLASS_ALL)"]
 
     subgraph EdgeLogic["CloudFront Edge Layer"]
-        VR["tv-viewer-request Function + EdgeRouterKvs (399 keys)"]
+        VR["tv-viewer-request Function + EdgeRouterKvs"]
         BVR["tv-blog-viewer-request Function"]
         VRES["tv-viewer-response Function + ResponseHeadersPolicy (CSP / HSTS / CORS)"]
     end

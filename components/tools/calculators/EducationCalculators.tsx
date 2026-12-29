@@ -4,7 +4,6 @@ import { useMemo, useRef, useState } from 'react';
 import { CopyBtn } from '@/components/tools/shared/CopyBtn';
 import { StatusBadge } from '@/components/tools/shared/StatusBadge';
 import type { ToolRendererProps } from '@/components/tools/registry-types';
-import { EXAM_PRESETS, predictExamRank, type ExamPreset } from '@/lib/calculators/education-rank-math';
 
 type EducationTab =
   | 'gpa'
@@ -12,8 +11,7 @@ type EducationTab =
   | 'percentage'
   | 'grade'
   | 'attendance'
-  | 'marks-percentage'
-  | 'rank-predictor';
+  | 'marks-percentage';
 
 interface GpaRow {
   id: string;
@@ -59,7 +57,6 @@ const SCREEN_BY_TOOL: Record<string, EducationTab> = {
   'grade-calculator': 'grade',
   'attendance-calculator': 'attendance',
   'marks-percentage-calculator': 'marks-percentage',
-  'rank-predictor': 'rank-predictor',
 };
 
 export default function EducationCalculators({ tool }: ToolRendererProps) {
@@ -112,13 +109,6 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
   ]);
   const [passingThreshold, setPassingThreshold] = useState<number>(40);
   const [useWeighting, setUseWeighting] = useState<boolean>(false);
-
-  // Rank Predictor State
-  const [rankExam, setRankExam] = useState<ExamPreset>('jee_main');
-  const [rankInputMode, setRankInputMode] = useState<'score' | 'percentile'>('score');
-  const [entranceScore, setEntranceScore] = useState<number>(155);
-  const [totalCandidates, setTotalCandidates] = useState<number>(1400000);
-  const [expectedPercentile, setExpectedPercentile] = useState<number>(95);
 
   const marksColumns = useWeighting
     ? 'grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_2rem]'
@@ -318,20 +308,6 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
     };
   }, [marksRows, passingThreshold, useWeighting]);
 
-  // 9. Predict student rank (Score-to-percentile + bounds validation)
-  const rankPrediction = useMemo(
-    () =>
-      predictExamRank({
-        exam: rankExam,
-        inputMode: rankInputMode,
-        rawScore: entranceScore,
-        manualPercentile: expectedPercentile,
-        totalCandidates,
-      }),
-    [rankExam, rankInputMode, entranceScore, expectedPercentile, totalCandidates],
-  );
-  const predictedRank = rankPrediction.estimatedRank;
-
   const copyText = useMemo(() => {
     switch (activeTab) {
       case 'gpa':
@@ -359,10 +335,8 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
         }`;
       case 'marks-percentage':
         return `Academic Marks Percentage\nObtained: ${marksResult.sumObtained}/${marksResult.sumMax} marks\nPercentage: ${marksResult.percentage}%\nGrade: ${marksResult.grade}\nDivision: ${marksResult.division}\nPassed: ${marksResult.passedSubjects}/${marksResult.totalSubjects} subjects`;
-      case 'rank-predictor':
-        return `Entrance Exam Rank Prediction\nPredicted Rank: ${predictedRank} among ${totalCandidates} candidates`;
     }
-  }, [activeTab, gpaResult, cgpaResult, cgpaScale, pctType, pctValA, pctValB, percentageResult, currentGrade, targetGrade, finalWeight, gradeResult, attendanceResult, targetAttendance, marksResult, predictedRank, totalCandidates, priorCredits]);
+  }, [activeTab, gpaResult, cgpaResult, cgpaScale, pctType, pctValA, pctValB, percentageResult, currentGrade, targetGrade, finalWeight, gradeResult, attendanceResult, targetAttendance, marksResult, priorCredits]);
 
   const addGpaRow = () => {
     const id = allocateRowId();
@@ -407,14 +381,14 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
     <div className="space-y-6">
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Left inputs */}
-        <div className="lg:col-span-7 space-y-5 rounded-2xl border border-slate-200 bg-white p-5">
-          <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider border-b border-slate-100 pb-3">
-            Configure Details
+        <div className="lg:col-span-7 space-y-5 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+          <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider border-b border-slate-100 pb-3 dark:text-slate-200 dark:border-slate-800">
+            {activeTab === 'percentage' ? 'Your numbers' : activeTab === 'attendance' ? 'Your classes' : 'Your marks'}
           </h3>
 
           {activeTab === 'gpa' && (
             <div className="space-y-4">
-              <div className="grid grid-cols-12 gap-2 text-[10px] font-bold uppercase text-slate-500 px-1">
+              <div className="grid grid-cols-12 gap-2 text-[10px] font-bold uppercase text-slate-500 px-1 dark:text-slate-400">
                 <div className="col-span-6">Course Name</div>
                 <div className="col-span-3">Grade</div>
                 <div className="col-span-2">Credits</div>
@@ -462,7 +436,7 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
                         type="button"
                         onClick={() => removeGpaRow(row.id)}
                         aria-label={`Remove course ${row.course}`}
-                        className="text-xs text-rose-500 hover:text-rose-700 font-bold cursor-pointer"
+                        className="text-xs text-rose-500 hover:text-rose-700 font-bold cursor-pointer dark:hover:text-rose-300"
                       >
                         ✕
                       </button>
@@ -473,11 +447,11 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
               <button
                 type="button"
                 onClick={addGpaRow}
-                className="text-xs font-bold text-indigo-600 hover:underline cursor-pointer"
+                className="text-xs font-bold text-indigo-600 hover:underline cursor-pointer dark:text-indigo-400"
               >
-                + Add Course Row
+                + Add a subject
               </button>
-              <div className="grid grid-cols-2 gap-3 pt-3 border-t border-slate-100">
+              <div className="grid grid-cols-2 gap-3 pt-3 border-t border-slate-100 dark:border-slate-800">
                 <div>
                   <label htmlFor="gpa-prior-gpa" className="tv-label">Prior GPA (optional)</label>
                   <input
@@ -555,7 +529,7 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
                 </div>
               )}
 
-              <div className="grid grid-cols-12 gap-2 text-[10px] font-bold uppercase text-slate-500 px-1">
+              <div className="grid grid-cols-12 gap-2 text-[10px] font-bold uppercase text-slate-500 px-1 dark:text-slate-400">
                 <div className="col-span-6">Semester</div>
                 <div className="col-span-3">GPA (/{cgpaScale})</div>
                 <div className="col-span-2">Credits</div>
@@ -602,7 +576,7 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
                         type="button"
                         onClick={() => removeCgpaRow(row.id)}
                         aria-label={`Remove semester ${row.semester}`}
-                        className="text-xs text-rose-500 hover:text-rose-700 font-bold cursor-pointer"
+                        className="text-xs text-rose-500 hover:text-rose-700 font-bold cursor-pointer dark:hover:text-rose-300"
                       >
                         ✕
                       </button>
@@ -618,16 +592,16 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
               <button
                 type="button"
                 onClick={addCgpaRow}
-                className="text-xs font-bold text-indigo-600 hover:underline cursor-pointer"
+                className="text-xs font-bold text-indigo-600 hover:underline cursor-pointer dark:text-indigo-400"
               >
-                + Add Semester Row
+                + Add a semester
               </button>
             </div>
           )}
 
           {activeTab === 'percentage' && (
             <div className="space-y-4">
-              <div className="flex bg-slate-100 p-1 rounded-xl text-xs font-semibold gap-1">
+              <div className="flex bg-slate-100 p-1 rounded-xl text-xs font-semibold gap-1 dark:bg-slate-800">
                 {(
                   [
                     ['of', 'X% of Y'],
@@ -642,8 +616,8 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
                     onClick={() => setPctType(modeKey)}
                     className={`flex-1 py-2 rounded-lg text-center cursor-pointer transition-all ${
                       pctType === modeKey
-                        ? 'bg-white text-indigo-700 shadow-sm'
-                        : 'text-slate-500 hover:text-slate-900'
+                        ? 'bg-white text-indigo-700 shadow-sm dark:bg-slate-900 dark:text-indigo-300'
+                        : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
                     }`}
                   >
                     {modeLabel}
@@ -685,7 +659,7 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
                   setPctValA(pctValB);
                   setPctValB(pctValA);
                 }}
-                className="text-xs font-bold text-indigo-600 hover:underline cursor-pointer"
+                className="text-xs font-bold text-indigo-600 hover:underline cursor-pointer dark:text-indigo-400"
               >
                 ⇄ Swap X &amp; Y
               </button>
@@ -790,15 +764,15 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
           {activeTab === 'marks-percentage' && (
             <div className="space-y-4">
               {/* Calculator Settings */}
-              <div className="grid gap-4 sm:grid-cols-2 p-4 bg-slate-50 rounded-xl border border-slate-155">
+              <div className="grid gap-4 sm:grid-cols-2 p-4 bg-slate-50 rounded-xl border border-slate-155 dark:bg-slate-950/40">
                 <div>
-                  <label className="tv-label">Calculation Mode</label>
-                  <div className="flex rounded-lg border border-slate-200 bg-white p-0.5 mt-1">
+                  <label className="tv-label">What do you want to find?</label>
+                  <div className="flex rounded-lg border border-slate-200 bg-white p-0.5 mt-1 dark:border-slate-800 dark:bg-slate-900">
                     <button
                       type="button"
                       onClick={() => setUseWeighting(false)}
                       className={`flex-1 py-1.5 text-xs font-semibold rounded-md transition-all cursor-pointer ${
-                        !useWeighting ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-500 hover:text-slate-700'
+                        !useWeighting ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
                       }`}
                     >
                       Simple Average
@@ -807,7 +781,7 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
                       type="button"
                       onClick={() => setUseWeighting(true)}
                       className={`flex-1 py-1.5 text-xs font-semibold rounded-md transition-all cursor-pointer ${
-                        useWeighting ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-500 hover:text-slate-700'
+                        useWeighting ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
                       }`}
                     >
                       Weighted (Credits)
@@ -817,7 +791,7 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
                 <div>
                   <label className="tv-label flex justify-between">
                     <span>Passing Marks Threshold</span>
-                    <span className="font-mono font-bold text-indigo-600">{passingThreshold}%</span>
+                    <span className="font-mono font-bold text-indigo-600 dark:text-indigo-400">{passingThreshold}%</span>
                   </label>
                   <input aria-label="Passing Marks Threshold"
                     type="range"
@@ -832,7 +806,7 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
 
               {/* Table list of subjects */}
               <div className="space-y-3">
-                <div className={`grid ${marksColumns} gap-2 text-[10px] font-bold text-slate-500 font-mono uppercase px-1`}>
+                <div className={`grid ${marksColumns} gap-2 text-[10px] font-bold text-slate-500 font-mono uppercase px-1 dark:text-slate-400`}>
                   <div>Subject</div>
                   <div className="text-center font-semibold">Obtained</div>
                   <div className="text-center font-semibold">Max Marks</div>
@@ -842,14 +816,14 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
 
                 <div className="max-h-[300px] overflow-y-auto space-y-2 pr-1">
                   {marksRows.map((row) => (
-                    <div key={row.id} className={`grid ${marksColumns} gap-2 items-center bg-slate-50/40 p-1.5 rounded-lg border border-slate-100 hover:border-slate-200 transition-all`}>
+                    <div key={row.id} className={`grid ${marksColumns} gap-2 items-center bg-slate-50/40 p-1.5 rounded-lg border border-slate-100 hover:border-slate-200 transition-all dark:bg-slate-950/40 dark:border-slate-800`}>
                       <div>
                         <input
                           type="text"
                           value={row.subject}
                           aria-label={`Subject Name ${row.id}`}
                           onChange={(e) => updateMarksRow(row.id, 'subject', e.target.value)}
-                          className="tv-input bg-white h-9 text-xs"
+                          className="tv-input bg-white h-9 text-xs dark:bg-slate-900"
                         />
                       </div>
                       <div>
@@ -858,7 +832,7 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
                           value={row.obtained === 0 ? '' : row.obtained}
                           aria-label={`Marks Obtained ${row.id}`}
                           onChange={(e) => updateMarksRow(row.id, 'obtained', Number(e.target.value))}
-                          className="tv-input bg-white h-9 text-center text-xs"
+                          className="tv-input bg-white h-9 text-center text-xs dark:bg-slate-900"
                           placeholder="Obtained"
                         />
                       </div>
@@ -868,7 +842,7 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
                           value={row.max === 0 ? '' : row.max}
                           aria-label={`Max Marks ${row.id}`}
                           onChange={(e) => updateMarksRow(row.id, 'max', Number(e.target.value))}
-                          className="tv-input bg-white h-9 text-center text-xs"
+                          className="tv-input bg-white h-9 text-center text-xs dark:bg-slate-900"
                           placeholder="Max"
                         />
                       </div>
@@ -879,7 +853,7 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
                             value={row.weight === 0 ? '' : row.weight}
                             aria-label={`Weight ${row.id}`}
                             onChange={(e) => updateMarksRow(row.id, 'weight', Number(e.target.value))}
-                            className="tv-input bg-white h-9 text-center text-xs"
+                            className="tv-input bg-white h-9 text-center text-xs dark:bg-slate-900"
                             placeholder="Weight"
                           />
                         </div>
@@ -888,7 +862,7 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
                         <button
                           type="button"
                           onClick={() => removeMarksRow(row.id)}
-                          className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-rose-500 hover:bg-rose-50 transition-all font-bold cursor-pointer"
+                          className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-rose-500 hover:bg-rose-50 transition-all font-bold cursor-pointer dark:hover:bg-rose-950/60"
                           title="Remove Subject"
                         >
                           ✕
@@ -901,120 +875,37 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
               <button
                 type="button"
                 onClick={addMarksRow}
-                className="text-xs font-bold text-indigo-600 hover:underline cursor-pointer"
+                className="text-xs font-bold text-indigo-600 hover:underline cursor-pointer dark:text-indigo-400"
               >
-                + Add Subject Row
+                + Add a subject
               </button>
             </div>
           )}
 
 
 
-          {activeTab === 'rank-predictor' && (
-            <div className="space-y-4">
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div>
-                  <label htmlFor="rank-exam-select" className="tv-label">Exam Preset / Scoring Curve</label>
-                  <select
-                    id="rank-exam-select"
-                    value={rankExam}
-                    onChange={(e) => {
-                      const nextExam = (e.target.value in EXAM_PRESETS ? e.target.value : 'custom') as ExamPreset;
-                      setRankExam(nextExam);
-                      setTotalCandidates(EXAM_PRESETS[nextExam].defaultCandidates);
-                      if (nextExam === 'jee_main') setEntranceScore(155);
-                      else if (nextExam === 'neet_ug') setEntranceScore(560);
-                      else if (nextExam === 'gate') setEntranceScore(52);
-                      else if (nextExam === 'cat') setEntranceScore(78);
-                      else setEntranceScore(92);
-                    }}
-                    className="tv-input"
-                  >
-                    {Object.entries(EXAM_PRESETS).map(([k, cfg]) => (
-                      <option key={k} value={k}>{cfg.label}</option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label htmlFor="rank-mode-select" className="tv-label">Input Prediction Basis</label>
-                  <select
-                    id="rank-mode-select"
-                    value={rankInputMode}
-                    onChange={(e) => setRankInputMode(e.target.value as 'score' | 'percentile')}
-                    className="tv-input"
-                  >
-                    <option value="score">Estimate from Expected Raw Score</option>
-                    <option value="percentile">Calculate from Direct Percentile</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="grid gap-4 sm:grid-cols-2">
-                {rankInputMode === 'score' ? (
-                  <div>
-                    <label htmlFor="rank-score-input" className="tv-label">{EXAM_PRESETS[rankExam].scoreLabel}</label>
-                    <input
-                      id="rank-score-input"
-                      type="number"
-                      min={0}
-                      max={EXAM_PRESETS[rankExam].maxMarks}
-                      value={entranceScore}
-                      onChange={(e) => setEntranceScore(Number(e.target.value))}
-                      className="tv-input"
-                    />
-                  </div>
-                ) : (
-                  <div>
-                    <label htmlFor="rank-percentile-input" className="tv-label">Expected Percentile (0–100)</label>
-                    <input
-                      id="rank-percentile-input"
-                      type="number"
-                      min={0}
-                      max={100}
-                      step="0.01"
-                      value={expectedPercentile}
-                      onChange={(e) => setExpectedPercentile(Number(e.target.value))}
-                      className="tv-input"
-                    />
-                  </div>
-                )}
-                <div>
-                  <label htmlFor="rank-candidates-input" className="tv-label">Total Appearing Candidates</label>
-                  <input
-                    id="rank-candidates-input"
-                    type="number"
-                    min={1}
-                    value={totalCandidates}
-                    onChange={(e) => setTotalCandidates(Number(e.target.value))}
-                    className="tv-input"
-                  />
-                </div>
-              </div>
-              {rankPrediction.warning && <StatusBadge type="error">{rankPrediction.warning}</StatusBadge>}
-            </div>
-          )}
         </div>
 
         {/* Right output */}
         <div className="lg:col-span-5 space-y-6">
-          <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 shadow-sm">
+          <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-indigo-50 p-6 shadow-sm dark:border-indigo-900 dark:from-indigo-950/40 dark:to-indigo-950/40">
             {activeTab === 'gpa' && (
               <div className="space-y-4">
                 <div>
                   <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest block">
                     Term GPA
                   </span>
-                  <span className="text-5xl font-bold text-indigo-700">
+                  <span className="text-5xl font-bold text-indigo-700 dark:text-indigo-300">
                     {gpaResult.gpa}
                   </span>
                 </div>
                 {priorCredits > 0 && (
-                  <div className="rounded-xl bg-white/70 p-3 border border-indigo-100 text-xs">
-                    <span className="text-slate-500 block">Cumulative GPA ({gpaResult.cumulativeCredits} credits)</span>
-                    <strong className="text-lg text-indigo-700">{gpaResult.cumulativeGpa} / 4.0</strong>
+                  <div className="rounded-xl bg-white/70 p-3 border border-indigo-100 text-xs dark:bg-slate-900 dark:border-indigo-900">
+                    <span className="text-slate-500 block dark:text-slate-400">Cumulative GPA ({gpaResult.cumulativeCredits} credits)</span>
+                    <strong className="text-lg text-indigo-700 dark:text-indigo-300">{gpaResult.cumulativeGpa} / 4.0</strong>
                   </div>
                 )}
-                <div className="border-t border-indigo-100 pt-4 text-xs text-slate-500">
+                <div className="border-t border-indigo-100 pt-4 text-xs text-slate-500 dark:border-indigo-900 dark:text-slate-400">
                   Based on {gpaResult.totalCredits} term credit hours.
                 </div>
               </div>
@@ -1026,14 +917,14 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
                   <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest block">
                     Cumulative CGPA
                   </span>
-                  <span className="text-5xl font-bold text-indigo-700 block">
+                  <span className="text-5xl font-bold text-indigo-700 block dark:text-indigo-300">
                     {cgpaResult.cgpa} <span className="text-sm font-normal text-slate-400">/ {cgpaScale}</span>
                   </span>
-                  <span className="mt-2 text-sm font-semibold text-slate-700 block">
+                  <span className="mt-2 text-sm font-semibold text-slate-700 block dark:text-slate-300">
                     Equivalent Percentage: {cgpaResult.percentage}%
                   </span>
                 </div>
-                <div className="border-t border-indigo-100 pt-4 text-xs text-slate-500">
+                <div className="border-t border-indigo-100 pt-4 text-xs text-slate-500 dark:border-indigo-900 dark:text-slate-400">
                   Aggregate of semesters across {cgpaResult.totalCredits} credits.
                 </div>
               </div>
@@ -1045,22 +936,22 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
                   <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest block">
                     {pctType === 'adjust' ? `+${pctValA}% Markup / Tax Result` : 'Calculated Percentage'}
                   </span>
-                  <span className="text-5xl font-bold text-indigo-700">
+                  <span className="text-5xl font-bold text-indigo-700 dark:text-indigo-300">
                     {percentageResult.zeroDenominator ? 'N/A' : percentageResult.value}
                     {!percentageResult.zeroDenominator && (pctType === 'what' || pctType === 'change') ? '%' : ''}
                   </span>
                 </div>
                 {pctType === 'adjust' && (
-                  <div className="rounded-xl bg-white/70 p-3 border border-indigo-100 text-xs flex justify-between">
-                    <span className="text-slate-500">-{pctValA}% Discount Result:</span>
-                    <strong className="text-emerald-700">{percentageResult.subtracted}</strong>
+                  <div className="rounded-xl bg-white/70 p-3 border border-indigo-100 text-xs flex justify-between dark:bg-slate-900 dark:border-indigo-900">
+                    <span className="text-slate-500 dark:text-slate-400">-{pctValA}% Discount Result:</span>
+                    <strong className="text-emerald-700 dark:text-emerald-300">{percentageResult.subtracted}</strong>
                   </div>
                 )}
-                <div className="border-t border-indigo-100 pt-4 text-[11px] text-slate-500 leading-relaxed">
-                  {pctType === 'of' && `💡 ${pctValA}% of ${pctValB} = (${pctValA} / 100) × ${pctValB}.`}
-                  {pctType === 'what' && `💡 ${pctValA} as a percentage of ${pctValB} = (${pctValA} / ${pctValB}) × 100.`}
-                  {pctType === 'change' && `💡 % Change from ${pctValA} to ${pctValB} = ((${pctValB} - ${pctValA}) / |${pctValA}|) × 100.`}
-                  {pctType === 'adjust' && `💡 Markup/Tax (+${pctValA}%) and Discount (-${pctValA}%) applied to ${pctValB}.`}
+                <div className="border-t border-indigo-100 pt-4 text-[11px] text-slate-500 leading-relaxed dark:border-indigo-900 dark:text-slate-400">
+                  {pctType === 'of' && `${pctValA}% of ${pctValB} = (${pctValA} / 100) × ${pctValB}.`}
+                  {pctType === 'what' && `${pctValA} as a percentage of ${pctValB} = (${pctValA} / ${pctValB}) × 100.`}
+                  {pctType === 'change' && `% Change from ${pctValA} to ${pctValB} = ((${pctValB} - ${pctValA}) / |${pctValA}|) × 100.`}
+                  {pctType === 'adjust' && `Markup/Tax (+${pctValA}%) and Discount (-${pctValA}%) applied to ${pctValB}.`}
                 </div>
               </div>
             )}
@@ -1071,7 +962,7 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
                   <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest block">
                     Required Final Exam Score
                   </span>
-                  <span className="text-5xl font-bold text-indigo-700">
+                  <span className="text-5xl font-bold text-indigo-700 dark:text-indigo-300">
                     {gradeResult.valid ? `${gradeResult.required}%` : 'N/A'}
                   </span>
                 </div>
@@ -1081,7 +972,7 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
                 {gradeResult.valid && gradeResult.required <= 0 && (
                   <StatusBadge type="success">Target already guaranteed even with a 0% on the final.</StatusBadge>
                 )}
-                <div className="border-t border-indigo-100 pt-4 text-xs text-slate-500 leading-relaxed">
+                <div className="border-t border-indigo-100 pt-4 text-xs text-slate-500 leading-relaxed dark:border-indigo-900 dark:text-slate-400">
                   To get a target class grade of {targetGrade}%, with final exam holding {finalWeight}% weight.
                 </div>
               </div>
@@ -1091,26 +982,26 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
               <div className="space-y-4">
                 <div>
                   <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest block">
-                    Current Attendance Ratio
+                    Your attendance now
                   </span>
-                  <span className="text-5xl font-bold text-indigo-700">
+                  <span className="text-5xl font-bold text-indigo-700 dark:text-indigo-300">
                     {attendanceResult.status === 'invalid' ? 'N/A' : `${attendanceResult.percentage} %`}
                   </span>
                 </div>
-                <div className="border-t border-indigo-100 pt-4 text-xs">
+                <div className="border-t border-indigo-100 pt-4 text-xs dark:border-indigo-900">
                   {attendanceResult.status === 'invalid' || attendanceResult.status === 'unreachable' ? (
                     <StatusBadge type="error">{attendanceResult.message}</StatusBadge>
                   ) : attendanceResult.status === 'short' ? (
                     <div className="space-y-2">
-                      <span className="block text-red-500 font-bold">⚠️ Below Target Attendance</span>
-                      <p className="text-[11px] text-slate-500 leading-relaxed">
+                      <span className="block text-red-500 font-bold">You are below the target</span>
+                      <p className="text-[11px] text-slate-500 leading-relaxed dark:text-slate-400">
                         You need to attend the next <strong>{attendanceResult.classes} classes</strong> consecutively without missing to bring your attendance ratio up to the required {targetAttendance}%.
                       </p>
                     </div>
                   ) : (
                     <div className="space-y-2">
-                      <span className="block text-emerald-600 font-bold">✅ Target Attendance Maintained</span>
-                      <p className="text-[11px] text-slate-500 leading-relaxed">
+                      <span className="block text-emerald-600 font-bold dark:text-emerald-400">You are above the target</span>
+                      <p className="text-[11px] text-slate-500 leading-relaxed dark:text-slate-400">
                         You can safely miss the next <strong>{attendanceResult.classes} classes</strong> consecutively. Your attendance will remain at or above the target threshold of {targetAttendance}%.
                       </p>
                     </div>
@@ -1123,14 +1014,14 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
               <div className="space-y-5">
                 <div>
                   <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest block">
-                    Aggregate Marks Score
+                    Total percentage
                   </span>
-                  <span className="text-5xl font-bold text-indigo-700 block mt-1">
+                  <span className="text-5xl font-bold text-indigo-700 block mt-1 dark:text-indigo-300">
                     {marksResult.percentage}%
                   </span>
                   
                   {/* Progress Bar */}
-                  <div className="w-full bg-indigo-100 h-2 rounded-full mt-3 overflow-hidden">
+                  <div className="w-full bg-indigo-100 h-2 rounded-full mt-3 overflow-hidden dark:bg-indigo-950/40">
                     <div 
                       className="bg-indigo-600 h-full rounded-full transition-all duration-500" 
                       style={{ width: `${marksResult.percentage}%` }}
@@ -1138,24 +1029,24 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
                   </div>
 
                   <div className="mt-4 flex flex-wrap gap-2">
-                    <span className="inline-flex items-center rounded-md bg-indigo-100 px-2.5 py-0.5 text-xs font-bold text-indigo-700">
+                    <span className="inline-flex items-center rounded-md bg-indigo-100 px-2.5 py-0.5 text-xs font-bold text-indigo-700 dark:text-indigo-300 dark:bg-indigo-950/40">
                       Grade: {marksResult.grade}
                     </span>
-                    <span className="inline-flex items-center rounded-md bg-violet-100 px-2.5 py-0.5 text-xs font-bold text-violet-700">
+                    <span className="inline-flex items-center rounded-md bg-violet-100 px-2.5 py-0.5 text-xs font-bold text-violet-700 dark:bg-violet-950/40 dark:text-violet-300">
                       {marksResult.division}
                     </span>
                   </div>
                 </div>
 
-                <div className="border-t border-indigo-100/70 pt-4 space-y-3">
+                <div className="border-t border-indigo-100/70 pt-4 space-y-3 dark:border-indigo-900">
                   <div className="grid grid-cols-2 gap-3 text-xs">
-                    <div className="bg-white/60 p-2.5 rounded-lg border border-indigo-100/50">
+                    <div className="bg-white/60 p-2.5 rounded-lg border border-indigo-100/50 dark:bg-slate-900 dark:border-indigo-900">
                       <span className="text-slate-400 block font-mono text-[9px] uppercase">Total Obtained</span>
-                      <span className="text-sm font-bold text-slate-700">{marksResult.sumObtained} / {marksResult.sumMax} marks</span>
+                      <span className="text-sm font-bold text-slate-700 dark:text-slate-300">{marksResult.sumObtained} / {marksResult.sumMax} marks</span>
                     </div>
-                    <div className="bg-white/60 p-2.5 rounded-lg border border-indigo-100/50">
+                    <div className="bg-white/60 p-2.5 rounded-lg border border-indigo-100/50 dark:bg-slate-900 dark:border-indigo-900">
                       <span className="text-slate-400 block font-mono text-[9px] uppercase">Subjects Pass</span>
-                      <span className={`text-sm font-bold ${marksResult.passedSubjects === marksResult.totalSubjects ? 'text-emerald-600' : 'text-rose-500'}`}>
+                      <span className={`text-sm font-bold ${marksResult.passedSubjects === marksResult.totalSubjects ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500'}`}>
                         {marksResult.passedSubjects} / {marksResult.totalSubjects} passed
                       </span>
                     </div>
@@ -1163,20 +1054,20 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
 
                   {marksResult.highestSubject && (
                     <div className="grid grid-cols-2 gap-3 text-xs">
-                      <div className="bg-emerald-50/50 p-2.5 rounded-lg border border-emerald-100/40">
-                        <span className="text-emerald-600 font-bold block font-mono text-[9px] uppercase">⭐ Top Subject</span>
-                        <span className="text-xs text-slate-700 font-semibold truncate block mt-0.5" title={marksResult.highestSubject.name}>
+                      <div className="bg-emerald-50/50 p-2.5 rounded-lg border border-emerald-100/40 dark:bg-emerald-950/40 dark:border-emerald-900">
+                        <span className="text-emerald-600 font-bold block font-mono text-[9px] uppercase dark:text-emerald-400">Top Subject</span>
+                        <span className="text-xs text-slate-700 font-semibold truncate block mt-0.5 dark:text-slate-300" title={marksResult.highestSubject.name}>
                           {marksResult.highestSubject.name}
                         </span>
-                        <span className="text-xs font-bold text-emerald-700">{marksResult.highestSubject.score.toFixed(1)}%</span>
+                        <span className="text-xs font-bold text-emerald-700 dark:text-emerald-300">{marksResult.highestSubject.score.toFixed(1)}%</span>
                       </div>
                       {marksResult.lowestSubject && (
-                        <div className="bg-amber-50/50 p-2.5 rounded-lg border border-amber-100/40">
-                          <span className="text-amber-600 font-bold block font-mono text-[9px] uppercase">⚠️ Lowest Subject</span>
-                          <span className="text-xs text-slate-700 font-semibold truncate block mt-0.5" title={marksResult.lowestSubject.name}>
+                        <div className="bg-amber-50/50 p-2.5 rounded-lg border border-amber-100/40 dark:bg-amber-950/40 dark:border-amber-900">
+                          <span className="text-amber-600 font-bold block font-mono text-[9px] uppercase dark:text-amber-400">Lowest Subject</span>
+                          <span className="text-xs text-slate-700 font-semibold truncate block mt-0.5 dark:text-slate-300" title={marksResult.lowestSubject.name}>
                             {marksResult.lowestSubject.name}
                           </span>
-                          <span className="text-xs font-bold text-amber-700">{marksResult.lowestSubject.score.toFixed(1)}%</span>
+                          <span className="text-xs font-bold text-amber-700 dark:text-amber-300">{marksResult.lowestSubject.score.toFixed(1)}%</span>
                         </div>
                       )}
                     </div>
@@ -1184,7 +1075,7 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
                 </div>
 
                 {/* Individual Subject Breakdown List */}
-                <div className="border-t border-indigo-100/70 pt-4">
+                <div className="border-t border-indigo-100/70 pt-4 dark:border-indigo-900">
                   <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest block mb-2.5">
                     Subject Performance
                   </span>
@@ -1195,20 +1086,20 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
                       const pct = max > 0 ? (obtained / max) * 100 : 0;
                       const passed = pct >= passingThreshold;
                       return (
-                        <div key={row.id} className="text-xs space-y-1.5 p-2 bg-white/40 rounded-lg border border-indigo-150">
+                        <div key={row.id} className="text-xs space-y-1.5 p-2 bg-white/40 rounded-lg border border-indigo-150 dark:bg-slate-900 dark:border-indigo-900">
                           <div className="flex justify-between items-center gap-2">
-                            <span className="font-semibold text-slate-700 truncate max-w-[120px]">{row.subject}</span>
+                            <span className="font-semibold text-slate-700 truncate max-w-[120px] dark:text-slate-300">{row.subject}</span>
                             <div className="flex items-center gap-1.5 shrink-0">
-                              <span className="font-mono text-[10px] text-slate-500">{obtained}/{max}</span>
-                              <span className={`font-bold font-mono ${passed ? 'text-emerald-600' : 'text-rose-500'}`}>
+                              <span className="font-mono text-[10px] text-slate-500 dark:text-slate-400">{obtained}/{max}</span>
+                              <span className={`font-bold font-mono ${passed ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500'}`}>
                                 {pct.toFixed(1)}%
                               </span>
-                              <span className={`text-[8px] font-bold px-1 rounded ${passed ? 'bg-emerald-50 text-emerald-600 border border-emerald-100/50' : 'bg-rose-50 text-rose-500 border border-rose-100/50'}`}>
+                              <span className={`text-[8px] font-bold px-1 rounded ${passed ? 'bg-emerald-50 text-emerald-600 border border-emerald-100/50 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-900' : 'bg-rose-50 text-rose-500 border border-rose-100/50 dark:bg-rose-950/40 dark:border-rose-900'}`}>
                                 {passed ? 'Pass' : 'Fail'}
                               </span>
                             </div>
                           </div>
-                          <div className="w-full bg-slate-100 h-1 rounded-full overflow-hidden">
+                          <div className="w-full bg-slate-100 h-1 rounded-full overflow-hidden dark:bg-slate-800">
                             <div 
                               className={`h-full rounded-full transition-all duration-300 ${passed ? 'bg-emerald-500' : 'bg-rose-500'}`} 
                               style={{ width: `${Math.min(100, pct)}%` }}
@@ -1224,33 +1115,8 @@ export default function EducationCalculators({ tool }: ToolRendererProps) {
 
 
 
-            {activeTab === 'rank-predictor' && (
-              <div className="space-y-4">
-                <div>
-                  <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest block">
-                    Estimated Entrance Rank ({EXAM_PRESETS[rankExam].label.split(' (')[0]})
-                  </span>
-                  <span className="text-5xl font-bold text-indigo-700 block">
-                    # {rankPrediction.estimatedRank.toLocaleString('en-US')}
-                  </span>
-                  <span className="mt-1.5 inline-block px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800 text-xs font-bold">
-                    {rankPrediction.tierLabel}
-                  </span>
-                </div>
-                <div className="border-t border-indigo-100 pt-3 grid grid-cols-2 gap-3 text-xs">
-                  <div>
-                    <span className="text-slate-500 block">Derived Percentile</span>
-                    <strong>{rankPrediction.effectivePercentile}%</strong>
-                  </div>
-                  <div>
-                    <span className="text-slate-500 block">Expected Rank Band (±12%)</span>
-                    <strong>#{rankPrediction.optimisticRank.toLocaleString('en-US')} – #{rankPrediction.conservativeRank.toLocaleString('en-US')}</strong>
-                  </div>
-                </div>
-              </div>
-            )}
 
-            <div className="mt-5 flex justify-end border-t border-indigo-100/50 pt-4">
+            <div className="mt-5 flex justify-end border-t border-indigo-100/50 pt-4 dark:border-indigo-900">
               <CopyBtn value={copyText} />
             </div>
           </div>

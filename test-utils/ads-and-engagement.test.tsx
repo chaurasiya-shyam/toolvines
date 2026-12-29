@@ -116,7 +116,7 @@ describe('AdSense policy guards & UI components', () => {
             ok: true,
             summary: {
               toolId: 'json-formatter',
-              likes: 4,
+              likes: 10,
               dislikes: 1,
               starSum: 18,
               starCount: 4,
@@ -135,10 +135,10 @@ describe('AdSense policy guards & UI components', () => {
             ok: true,
             summary: {
               toolId: 'json-formatter',
-              likes: 5,
+              likes: 11,
               dislikes: 1,
               starSum: 23,
-              starCount: 5,
+              starCount: 12,
               avgRating: 4.6,
               totalComments: 0,
               comments: [],
@@ -160,14 +160,19 @@ describe('AdSense policy guards & UI components', () => {
       }),
     );
 
-    const likeBtn = await screen.findByRole('button', { name: /^Like JSON Formatter/i });
-    await waitFor(() => expect(likeBtn.textContent).toContain('4'));
+    const likeBtn = await screen.findByRole('button', { name: /^Yes, JSON Formatter was helpful/i });
+    // Ten or fewer: no numbers yet.
+    expect(likeBtn.textContent).toBe('Yes');
+    expect(screen.getByRole('button', { name: /was not helpful/i }).textContent).toBe('No');
 
     fireEvent.click(likeBtn);
-    await waitFor(() => expect(likeBtn.textContent).toContain('5'));
+    await waitFor(() => expect(likeBtn).toHaveAttribute('aria-pressed', 'true'));
+    // More than ten: the numbers appear.
+    expect(likeBtn.textContent).toBe('11');
+    expect(screen.getByText('4.6 (12)')).toBeInTheDocument();
 
-    const commentsToggle = screen.getByRole('button', { name: /Comments \(0\)/i });
+    const commentsToggle = screen.getByRole('button', { name: 'Comments' });
     fireEvent.click(commentsToggle);
-    expect(screen.getByPlaceholderText(/Share feedback or a tip/i)).toBeInTheDocument();
+    expect(screen.getByPlaceholderText(/Your comment or tip/i)).toBeInTheDocument();
   });
 });

@@ -232,12 +232,12 @@ export default function ConversionEngine({ tool }: ToolRendererProps) {
         <div className="lg:col-span-7 space-y-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
             <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100 uppercase tracking-wider">
-              Conversion Controls
+              Convert
             </h3>
             <button
               type="button"
               onClick={() => applyPreset(Number(countryDefaults.defaultVal), countryDefaults.from, countryDefaults.to)}
-              className="inline-flex items-center gap-1 text-xs font-bold text-slate-500 hover:text-indigo-600 cursor-pointer"
+              className="inline-flex items-center gap-1 text-xs font-bold text-slate-500 hover:text-indigo-600 cursor-pointer dark:text-slate-400 dark:hover:text-indigo-400"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               Reset
@@ -255,7 +255,7 @@ export default function ConversionEngine({ tool }: ToolRendererProps) {
                   key={p.label}
                   type="button"
                   onClick={() => applyPreset(p.value, p.from, p.to)}
-                  className="px-2.5 py-1 rounded-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-[11px] font-bold text-slate-700 dark:text-slate-200 hover:border-indigo-400 hover:text-indigo-600 cursor-pointer transition"
+                  className="px-2.5 py-1 rounded-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-[11px] font-bold text-slate-700 dark:text-slate-200 hover:border-indigo-400 hover:text-indigo-600 cursor-pointer transition dark:hover:text-indigo-400"
                 >
                   {p.label}
                 </button>
@@ -341,7 +341,7 @@ export default function ConversionEngine({ tool }: ToolRendererProps) {
             {/* Precision Slider */}
             <div>
               <label className="tv-label" htmlFor="precision-slider">
-                Decimal Precision: <span className="text-indigo-600 font-bold">{precision}</span>
+                Decimal Precision: <span className="text-indigo-600 font-bold dark:text-indigo-400">{precision}</span>
               </label>
               <input
                 id="precision-slider"
@@ -358,7 +358,7 @@ export default function ConversionEngine({ tool }: ToolRendererProps) {
             {activeTab === 'length' && (
               <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-3 space-y-2">
                 <span className="text-[11px] font-bold text-slate-600 dark:text-slate-300 block">
-                  Compound Feet + Inches Input Helper
+                  Type feet and inches
                 </span>
                 <div className="flex flex-wrap items-center gap-2">
                   <div className="flex items-center gap-1">
@@ -369,7 +369,7 @@ export default function ConversionEngine({ tool }: ToolRendererProps) {
                       onChange={(e) => setCompoundFeet(Number(e.target.value))}
                       className="tv-input w-20 py-1 text-xs"
                     />
-                    <span className="text-xs font-bold text-slate-500">ft</span>
+                    <span className="text-xs font-bold text-slate-500 dark:text-slate-400">ft</span>
                   </div>
                   <div className="flex items-center gap-1">
                     <input
@@ -379,7 +379,7 @@ export default function ConversionEngine({ tool }: ToolRendererProps) {
                       onChange={(e) => setCompoundInches(Number(e.target.value))}
                       className="tv-input w-20 py-1 text-xs"
                     />
-                    <span className="text-xs font-bold text-slate-500">in</span>
+                    <span className="text-xs font-bold text-slate-500 dark:text-slate-400">in</span>
                   </div>
                   <button
                     type="button"
@@ -406,7 +406,7 @@ export default function ConversionEngine({ tool }: ToolRendererProps) {
                       onChange={(e) => setCompoundLbs(Number(e.target.value))}
                       className="tv-input w-20 py-1 text-xs"
                     />
-                    <span className="text-xs font-bold text-slate-500">lb</span>
+                    <span className="text-xs font-bold text-slate-500 dark:text-slate-400">lb</span>
                   </div>
                   <div className="flex items-center gap-1">
                     <input
@@ -416,7 +416,7 @@ export default function ConversionEngine({ tool }: ToolRendererProps) {
                       onChange={(e) => setCompoundOz(Number(e.target.value))}
                       className="tv-input w-20 py-1 text-xs"
                     />
-                    <span className="text-xs font-bold text-slate-500">oz</span>
+                    <span className="text-xs font-bold text-slate-500 dark:text-slate-400">oz</span>
                   </div>
                   <button
                     type="button"
@@ -474,7 +474,7 @@ export default function ConversionEngine({ tool }: ToolRendererProps) {
                     onChange={(e) => setForceN(Number(e.target.value))}
                     className="tv-input w-20 py-1 text-xs"
                   />
-                  <span className="text-xs text-slate-500">N ×</span>
+                  <span className="text-xs text-slate-500 dark:text-slate-400">N ×</span>
                   <input
                     aria-label="Lever arm in meters"
                     type="number"
@@ -483,7 +483,7 @@ export default function ConversionEngine({ tool }: ToolRendererProps) {
                     onChange={(e) => setArmMeters(Number(e.target.value))}
                     className="tv-input w-20 py-1 text-xs"
                   />
-                  <span className="text-xs text-slate-500">m</span>
+                  <span className="text-xs text-slate-500 dark:text-slate-400">m</span>
                   <button
                     type="button"
                     onClick={() => applyPreset(Number((forceN * armMeters).toFixed(4)), 'nm', 'ftlb')}
@@ -499,7 +499,7 @@ export default function ConversionEngine({ tool }: ToolRendererProps) {
 
         {/* Right Output Panel */}
         <div className="lg:col-span-5 space-y-4">
-          <div className="rounded-2xl border border-indigo-100 dark:border-indigo-900/50 bg-gradient-to-br from-indigo-50 to-violet-50 dark:from-slate-900 dark:to-slate-950 p-6 shadow-xs space-y-4">
+          <div className="rounded-2xl border border-indigo-100 dark:border-indigo-900/50 bg-gradient-to-br from-indigo-50 to-indigo-50 dark:from-slate-900 dark:to-slate-950 p-6 shadow-xs space-y-4">
             {(isInvalidNum || isNegativeDisallowed || isFuelNonPositive) && (
               <StatusBadge type="error">
                 {isInvalidNum
@@ -521,7 +521,7 @@ export default function ConversionEngine({ tool }: ToolRendererProps) {
             </div>
 
             <div className="border-t border-indigo-100 dark:border-slate-800 pt-3 text-[11px] text-slate-600 dark:text-slate-300 font-sans leading-relaxed">
-              💡 {explanationText}
+              {explanationText}
             </div>
 
             {insights.length > 0 && (
@@ -547,7 +547,7 @@ export default function ConversionEngine({ tool }: ToolRendererProps) {
                 <div className="font-bold text-slate-700 dark:text-slate-200">Annual Fuel Spend Estimator</div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label htmlFor="fuel-ann-km" className="text-[10px] text-slate-500 block">Annual km</label>
+                    <label htmlFor="fuel-ann-km" className="text-[10px] text-slate-500 block dark:text-slate-400">Annual km</label>
                     <input
                       id="fuel-ann-km"
                       type="number"
@@ -557,7 +557,7 @@ export default function ConversionEngine({ tool }: ToolRendererProps) {
                     />
                   </div>
                   <div>
-                    <label htmlFor="fuel-price-l" className="text-[10px] text-slate-500 block">Fuel Cost / Liter</label>
+                    <label htmlFor="fuel-price-l" className="text-[10px] text-slate-500 block dark:text-slate-400">Fuel Cost / Liter</label>
                     <input
                       id="fuel-price-l"
                       type="number"
@@ -594,7 +594,7 @@ export default function ConversionEngine({ tool }: ToolRendererProps) {
                 }}
                 className="rounded-xl border border-indigo-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-300 shadow-2xs transition-all hover:bg-indigo-600 hover:text-white cursor-pointer"
               >
-                {shareCopied ? '✓ Link Copied!' : '🔗 Share'}
+                {shareCopied ? '✓ Link Copied!' : 'Share'}
               </button>
               <button
                 type="button"
@@ -604,7 +604,7 @@ export default function ConversionEngine({ tool }: ToolRendererProps) {
                     `${activeTab}-conversions.csv`
                   )
                 }
-                className="inline-flex items-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 cursor-pointer dark:hover:bg-slate-800"
               >
                 <Download className="w-3.5 h-3.5" />
                 Export CSV
@@ -642,7 +642,7 @@ export default function ConversionEngine({ tool }: ToolRendererProps) {
       <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
         <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-800">
           <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">
-            📊 All {activeTab.replace('-', ' ')} conversions for {rawValue || '0'} {unitSymbol(fromUnit)}
+            All {activeTab.replace('-', ' ')} conversions for {rawValue || '0'} {unitSymbol(fromUnit)}
           </h3>
           <button
             type="button"
@@ -691,7 +691,7 @@ export default function ConversionEngine({ tool }: ToolRendererProps) {
                     className={`text-[10px] px-2.5 py-0.5 rounded-md font-bold transition-all cursor-pointer ${
                       row.isTarget
                         ? 'bg-indigo-600 text-white'
-                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-100 hover:text-indigo-600'
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-100 hover:text-indigo-600 dark:hover:bg-indigo-950/60 dark:hover:text-indigo-400'
                     }`}
                   >
                     {row.isTarget ? '✓ Selected' : 'Select'}

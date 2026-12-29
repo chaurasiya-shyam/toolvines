@@ -105,15 +105,13 @@ export function renderInlineToolCardHtml(tool: Tool): string {
   return `
     <div class="my-5 rounded-2xl border border-indigo-200/80 dark:border-indigo-900/70 bg-indigo-50/30 dark:bg-indigo-950/20 p-4 flex items-center justify-between gap-4">
       <div class="flex items-center gap-3 min-w-0">
-        <span class="text-2xl shrink-0">${escapeHtml(tool.icon)}</span>
         <div class="min-w-0">
-          <p class="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Interactive ToolVines Utility</p>
-          <p class="text-sm font-black text-slate-900 dark:text-white truncate">${escapeHtml(tool.name)}</p>
-          <p class="text-xs text-slate-600 dark:text-slate-300 line-clamp-1">${escapeHtml(tool.description)}</p>
+          <p class="text-base font-bold text-slate-900 dark:text-white">${escapeHtml(tool.name)}</p>
+          <p class="text-sm text-slate-600 dark:text-slate-300 line-clamp-2">${escapeHtml(tool.description)}</p>
         </div>
       </div>
-      <a href="/tools/${escapeHtml(tool.id)}" class="shrink-0 rounded-xl bg-indigo-600 hover:bg-indigo-700 px-3.5 py-2 text-xs font-bold text-white transition">
-        Open Tool &rarr;
+      <a href="/tools/${escapeHtml(tool.id)}" class="shrink-0 rounded-xl bg-indigo-600 hover:bg-indigo-700 px-4 py-2.5 text-sm font-semibold text-white transition">
+        Open
       </a>
     </div>`;
 }

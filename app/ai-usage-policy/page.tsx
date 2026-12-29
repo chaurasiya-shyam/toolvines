@@ -1,9 +1,6 @@
 import type { Metadata } from 'next';
 import { buildPageMetadata } from '@/lib/seo/metadata';
-import Link from 'next/link';
 import { getSiteUrl } from '@/lib/site-url';
-
-const SITE_URL = getSiteUrl();
 
 export const metadata: Metadata = buildPageMetadata({
   title: 'AI Usage Policy',

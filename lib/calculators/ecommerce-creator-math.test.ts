@@ -9,7 +9,6 @@ import {
   extractYouTubeVideoId,
 } from '@/lib/calculators/ecommerce-creator-math';
 import {
-  calculateAspectRatio,
   calculateBreakEven,
   calculateCpmMetrics,
   calculateRoiAndCagr,
@@ -89,11 +88,7 @@ describe('Ecommerce & Creator Math Engine', () => {
     expect(invalid.warning).toContain('exceed');
   });
 
-  test('Aspect ratio guards 0x0 and supports shorts/live/embed YouTube URL extraction', () => {
-    const bad = calculateAspectRatio(0, 0);
-    expect(bad.warning).toBeTruthy();
-    expect(bad.ratioStr).toBe('Invalid');
-
+  test('Supports shorts/live/embed YouTube URL extraction', () => {
     expect(extractYouTubeVideoId('https://www.youtube.com/shorts/dQw4w9WgXcQ')).toBe('dQw4w9WgXcQ');
     expect(extractYouTubeVideoId('https://youtu.be/dQw4w9WgXcQ?t=10')).toBe('dQw4w9WgXcQ');
     expect(extractYouTubeVideoId('https://www.youtube.com/live/dQw4w9WgXcQ?feature=share')).toBe('dQw4w9WgXcQ');
