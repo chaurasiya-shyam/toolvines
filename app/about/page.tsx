@@ -168,7 +168,6 @@ export default function AboutPage() {
             {/* Neelam */}
             <Card3DTilt intensity={6} className="h-full">
               <div className="card-spotlight h-full relative overflow-hidden rounded-2xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-md bg-white/80 dark:bg-slate-900/70 p-6 pb-7.5 shadow-xs flex flex-col justify-between text-center group hover:border-indigo-400 hover:shadow-md transition-all">
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-indigo-500/5 via-purple-500/5 to-cyan-500/5 opacity-0 group-hover:opacity-100 transition-opacity" />
                 <div className="relative z-10 space-y-4">
                   <div>
                     <h3 className="text-base font-bold text-slate-900 dark:text-white">Neelam Chaurasiya</h3>
@@ -195,7 +194,6 @@ export default function AboutPage() {
             {/* Shyam */}
             <Card3DTilt intensity={6} className="h-full">
               <div className="card-spotlight h-full relative overflow-hidden rounded-2xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-md bg-white/80 dark:bg-slate-900/70 p-6 pb-7.5 shadow-xs flex flex-col justify-between text-center group hover:border-indigo-400 hover:shadow-md transition-all">
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-indigo-500/5 via-purple-500/5 to-cyan-500/5 opacity-0 group-hover:opacity-100 transition-opacity" />
                 <div className="relative z-10 space-y-4">
                   <div>
                     <h3 className="text-base font-bold text-slate-900 dark:text-white">Shyam Chaurasiya</h3>
@@ -222,7 +220,6 @@ export default function AboutPage() {
             {/* Vishnu */}
             <Card3DTilt intensity={6} className="h-full">
               <div className="card-spotlight h-full relative overflow-hidden rounded-2xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-md bg-white/80 dark:bg-slate-900/70 p-6 pb-7.5 shadow-xs flex flex-col justify-between text-center group hover:border-indigo-400 hover:shadow-md transition-all">
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-indigo-500/5 via-purple-500/5 to-cyan-500/5 opacity-0 group-hover:opacity-100 transition-opacity" />
                 <div className="relative z-10 space-y-4">
                   <div>
                     <h3 className="text-base font-bold text-slate-900 dark:text-white">Vishnu Chaurasiya</h3>

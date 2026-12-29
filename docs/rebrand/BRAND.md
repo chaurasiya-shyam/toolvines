@@ -19,8 +19,8 @@ Audience order: Indian students and working professionals first (GST, EMI, SIP, 
 - In running text: ToolVines. Domain: toolvines.com.
 
 ## Logo
-- Mark: a rounded-square tile in Vine green. Inside, a single white stroke draws a V whose right arm turns into a tendril and ends in a small marigold leaf. The V is the "Vines", the tendril says things are connected, the leaf is the one warm accent.
-- Two colours only, flat, no gradients, so it holds up at 16 px (favicon) and as an Android adaptive icon.
+- Mark: a rounded-square tile in Vine green. Inside, two leaves, one white and one mint (`#A9E5CB`), fold into a bold V.
+- Flat, no gradients, so it holds up at 16 px (favicon) and as an Android adaptive icon.
 - Files: `public/icon.svg` (mark), `public/icon-light.svg` (mark on dark), `public/favicon.svg`, `public/brand/toolvines-wordmark.svg` (lockup).
 
 ## Colour
@@ -31,7 +31,7 @@ Audience order: Indian students and working professionals first (GST, EMI, SIP, 
 | Vine 50 / 100 / 200 | `#EEF7F2` / `#D7EEE3` / `#B0DCC8` | Selected rows, soft badges, highlights |
 | Ink 900 | `#0F1A16` | Text and dark surfaces (a green-black, not pure slate) |
 | Paper | `#F7F8F6` | Page background (warm off-white) |
-| Marigold 500 | `#E9A23B` | The leaf in the logo and at most one highlight per screen ("New", streaks). Never for buttons. |
+| Marigold 500 | `#E9A23B` | At most one highlight per screen ("New", streaks). Never for buttons. |
 | Category accents | muted, desaturated versions of today's category colours | Only on the small category icon, never on whole cards |
 
 Dark mode uses Ink 950 `#0A120F` background, Ink 900 cards and Vine 400 `#3FB58A` as primary.
@@ -65,7 +65,7 @@ The five user-pickable brand themes go away: one product, one colour.
 - Error: a plain sentence with what went wrong and what to do, red text only on the message line, never a red page.
 
 ## Mobile app
-- Same mark as the app icon (Vine tile, white V, marigold leaf).
+- Same mark as the app icon (Vine tile, two-leaf V).
 - Header: Ink 900 bar with the mark and wordmark; content on Paper.
 - Primary actions in Vine 600, 48 px targets, one column of large tiles for the main tools.
 

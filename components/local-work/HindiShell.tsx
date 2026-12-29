@@ -2,36 +2,26 @@
 /* eslint-disable @next/next/no-html-link-for-pages -- full-document navigation keeps sensitive workspace separate from other pages. */
 import { useEffect, type MouseEvent } from "react";
 import Image from "next/image";
-import { dictionary } from "@/lib/local-work/dictionary";
+import { LanguageMenu } from "@/components/local-work/LanguageMenu";
+import { hasUnsavedWork } from "@/lib/local-work/unsaved";
 
 const leaveWarning =
   "यह कार्यक्षेत्र छोड़ें? चुनी हुई फाइलें, भरी हुई जानकारी और सेव न किए गए नतीजे हट जाएंगे।";
 
-function leave(event: MouseEvent<HTMLAnchorElement>, englishWorkspace = false) {
+function leave(event: MouseEvent<HTMLAnchorElement>) {
   // Opening another tab leaves the current workspace intact.
   if (
+    hasUnsavedWork() &&
     !event.ctrlKey &&
     !event.metaKey &&
     !event.altKey &&
     !event.shiftKey &&
-    !window.confirm(
-      englishWorkspace ? dictionary.hi.switchWarning : leaveWarning,
-    )
-  ) {
+    !window.confirm(leaveWarning)
+  )
     event.preventDefault();
-    return;
-  }
-  if (englishWorkspace) {
-    try {
-      localStorage.setItem("tv_locale", "en");
-      window.dispatchEvent(new Event("tv-locale-changed"));
-    } catch {
-      // Preference storage is optional.
-    }
-  }
 }
 
-/** The page content already declares lang=hi in SSR. Set the HTML language on hydration. */
+/** Set before hydration by the script in app/layout.tsx. This covers in-app navigation and restores it afterwards. */
 export function HindiDocumentLanguage() {
   useEffect(() => {
     const previous = document.documentElement.lang;
@@ -68,14 +58,7 @@ export function HindiNavbar() {
             />
             ToolVines <span className="text-sm font-medium">हिंदी</span>
           </a>
-          <a
-            href="/local-work"
-            hrefLang="en"
-            onClick={(event) => leave(event, true)}
-            className="min-h-12 inline-flex items-center rounded-lg border border-indigo-500 px-3 font-semibold hover:underline"
-          >
-            अंग्रेजी (<span lang="en">English</span>)
-          </a>
+          <LanguageMenu current="hi" />
         </div>
         <div className="flex flex-wrap gap-x-4 gap-y-1 py-1 text-sm font-medium">
           <a

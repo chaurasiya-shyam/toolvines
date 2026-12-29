@@ -1,9 +1,11 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
+import { englishReturnHref } from "./LanguageMenu";
+import { setUnsavedWork } from "@/lib/local-work/unsaved";
 import { HindiNavbar, HindiFooter, HindiDocumentLanguage } from "./HindiShell";
 afterEach(() => {
   vi.restoreAllMocks();
-  localStorage.removeItem("tv_locale");
+  setUnsavedWork(false);
 });
 describe("Hindi shell", () => {
   it("uses localized navigation with help, language and explicit English fallback", () => {
@@ -22,12 +24,38 @@ describe("Hindi shell", () => {
     expect(
       screen.getByRole("link", { name: "सभी टूल (अंग्रेजी)" }),
     ).toHaveAttribute("href", "/tools");
-    const exit = screen.getByRole("link", { name: /अंग्रेजी.*English/ });
+    fireEvent.click(screen.getByRole("button", { name: "भाषा: हिंदी" }));
+    const exit = screen.getByRole("link", { name: "English" });
     expect(exit).toHaveAttribute("href", "/local-work");
+  });
+  it("only warns before leaving when something was entered", () => {
+    render(<HindiNavbar />);
+    fireEvent.click(screen.getByRole("button", { name: "भाषा: हिंदी" }));
+    const exit = screen.getByRole("link", { name: "English" });
+    exit.addEventListener("click", (event) => event.preventDefault());
     const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
     fireEvent.click(exit);
+    expect(confirm).not.toHaveBeenCalled();
+    setUnsavedWork(true);
+    expect(fireEvent.click(exit)).toBe(false);
     expect(confirm).toHaveBeenCalledOnce();
-    expect(localStorage.getItem("tv_locale")).toBeNull();
+    fireEvent.click(screen.getByRole("link", { name: "सभी टूल (अंग्रेजी)" }));
+    expect(confirm).toHaveBeenCalledTimes(2);
+  });
+  it("returns to the English page the visitor came from, only on this site", () => {
+    const host = "toolvines.com";
+    const back = (referrer: string) => englishReturnHref(referrer, host);
+    expect(back("https://toolvines.com/tools/json-formatter")).toBe(
+      "https://toolvines.com/tools/json-formatter",
+    );
+    expect(back("https://pdf.toolvines.com/")).toBe("https://pdf.toolvines.com/");
+    for (const other of [
+      "",
+      "https://www.google.com/",
+      "https://eviltoolvines.com/",
+      "https://toolvines.com/hi",
+    ])
+      expect(back(other)).toBe("/local-work");
   });
   it("labels untranslated policy destinations rather than claiming Hindi policies", () => {
     render(<HindiFooter />);

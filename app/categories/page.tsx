@@ -58,7 +58,6 @@ export default function CategoriesPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         <div className="relative overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 pb-8 sm:pb-9">
 
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-indigo-500/5 via-purple-500/5 to-cyan-500/5 dark:from-indigo-500/15 dark:via-purple-500/10 dark:to-cyan-500/15" />
           
 
           <div className="relative z-10">
@@ -83,7 +82,6 @@ export default function CategoriesPage() {
                 <Card3DTilt key={category.id} intensity={7} className="h-full">
                   <Link href={getCategoryLink(category.id)} prefetch={false} className="block h-full group">
                     <article className={`card-spotlight group relative h-full flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-md bg-white/80 dark:bg-slate-900/70 p-6 pb-7.5 transition-all duration-300.5 hover:shadow-xl ${glowClass}`}>
-                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-indigo-500/8 via-purple-500/5 to-cyan-500/8 dark:from-indigo-500/15 dark:via-purple-500/10 dark:to-cyan-500/15 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
                       
 
                       <div

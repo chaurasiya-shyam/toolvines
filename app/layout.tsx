@@ -294,6 +294,8 @@ export default function RootLayout({
         <script
           dangerouslySetInnerHTML={{
             __html: `
+              // Hindi pages share this layout, so correct the page language before anything is drawn.
+              if (/^\\/hi(\\/|$)/.test(location.pathname)) document.documentElement.lang = 'hi';
               try {
                 function tv_applyTheme() {
                   const saved = localStorage.getItem('theme') || localStorage.getItem('tv_theme');

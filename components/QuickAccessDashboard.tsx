@@ -114,7 +114,6 @@ export function QuickAccessDashboard() {
                       href={getToolLink(tool.id)}
                       className="card-spotlight relative overflow-hidden flex min-h-13 items-center justify-between rounded-xl border border-slate-200/90 dark:border-slate-800/80 backdrop-blur-md bg-white/80 dark:bg-slate-900/70 p-3.5 sm:p-4 pb-4 sm:pb-4.5 shadow-xs hover:border-indigo-400 dark:hover:border-indigo-700/60 hover:shadow-md transition-all group h-full"
                     >
-                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-indigo-500/8 via-purple-500/5 to-cyan-500/8 dark:from-indigo-500/15 dark:via-purple-500/10 dark:to-cyan-500/15 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
                       <div className="relative z-10 flex items-center gap-3 min-w-0 flex-1">
                         <ToolIcon toolId={tool.id} categoryId={tool.categoryId} size="sm" />
                         <div className="min-w-0 flex-1">

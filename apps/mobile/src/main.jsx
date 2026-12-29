@@ -376,16 +376,12 @@ function App() {
           >
             <rect width="512" height="512" rx="116" fill="#147A5C" />
             <path
-              d="M102 150 L210 376 C236 314 264 238 318 186"
-              stroke="#FFFFFF"
-              strokeWidth="58"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              fill="none"
+              d="M78 112 C150 112 200 130 222 188 L256 276 V420 C224 420 202 406 190 376 Z"
+              fill="#FFFFFF"
             />
             <path
-              d="M316 188 C316 138 356 102 410 98 C410 150 374 188 316 188 Z"
-              fill="#E9A23B"
+              d="M434 112 C362 112 312 130 290 188 L256 276 V420 C288 420 310 406 322 376 Z"
+              fill="#A9E5CB"
             />
           </svg>
           ToolVines

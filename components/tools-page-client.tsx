@@ -12,15 +12,6 @@ import { useSearchAliases, useSearchKeywords } from '@/lib/hooks/useSearchKeywor
 import { CategoryIcon } from '@/components/ui/CategoryIcon';
 import { EmptyState } from '@/components/ui/EmptyState';
 
-const CATEGORY_GLASS_MAP: Record<string, string> = {
-  'pdf-tools': 'tv-glass-pill tv-glass-pill-pdf',
-  'image-tools': 'tv-glass-pill tv-glass-pill-image',
-  'ai-tools': 'tv-glass-pill tv-glass-pill-ai',
-  calculators: 'tv-glass-pill tv-glass-pill-calc',
-  'developer-tools': 'tv-glass-pill tv-glass-pill-dev',
-  'document-tools': 'tv-glass-pill tv-glass-pill-doc',
-};
-
 type DirectoryItem = LightTool & { href?: string; dataToolId?: string };
 
 /** Kept apart so that only this empty part waits for the browser, and the list itself is prebuilt. */
@@ -115,7 +106,6 @@ export function ToolsPageClient() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="relative overflow-hidden mb-9 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 pb-8 sm:pb-9">
 
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-indigo-500/5 via-purple-500/5 to-cyan-500/5 dark:from-indigo-500/15 dark:via-purple-500/10 dark:to-cyan-500/15" />
           
 
           <div className="relative z-10">
@@ -143,14 +133,13 @@ export function ToolsPageClient() {
                 onClick={() => setActiveCategory('all')}
                 className={`min-h-10 rounded-xl px-4 py-2 text-xs font-bold transition-all flex items-center gap-2 ${
                   activeCategory === 'all'
-                    ? 'bg-gradient-to-r from-indigo-600 via-indigo-650 to-violet-600 text-white shadow-lg shadow-indigo-500/30 scale-105'
-                    : 'tv-glass-pill bg-white/70 dark:bg-slate-800/60 border-slate-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-indigo-400'
+                    ? 'border border-indigo-600 bg-indigo-600 text-white'
+                    : 'border border-slate-200 bg-white text-slate-700 hover:border-indigo-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'
                 }`}
               >
-                🚀 All Categories
+                All Categories
               </button>
               {categories.map((category) => {
-                const catGlass = CATEGORY_GLASS_MAP[category.id] ?? 'tv-glass-pill tv-glass-pill-dev';
                 const isActive = activeCategory === category.id;
 
                 return (
@@ -160,8 +149,8 @@ export function ToolsPageClient() {
                     onClick={() => setActiveCategory(category.id)}
                     className={`min-h-10 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all flex items-center gap-2 ${
                       isActive
-                        ? 'bg-gradient-to-r from-indigo-600 via-indigo-650 to-violet-600 text-white shadow-lg shadow-indigo-500/30 scale-105'
-                        : `${catGlass}`
+                        ? 'border border-indigo-600 bg-indigo-600 text-white'
+                        : 'border border-slate-200 bg-white text-slate-700 hover:border-indigo-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'
                     }`}
                   >
                     <CategoryIcon categoryId={category.id} size="xs" />

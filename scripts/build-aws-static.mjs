@@ -100,6 +100,19 @@ for (const file of ['pdf.min.mjs', 'pdf.worker.min.mjs', 'LICENSE']) {
   }
 }
 
+// One root layout serves both languages, so the exported Hindi page still says lang="en". Crawlers and
+// screen readers read that before any script runs.
+{
+  const hindiPage = resolve(repoRoot, 'out', 'hi.html');
+  const html = readFileSync(hindiPage, 'utf8');
+  const fixed = html.replace(/<html lang="en"/, '<html lang="hi"');
+  if (fixed === html) {
+    console.error('Static export: could not set the page language of hi.html.');
+    process.exit(1);
+  }
+  writeFileSync(hindiPage, fixed);
+}
+
 // ads.txt: write the real authorized-seller line once the AdSense publisher ID is configured
 // (GitHub variable NEXT_PUBLIC_ADSENSE_CLIENT_ID = ca-pub-...). Until then the placeholder stays.
 {

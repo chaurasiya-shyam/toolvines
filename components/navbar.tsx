@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { HindiNavbar } from '@/components/local-work/HindiShell';
-import { LanguageEntry } from '@/components/local-work/LanguageEntry';
+import { LanguageMenu } from '@/components/local-work/LanguageMenu';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { ChevronDown, Command, Menu, Search, X, CornerDownLeft, ArrowRight, Star, Sun, Moon, Monitor, Share2, LayoutGrid, Tags, MessageSquare, FileText } from 'lucide-react';
@@ -219,7 +219,11 @@ function EnglishNavbar() {
       applyTheme(initialTheme);
     }
     window.addEventListener('storage', loadFavorites);
-    return () => window.removeEventListener('storage', loadFavorites);
+    window.addEventListener('favorites-updated', loadFavorites);
+    return () => {
+      window.removeEventListener('storage', loadFavorites);
+      window.removeEventListener('favorites-updated', loadFavorites);
+    };
   }, [loadFavorites, applyTheme]);
 
   // Reset modals and overlays when returning via browser back button / BFCache
@@ -741,7 +745,6 @@ function EnglishNavbar() {
               </span>
             </Link>
 
-            <LanguageEntry />
             <div className="hidden min-w-0 flex-1 items-center justify-center gap-1 xl:flex 2xl:gap-3">
               {primaryGroups.map((group) => (
                 <div key={group.label} className="group relative">
@@ -883,6 +886,8 @@ function EnglishNavbar() {
                 Contact
               </Link>
             </div>
+
+            <LanguageMenu current="en" className="ml-auto xl:ml-0" />
 
             {/* Navbar Header Right Controls: Search, Share & Theme Switcher */}
             <div className="hidden shrink-0 items-center gap-3.5 xl:flex">

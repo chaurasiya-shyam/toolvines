@@ -1,3 +1,4 @@
+import { hasUnsavedWork } from "@/lib/local-work/unsaved";
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { LocalWork } from "./LocalWork";
@@ -42,4 +43,15 @@ describe("localized workspace", () => {
     expect(screen.getAllByRole("checkbox")).toHaveLength(4);
     expect(screen.queryByRole("button", { name: /submit/i })).toBeNull();
   });
+});
+
+it("treats the workspace as unsaved only after something is entered", () => {
+  const { container, unmount } = render(<LocalWork locale="hi" />);
+  expect(hasUnsavedWork()).toBe(false);
+  fireEvent.change(container.querySelector("#work-command input")!, {
+    target: { value: "photo" },
+  });
+  expect(hasUnsavedWork()).toBe(true);
+  unmount();
+  expect(hasUnsavedWork()).toBe(false);
 });

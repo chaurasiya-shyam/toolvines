@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { HindiDocumentLanguage } from "@/components/local-work/HindiShell";
 import { LocalWork } from "@/components/local-work/LocalWork";
+const shareDescription =
+  "फोटो, PDF, आवेदन और गणना के काम हिंदी में करें। फाइलें आपके डिवाइस पर ही रहती हैं।";
 export const metadata: Metadata = {
   title: "काम बताइए: फोटो, PDF, आवेदन और गणना",
   description:
@@ -8,16 +10,27 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/hi",
     languages: {
-      "hi-IN": "/hi",
-      "en-IN": "/local-work",
+      hi: "/hi",
+      en: "/local-work",
       "x-default": "/local-work",
     },
   },
   openGraph: {
     title: "काम बताइए | ToolVines",
-    description: "फोटो और जमीन की गणना हिंदी में।",
+    description: shareDescription,
     locale: "hi_IN",
     url: "/hi",
+    siteName: "ToolVines",
+    type: "website",
+    images: [
+      { url: "/og-image.png", width: 1200, height: 630, alt: "ToolVines हिंदी कार्यक्षेत्र" },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "काम बताइए | ToolVines",
+    description: shareDescription,
+    images: ["/og-image.png"],
   },
 };
 export default function HindiPage() {
